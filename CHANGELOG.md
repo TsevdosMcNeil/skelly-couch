@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.0.6] - 2026-11-30
+
+Homepage prototype: licensed web fonts.
+
+### Added
+- **Chromatic Pro Grotesque** web fonts (Regular 400, Bold 700; WOFF2 + WOFF) in the theme's `public/fonts/`,
+  loaded with `@font-face` and `font-display: swap`; the regular weight is preloaded. Inter Tight stays only as the
+  fallback while the font loads. Bold is defined but not used by the current design, so it is never downloaded.
+
+### Changed
+- Big titles now break as in the Figma (e.g. "harmonising people / with nature", "thinking against the / grain").
+
 ## [0.0.5] - 2026-11-25
 
 Homepage prototype: final logos and the menu logo animation from George.
