@@ -1,10 +1,11 @@
 {{--
   Homepage prototype (client preview) — served at /homepage-prototype by app/prototype.php.
   Standalone on purpose: own header/footer/CSS, no wp_head(). Each <section> maps to a future ACF layout.
-  Images live in wp-content/uploads/prototype/.
+  Images live in wp-content/uploads/prototype/. Fonts: theme public/fonts/ (Chromatic Pro Grotesque, Monotype licence).
 --}}
 @php
   $img = fn ($file) => wp_upload_dir()['baseurl']."/prototype/{$file}";
+  $fonts = get_theme_file_uri('public/fonts/');
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -13,7 +14,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Skelly + Couch — Homepage prototype</title>
-<!-- Chromatic Pro (design font) isn't web-licensed here yet; Inter Tight is a stand-in -->
+<!-- Chromatic Pro Grotesque (licensed web fonts, theme public/fonts); Inter Tight only as a fallback while it loads -->
+<link rel="preload" href="{{ $fonts }}chromatic-pro-grotesque-regular.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:"Chromatic Pro Grotesque";src:url("{{ $fonts }}chromatic-pro-grotesque-regular.woff2") format("woff2"),url("{{ $fonts }}chromatic-pro-grotesque-regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"Chromatic Pro Grotesque";src:url("{{ $fonts }}chromatic-pro-grotesque-bold.woff2") format("woff2"),url("{{ $fonts }}chromatic-pro-grotesque-bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
@@ -28,7 +34,7 @@
     --sc-slate:#5f6d78;
     --sc-blue-soft:#7f91b5;
 
-    --font: "Chromatic Pro","Inter Tight",system-ui,sans-serif;
+    --font: "Chromatic Pro Grotesque","Inter Tight",system-ui,sans-serif;
 
     --sc-blue-bright:#1e4db2;   /* hover colour (Figma: R1 Ending CTA hover) */
 
