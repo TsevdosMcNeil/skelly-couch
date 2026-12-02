@@ -163,18 +163,15 @@ add_action('widgets_init', function () {
 });
 
 /**
- * Web font. Chromatic Pro (design font) isn't web-licensed yet; Inter Tight is the stand-in.
- * Swap for a self-hosted @font-face in resources/fonts when the licence arrives.
+ * Web font: Chromatic Pro Grotesque, loaded by resources/css/fonts.css (@font-face, files in resources/fonts).
+ * Preload the regular weight so text shows in the right font sooner. (With the dev server running, the font comes
+ * from Vite and isn't preloaded.)
  */
-add_action('wp_enqueue_scripts', function () {
-    wp_enqueue_style('sc-fonts', 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap', [], null);
-});
-
-add_filter('wp_resource_hints', function (array $urls, string $relation) {
-    if ($relation === 'preconnect') {
-        $urls[] = 'https://fonts.googleapis.com';
-        $urls[] = ['href' => 'https://fonts.gstatic.com', 'crossorigin'];
+add_action('wp_head', function () {
+    if (Vite::isRunningHot()) {
+        return;
     }
 
-    return $urls;
-}, 10, 2);
+    $regular = esc_url(Vite::asset('resources/fonts/chromatic-pro-grotesque-regular.woff2'));
+    echo "<link rel=\"preload\" href=\"{$regular}\" as=\"font\" type=\"font/woff2\" crossorigin>\n";
+}, 1);

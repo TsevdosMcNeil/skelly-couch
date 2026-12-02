@@ -4,22 +4,50 @@
     "src": "editor.deps.json"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DALy8TXE.css",
+    "file": "assets/app-BtcOTp5B.css",
     "name": "app",
     "names": [
       "app.css"
     ],
     "src": "resources/css/app.css",
-    "isEntry": true
+    "isEntry": true,
+    "assets": [
+      "assets/chromatic-pro-grotesque-regular-DLyoV1DA.woff2",
+      "assets/chromatic-pro-grotesque-regular-B-Z9zr3u.woff",
+      "assets/chromatic-pro-grotesque-bold-B_3s1-78.woff2",
+      "assets/chromatic-pro-grotesque-bold-31SMHLpn.woff"
+    ]
   },
   "resources/css/editor.css": {
-    "file": "assets/editor-DS9uBEvC.css",
+    "file": "assets/editor-BzKBpr-E.css",
     "name": "editor",
     "names": [
       "editor.css"
     ],
     "src": "resources/css/editor.css",
-    "isEntry": true
+    "isEntry": true,
+    "assets": [
+      "assets/chromatic-pro-grotesque-regular-DLyoV1DA.woff2",
+      "assets/chromatic-pro-grotesque-regular-B-Z9zr3u.woff",
+      "assets/chromatic-pro-grotesque-bold-B_3s1-78.woff2",
+      "assets/chromatic-pro-grotesque-bold-31SMHLpn.woff"
+    ]
+  },
+  "resources/fonts/chromatic-pro-grotesque-bold.woff": {
+    "file": "assets/chromatic-pro-grotesque-bold-31SMHLpn.woff",
+    "src": "resources/fonts/chromatic-pro-grotesque-bold.woff"
+  },
+  "resources/fonts/chromatic-pro-grotesque-bold.woff2": {
+    "file": "assets/chromatic-pro-grotesque-bold-B_3s1-78.woff2",
+    "src": "resources/fonts/chromatic-pro-grotesque-bold.woff2"
+  },
+  "resources/fonts/chromatic-pro-grotesque-regular.woff": {
+    "file": "assets/chromatic-pro-grotesque-regular-B-Z9zr3u.woff",
+    "src": "resources/fonts/chromatic-pro-grotesque-regular.woff"
+  },
+  "resources/fonts/chromatic-pro-grotesque-regular.woff2": {
+    "file": "assets/chromatic-pro-grotesque-regular-DLyoV1DA.woff2",
+    "src": "resources/fonts/chromatic-pro-grotesque-regular.woff2"
   },
   "resources/js/app.js": {
     "file": "assets/app-9TjKOix_.js",

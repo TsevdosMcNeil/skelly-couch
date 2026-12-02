@@ -96,7 +96,7 @@
         {
           "name": "sans",
           "slug": "sans",
-          "fontFamily": "Chromatic Pro, Inter Tight, system-ui, sans-serif"
+          "fontFamily": "Chromatic Pro Grotesque, system-ui, sans-serif"
         },
         {
           "name": "serif",

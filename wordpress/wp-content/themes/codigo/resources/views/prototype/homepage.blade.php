@@ -1,11 +1,11 @@
 {{--
   Homepage prototype (client preview) — served at /homepage-prototype by app/prototype.php.
   Standalone on purpose: own header/footer/CSS, no wp_head(). Each <section> maps to a future ACF layout.
-  Images live in wp-content/uploads/prototype/. Fonts: theme public/fonts/ (Chromatic Pro Grotesque, Monotype licence).
+  Images live in wp-content/uploads/prototype/. Fonts: theme resources/fonts/ via Vite (Chromatic Pro Grotesque, Monotype licence); needs a build (or the dev server).
 --}}
 @php
   $img = fn ($file) => wp_upload_dir()['baseurl']."/prototype/{$file}";
-  $fonts = get_theme_file_uri('public/fonts/');
+  $font = fn ($file) => \Illuminate\Support\Facades\Vite::asset("resources/fonts/chromatic-pro-grotesque-{$file}");
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -14,11 +14,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Skelly + Couch — Homepage prototype</title>
-<!-- Chromatic Pro Grotesque (licensed web fonts, theme public/fonts); Inter Tight only as a fallback while it loads -->
-<link rel="preload" href="{{ $fonts }}chromatic-pro-grotesque-regular.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Chromatic Pro Grotesque (licensed web fonts, theme resources/fonts via Vite); Inter Tight only as a fallback while it loads -->
+<link rel="preload" href="{{ $font('regular.woff2') }}" as="font" type="font/woff2" crossorigin>
 <style>
-  @font-face{font-family:"Chromatic Pro Grotesque";src:url("{{ $fonts }}chromatic-pro-grotesque-regular.woff2") format("woff2"),url("{{ $fonts }}chromatic-pro-grotesque-regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
-  @font-face{font-family:"Chromatic Pro Grotesque";src:url("{{ $fonts }}chromatic-pro-grotesque-bold.woff2") format("woff2"),url("{{ $fonts }}chromatic-pro-grotesque-bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+  @font-face{font-family:"Chromatic Pro Grotesque";src:url("{{ $font('regular.woff2') }}") format("woff2"),url("{{ $font('regular.woff') }}") format("woff");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"Chromatic Pro Grotesque";src:url("{{ $font('bold.woff2') }}") format("woff2"),url("{{ $font('bold.woff') }}") format("woff");font-weight:700;font-style:normal;font-display:swap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

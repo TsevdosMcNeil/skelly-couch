@@ -1,5 +1,6 @@
 /* Block editor canvas: the same tokens and block CSS as the front end, so the editor shows the real page. */
 @import "tailwindcss" theme(static);
+@import "./fonts.css";
 @import "./base.css";
 
 @import "./pcss/assets/globals.pcss" layer(base);

@@ -1,0 +1,21 @@
+/*
+ * Chromatic Pro Grotesque (licensed web fonts, Monotype): Regular 400 and Bold 700, WOFF2 + WOFF.
+ * Files in resources/fonts; Vite copies and versions them (@fonts alias in vite.config.js).
+ * The regular weight is preloaded in app/setup.php; Bold is only downloaded where a page uses it (h3 in chapters).
+ */
+@font-face {
+  font-family: 'Chromatic Pro Grotesque';
+  src: url('@fonts/chromatic-pro-grotesque-regular.woff2') format('woff2'),
+      url('@fonts/chromatic-pro-grotesque-regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chromatic Pro Grotesque';
+  src: url('@fonts/chromatic-pro-grotesque-bold.woff2') format('woff2'),
+      url('@fonts/chromatic-pro-grotesque-bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

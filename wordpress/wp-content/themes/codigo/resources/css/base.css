@@ -15,7 +15,7 @@
   --color-plaster: #d6d6c7;    /* SC Plaster */
   --color-off-white: #f7f7f2;  /* SC Off White */
 
-  --font-sans: "Chromatic Pro", "Inter Tight", system-ui, sans-serif;
+  --font-sans: "Chromatic Pro Grotesque", system-ui, sans-serif;   /* @font-face: app/setup.php */
 
   /* Figma "Desktop Styles" (also the editor's font sizes) */
   --text-*: initial;

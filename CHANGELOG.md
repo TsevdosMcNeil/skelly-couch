@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.1.6] - 2026-12-02
+
+### Changed
+- **Fonts:** the whole theme (pages and block editor) uses the licensed **Chromatic Pro Grotesque** from
+  `public/fonts/` (Regular 400 preloaded, Bold 700), as on the homepage prototype. Google Fonts (Inter Tight) removed.
+
 ## [0.1.5] - 2026-12-02
 
 ### Added
