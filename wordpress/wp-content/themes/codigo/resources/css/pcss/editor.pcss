@@ -15,3 +15,6 @@
 
 /* Contents: the list is a preview in the editor (clicking it would leave the block); thumbnails show each highlight */
 .editor-styles-wrapper .contents__nav a { pointer-events: none; }
+
+/* Gallery "Carousel" in the editor: a scrolling row too, but images stay selectable and text editable */
+.editor-styles-wrapper .wp-block-gallery.is-style-carousel { cursor: auto; -webkit-user-select: auto; user-select: auto; scroll-snap-type: none; scrollbar-width: thin; }

@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.1.5] - 2026-12-02
+
+### Added
+- **Gallery "Carousel" style** (Figma: Rhodes House, Below Ground Offices): the gallery's images in one row from the
+  page margin to the right edge, slides 930 × 620 at 1920 (3:2), 20 apart, captions under the picture.
+  Trackpad / touch scroll, mouse drag and ← → keys, snapping to each slide; a drag never opens an aperture, comment
+  or link. "Crop images to fit" off keeps each image's proportions at the same height. Each slide is a normal
+  Image block (aperture and comments work). Component: `resources/js/components/carousel.js`.
+
 ## [0.1.4] - 2026-11-20
 
 ### Added

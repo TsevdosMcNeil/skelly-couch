@@ -267,6 +267,17 @@ function row(array $widths, array $figures): array
 }
 
 /**
+ * A core Gallery block with the theme's "Carousel" style, holding Image blocks (see figure()).
+ */
+function carousel(array $figures, bool $crop = true): array
+{
+    $class = 'wp-block-gallery has-nested-images columns-default'.($crop ? ' is-cropped' : '').' is-style-carousel';
+    $attrs = ['linkTo' => 'none', 'className' => 'is-style-carousel'] + ($crop ? [] : ['imageCrop' => false]);
+
+    return core('core/gallery', $attrs, "<figure class=\"{$class}\">", $figures, '</figure>');
+}
+
+/**
  * One core Image block, with the theme's aperture / comments attributes.
  * $align: '' (right half), 'wide' (between the page margins), 'full' (edge to edge).
  */
@@ -359,12 +370,14 @@ $blocks = [
 
     chapter('Below Ground Offices', [
         p($lorem), p($lorem),
-        row(['29.2%', '70.8%'], [
-            figure('offices-2.jpg', 'Lorem ipsum caption'),
-            figure('offices-1.jpg', 'Dolar sit amet caption', null, [
+        carousel([
+            figure('offices-1.jpg', 'Lorem ipsum caption', null, [
                 ['x' => 75, 'y' => 8, 'anchor' => 'top-right', 'style' => 'magnify', 'text' => 'Lorem ipsum dolor sit amet'],
                 ['x' => 5, 'y' => 93, 'anchor' => 'bottom-left', 'style' => 'magnify', 'text' => 'Services run under the floor'],
             ]),
+            figure('offices-2.jpg', 'Dolar sit amet caption'),
+            // more slides when their files are in the seed folder
+            ...array_map(fn ($f) => figure($f), array_filter(['offices-3.jpg', 'offices-4.jpg'], 'has_image')),
         ]),
     ], 'white', '', 'contents-offices.jpg'),
 
