@@ -10,7 +10,7 @@
  */
 import { createElement as h, Fragment, useEffect, useState, createPortal } from '@wordpress/element';
 import { InspectorControls, MediaUpload, MediaUploadCheck, useSettings } from '@wordpress/block-editor';
-import { PanelBody, ToggleControl, SelectControl, RangeControl, TextareaControl, Button, Notice, BaseControl, ColorPalette } from '@wordpress/components';
+import { PanelBody, ToggleControl, SelectControl, RangeControl, TextareaControl, Button, Notice, BaseControl, ColorPalette, Icon } from '@wordpress/components';
 
 const ANCHORS = [
   { label: 'Top left', value: 'top-left' },
@@ -151,12 +151,14 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
   const aperture = attributes.aperture || {};
   const comments = attributes.comments || [];
   const [placing, setPlacing] = useState(null); // 'aperture' | comment index | null
+  const [openComment, setOpenComment] = useState(null); // comment whose settings are expanded (one at a time)
   const [palette] = useSettings('color.palette');
 
   const box = useImageBox(clientId, isSelected && (aperture.enabled || comments.length > 0),
     [attributes.url, attributes.width, attributes.height, attributes.aspectRatio, attributes.align]);
 
   useEffect(() => { if (!isSelected) setPlacing(null); }, [isSelected]);
+  useEffect(() => { if (typeof placing === 'number') setOpenComment(placing); }, [placing]);   // placing a comment shows its settings
 
   const setAperture = (patch) => {
     const next = { trigger: 'click', x: 40, y: 40, size: 10, ...aperture, ...patch };
@@ -240,8 +242,18 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
       allowReset: true, resetFallbackValue: DARKEN,
       __nextHasNoMarginBottom: true, __next40pxDefaultSize: true,
     }),
-    comments.map((c, i) => h('div', { key: i, style: { borderTop: '1px solid #ddd', padding: '12px 0' } },
-      h('strong', { style: { display: 'block', marginBottom: 8 } }, `Comment ${i + 1}`),
+    comments.map((c, i) => h('div', { key: i, style: { borderTop: '1px solid #ddd', padding: openComment === i ? '0 0 12px' : 0 } },
+      // Title: click to expand / collapse this comment's settings (one open at a time; the number matches the marker)
+      h(Button, {
+        onClick: () => setOpenComment(openComment === i ? null : i),
+        'aria-expanded': openComment === i,
+        style: { width: '100%', height: 'auto', padding: '12px 0', justifyContent: 'space-between', gap: 8, textAlign: 'left', boxShadow: 'none' },
+      },
+        h('span', { style: { minWidth: 0 } },
+          h('strong', null, `Comment ${i + 1}`),
+          openComment !== i && c.text && h('span', { style: { display: 'block', marginTop: 2, color: '#757575', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, c.text)),
+        h(Icon, { icon: openComment === i ? 'arrow-up-alt2' : 'arrow-down-alt2', size: 16 })),
+      openComment === i && h('div', { style: { display: 'grid', gap: 16 } },
       h(TextareaControl, { label: 'Note', rows: 2, value: c.text || '', onChange: (text) => setComment(i, { text }), __nextHasNoMarginBottom: true }),
       h(SelectControl, { label: 'Effect', value: c.style || 'magnify', options: STYLES, onChange: (style) => setComment(i, { style }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
       h(SelectControl, { label: 'Note corner (the note opens away from it)', value: c.anchor || 'top-right', options: ANCHORS, onChange: (anchor) => setComment(i, { anchor }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
@@ -256,9 +268,10 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
         h(ColorPalette, { colors: palette || [], value: c.plusColor, onChange: (plusColor) => setComment(i, { plusColor }), enableAlpha: false, clearable: true })),
       h(BaseControl, { label: 'Note background', help: `Empty = ${(c.style || 'magnify') === 'grow' ? 'plaster' : 'slate'}. The text turns black or white to stay readable.`, __nextHasNoMarginBottom: true },
         h(ColorPalette, { colors: palette || [], value: c.noteColor, onChange: (noteColor) => setComment(i, { noteColor }), enableAlpha: false, clearable: true })),
-      h('div', { style: { display: 'flex', gap: 8, marginTop: 8 } },
+      h('div', { style: { display: 'flex', gap: 8 } },
         placeButton(i, 'Place on image'),
-        h(Button, { variant: 'tertiary', isDestructive: true, onClick: () => { setPlacing(null); setAttributes({ comments: comments.filter((_, j) => j !== i) }); } }, 'Remove')),
+        h(Button, { variant: 'tertiary', isDestructive: true, onClick: () => { setPlacing(null); setOpenComment(null); setAttributes({ comments: comments.filter((_, j) => j !== i) }); } }, 'Remove')),
+      ),
     )),
     h(Button, {
       variant: 'secondary',
@@ -266,6 +279,7 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
       onClick: () => {
         setAttributes({ comments: [...comments, { x: 50, y: 50, anchor: 'top-right', style: 'magnify', text: '' }] });
         setPlacing(comments.length);
+        setOpenComment(comments.length);   // the new comment opens, the others close
       },
       __next40pxDefaultSize: true,
     }, 'Add comment'));
