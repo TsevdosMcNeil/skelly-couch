@@ -6,14 +6,15 @@
  *             the picture dims a little (Figma: CommentPlus_GrowingEffect)
  *
  * (--x, --y) is the note's corner (comment--top-right = the note's top-right corner, it opens down and left).
- * The "+" sits inside that corner, --plus-inset px (at 1920) in from both edges (0 = flush in the corner).
+ * The "+" is centred on that corner, half outside the note (Figma); --plus-inset px (at 1920) moves it in along the
+ * diagonal (0 = centred on the corner). It stays visible while the magnifying-glass note is open, as in the Figma.
  * Per comment, from the editor: --plus-inset, --plus-color, --note-bg, --note-fg (text colour picked for contrast).
  */
 .comment {
   position: absolute; left: var(--x); top: var(--y); z-index: 5; width: 0; height: 0;
   --box: calc(150 * var(--u));
-  --hit: calc(10 * var(--u));                                      /* the button's padding around the glyph */
-  --inset: calc(var(--plus-inset, 0) * var(--u) - var(--hit));    /* corner → glyph edge, minus that padding */
+  --hit: calc(10 * var(--u));                       /* the button's padding around the glyph (bigger hover target) */
+  --inset: calc(var(--plus-inset, 0) * var(--u));   /* how far the "+" centre moves in from the corner */
 }
 
 .comment__plus {
@@ -22,10 +23,10 @@
   transform: var(--at);
   transition: transform .4s var(--ease-hover), opacity var(--t-hover) var(--ease-hover);
 }
-.comment--top-left     { --at: translate(var(--inset), var(--inset)); }
-.comment--top-right    { --at: translate(calc(-100% - var(--inset)), var(--inset)); }
-.comment--bottom-left  { --at: translate(var(--inset), calc(-100% - var(--inset))); }
-.comment--bottom-right { --at: translate(calc(-100% - var(--inset)), calc(-100% - var(--inset))); }
+.comment--top-left     { --at: translate(calc(-50% + var(--inset)), calc(-50% + var(--inset))); }
+.comment--top-right    { --at: translate(calc(-50% - var(--inset)), calc(-50% + var(--inset))); }
+.comment--bottom-left  { --at: translate(calc(-50% + var(--inset)), calc(-50% - var(--inset))); }
+.comment--bottom-right { --at: translate(calc(-50% - var(--inset)), calc(-50% - var(--inset))); }
 .comment__plus .plus-icon { width: calc(22 * var(--u)); height: calc(23 * var(--u)); }
 
 .comment__box { position: absolute; width: var(--box); height: var(--box); pointer-events: none; }
@@ -53,17 +54,16 @@
 .comment--magnify.is-open .comment__zoom { opacity: 1; }
 .comment--magnify.is-open .comment__text { opacity: 1; }
 .comment--magnify.is-open .comment__box { pointer-events: auto; }
-.comment--magnify.is-open .comment__plus { opacity: 0; }   /* the "+" sits inside the note: it gives way to the text */
 
 /* ---- Growing ---- */
 .comment--grow .comment__text {
   background: var(--note-bg, var(--color-plaster)); color: var(--note-fg, var(--color-black));
   clip-path: var(--closed); transition: clip-path .4s var(--ease-hover);
 }
-.comment--grow.comment--top-left     { --closed: inset(0 100% 100% 0); --to: translate(calc(var(--box) - 100% - var(--inset)), calc(var(--box) - 100% - var(--inset))); }
-.comment--grow.comment--top-right    { --closed: inset(0 0 100% 100%); --to: translate(calc(-1 * var(--box) + var(--inset)), calc(var(--box) - 100% - var(--inset))); }
-.comment--grow.comment--bottom-left  { --closed: inset(100% 100% 0 0); --to: translate(calc(var(--box) - 100% - var(--inset)), calc(-1 * var(--box) + var(--inset))); }
-.comment--grow.comment--bottom-right { --closed: inset(100% 0 0 100%); --to: translate(calc(-1 * var(--box) + var(--inset)), calc(-1 * var(--box) + var(--inset))); }
+.comment--grow.comment--top-left     { --closed: inset(0 100% 100% 0); --to: translate(calc(var(--box) - 50% - var(--inset)), calc(var(--box) - 50% - var(--inset))); }
+.comment--grow.comment--top-right    { --closed: inset(0 0 100% 100%); --to: translate(calc(-1 * var(--box) - 50% + var(--inset)), calc(var(--box) - 50% - var(--inset))); }
+.comment--grow.comment--bottom-left  { --closed: inset(100% 100% 0 0); --to: translate(calc(var(--box) - 50% - var(--inset)), calc(-1 * var(--box) - 50% + var(--inset))); }
+.comment--grow.comment--bottom-right { --closed: inset(100% 0 0 100%); --to: translate(calc(-1 * var(--box) - 50% + var(--inset)), calc(-1 * var(--box) - 50% + var(--inset))); }
 .comment--grow.is-open .comment__text { clip-path: inset(0 0 0 0); }
 .comment--grow.is-open .comment__box { pointer-events: auto; }
 .comment--grow.is-open .comment__plus { transform: var(--to); opacity: 0; }

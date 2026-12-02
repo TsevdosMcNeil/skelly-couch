@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - **Fonts:** the whole theme (pages and block editor) uses the licensed **Chromatic Pro Grotesque** from
   `public/fonts/` (Regular 400 preloaded, Bold 700), as on the homepage prototype. Google Fonts (Inter Tight) removed.
 
+- **Comment "+":** centred on the note's corner, half outside it, as in the Figma ("+" padding now moves it in from
+  there; 0 = on the corner). It stays visible while a magnifying-glass note is open.
+
 ## [0.1.5] - 2026-12-02
 
 ### Added

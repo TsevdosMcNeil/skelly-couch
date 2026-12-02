@@ -119,14 +119,16 @@ function Preview({ box, aperture, comments, placing, onPlace }) {
         background: c.noteColor ? `${c.noteColor}33` : 'transparent',
       },
     }));
-    // the "+" inside that corner, `inset` in from both edges, with its number
+    // the "+" centred on that corner (half outside the note, as in the Figma), moved `inset` in, with its number
+    const px = right ? cx - inset : cx + inset;
+    const py = bottom ? cy - inset : cy + inset;
     children.push(h('div', {
       key: `c${i}`,
       style: {
         position: 'absolute', lineHeight: 0, display: 'flex', alignItems: 'center', gap: 4,
         flexDirection: right ? 'row-reverse' : 'row',
-        left: right ? undefined : cx + inset, right: right ? w - cx + inset : undefined,
-        top: bottom ? cy - inset - GLYPH : cy + inset,
+        left: right ? undefined : px - GLYPH / 2, right: right ? w - px - GLYPH / 2 : undefined,
+        top: py - GLYPH / 2,
       },
     }, plusSvg(c.plusColor || '#fff'), h('span', {
       style: { font: '600 11px/16px system-ui', color: '#fff', background: '#233f7c', padding: '0 5px', borderRadius: 8 },
@@ -259,7 +261,7 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
       h(SelectControl, { label: 'Note corner (the note opens away from it)', value: c.anchor || 'top-right', options: ANCHORS, onChange: (anchor) => setComment(i, { anchor }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
       h(RangeControl, {
         label: '“+” padding (px at 1920)',
-        help: 'Gap between the note’s corner and the “+”. 0 = flush in the corner.',
+        help: 'Moves the “+” in from the note’s corner. 0 = centred on the corner, half outside the note (as in the Figma).',
         min: 0, max: 60, step: 1, value: c.plusInset ?? 0,
         onChange: (plusInset) => setComment(i, { plusInset: plusInset ?? 0 }),
         __nextHasNoMarginBottom: true, __next40pxDefaultSize: true,
