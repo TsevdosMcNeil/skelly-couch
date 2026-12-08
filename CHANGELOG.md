@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [0.1.10] - 2026-12-08
 
 ### Changed
+
+- Comment "+" Panel: the image's zoom-in now settles from the centre of the image instead of the "+" corner.
+
 - Comment "+" Panel: hovering the image darkens it and shows a magnified square at the "+" (as big as the image square); hovering the "+" or that square opens the image over it. The text square now sits right beside the image square, with no gap (Figma).
 
 - Comment "+" Panel: the image now fades in over the magnified square while settling from a slight zoom, and the text square fades in beside it with its words sliding into place (Figma); replaces the corner reveal.

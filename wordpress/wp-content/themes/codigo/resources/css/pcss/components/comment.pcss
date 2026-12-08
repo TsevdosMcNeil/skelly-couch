@@ -98,7 +98,7 @@
 /* ---- Panel (Figma: CommentPlus02) ----
  * Hovering the picture shows a magnified square at the "+" (like the magnifying glass, as big as the image square).
  * Hovering the "+" or that square opens the panel: the image square cross-fades over the magnified square while
- * settling from a slight zoom; the text square (200, blue, white text) is then revealed right beside it (touching),
+ * settling from a slight zoom (from its centre); the text square (200, blue, white text) is then revealed right beside it (touching),
  * wiping out from the image side. Top- or left-aligned with the image. Both are cropped squares. */
 .comment--panel {
   --img: var(--square, calc(400 * var(--u))); --txt: var(--panel-text, calc(200 * var(--u))); --gap: 0px;
@@ -115,17 +115,13 @@
 }
 .comment--panel .comment__photo img {
   display: block; width: 100%; max-width: none; height: 100% !important; object-fit: cover;
-  transform: scale(1.12); transform-origin: var(--origin); transition: transform calc(var(--panel-t) * 1.6) var(--panel-ease);
+  transform: scale(1.12); transform-origin: center; transition: transform calc(var(--panel-t) * 1.6) var(--panel-ease);
 }
 .comment--panel .comment__text {
   inset: auto; width: var(--txt); height: var(--txt); padding: calc(20 * var(--u)); overflow: hidden;
   background: var(--note-bg, var(--color-blue)); color: var(--note-fg, var(--color-white));
   clip-path: var(--text-closed); transition: clip-path .4s .12s var(--ease-hover);
 }
-.comment--panel.comment--top-left     { --origin: top left; }
-.comment--panel.comment--top-right    { --origin: top right; }
-.comment--panel.comment--bottom-left  { --origin: bottom left; }
-.comment--panel.comment--bottom-right { --origin: bottom right; }
 .comment--text-right .comment__text { left: calc(100% + var(--gap)); top: 0; --text-closed: inset(0 100% 0 0); }
 .comment--text-left  .comment__text { right: calc(100% + var(--gap)); top: 0; --text-closed: inset(0 0 0 100%); }
 .comment--text-above .comment__text { bottom: calc(100% + var(--gap)); left: 0; --text-closed: inset(100% 0 0 0); }
