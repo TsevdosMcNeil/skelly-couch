@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Comment "+" Panel: the image now fades in over the magnified square while settling from a slight zoom, and the text square fades in beside it with its words sliding into place (Figma); replaces the corner reveal.
 
+
 - **Gallery "Carousel"**: slide width now follows the gallery's Columns setting (2 / default = 930 wide as before, 3 ≈ 613, etc.); the gallery's Aspect ratio sets the slide height.
 
 ### Added
@@ -25,6 +26,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Aperture: the second image uses the same focal point as the picture, so the window stays aligned.
 
 - Aperture: the second image now always matches the picture's cropped box (aspect ratio, Full screen), so the window shows the right part of it.
+
+- Comment "+" Panel: the text square wipes in from the image side again (the image keeps its fade + zoom).
 
 ## [0.1.9] - 2026-12-08
 

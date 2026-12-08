@@ -37,7 +37,7 @@
           {!! wp_get_attachment_image($photo, 'large', false, ['sizes' => '(min-width: 821px) 21vw, 60vw', 'loading' => 'lazy', 'alt' => '']) !!}
         </span>
       @endif
-      <span class="comment__text" id="{{ $noteId }}" @if ($style !== 'tag') role="tooltip" @endif><span class="comment__words">{{ $comment['text'] }}</span></span>
+      <span class="comment__text" id="{{ $noteId }}" @if ($style !== 'tag') role="tooltip" @endif>{{ $comment['text'] }}</span>
       @if ($photo && $style === 'tag')
         {{-- Tag photo: grows out beside the label while the tag is open --}}
         <span class="comment__photo">
