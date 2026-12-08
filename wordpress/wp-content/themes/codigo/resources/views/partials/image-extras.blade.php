@@ -19,16 +19,23 @@
 
 @foreach ($comments as $n => $comment)
   @php
-    $style = ($comment['style'] ?? 'magnify') === 'grow' ? 'grow' : 'magnify';
+    $style = in_array($comment['style'] ?? '', ['grow', 'tag'], true) ? $comment['style'] : 'magnify';
+    $photo = $style === 'tag' ? (int) ($comment['photo']['id'] ?? 0) : 0;
     $anchor = in_array($comment['anchor'] ?? '', ['top-left', 'top-right', 'bottom-left', 'bottom-right'], true) ? $comment['anchor'] : 'top-right';
     $noteId = "{$uid}-note-{$n}";
   @endphp
-  <span class="comment comment--{{ $style }} comment--{{ $anchor }}" style="{{ \App\comment_style($comment) }}">
+  <span @class(['comment', "comment--{$style}", "comment--{$anchor}", 'has-photo' => $photo]) style="{{ \App\comment_style($comment) }}">
     <span class="comment__box">
       @if ($style === 'magnify')
         <span class="comment__zoom" aria-hidden="true"></span>
       @endif
-      <span class="comment__text" id="{{ $noteId }}" role="tooltip">{{ $comment['text'] }}</span>
+      <span class="comment__text" id="{{ $noteId }}" @if ($style !== 'tag') role="tooltip" @endif>{{ $comment['text'] }}</span>
+      @if ($photo)
+        {{-- Tag photo: grows out beside the label while the tag is open --}}
+        <span class="comment__photo">
+          {!! wp_get_attachment_image($photo, 'medium_large', false, ['sizes' => '(min-width: 821px) 9.4vw, 140px', 'loading' => 'lazy', 'alt' => '']) !!}
+        </span>
+      @endif
     </span>
     <button class="comment__plus" type="button" aria-describedby="{{ $noteId }}">
       @include('partials.plus')

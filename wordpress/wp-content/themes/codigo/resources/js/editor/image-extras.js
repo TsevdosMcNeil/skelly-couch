@@ -21,6 +21,7 @@ const ANCHORS = [
 const STYLES = [
   { label: 'Magnifying glass', value: 'magnify' },
   { label: 'Growing', value: 'grow' },
+  { label: 'Tag (label always visible)', value: 'tag' },
 ];
 const round = (v) => Math.round(v * 10) / 10;
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -109,6 +110,19 @@ function Preview({ box, aperture, comments, placing, onPlace }) {
     const bottom = anchor.startsWith('bottom');
     const inset = (c.plusInset ?? 0) * u;
 
+    if (c.style === 'tag') {
+      // a tag: the label itself (always visible on the site), 180 wide, opening away from its corner
+      const TAG = 180 * u;
+      children.push(h('div', {
+        key: `n${i}`,
+        style: {
+          position: 'absolute', width: TAG, boxSizing: 'border-box', padding: 20 * u,
+          left: right ? cx - TAG : cx, top: bottom ? undefined : cy, bottom: bottom ? H - cy : undefined,
+          background: c.noteColor || '#d6d6c7', color: '#000', font: `${Math.max(10, 18 * u)}px/1.22 inherit`,
+          whiteSpace: 'pre-wrap',
+        },
+      }, c.text || 'Tag text', c.photo?.url && h('span', { style: { display: 'block', marginTop: 4, font: '600 10px/1.2 system-ui', color: '#233f7c' } }, '+ photo')));
+    } else {
     // the note's area (dashed), opening away from its corner
     children.push(h('div', {
       key: `n${i}`,
@@ -119,6 +133,7 @@ function Preview({ box, aperture, comments, placing, onPlace }) {
         background: c.noteColor ? `${c.noteColor}33` : 'transparent',
       },
     }));
+    }
     // the "+" centred on that corner (half outside the note, as in the Figma), moved `inset` in, with its number
     const px = right ? cx - inset : cx + inset;
     const py = bottom ? cy - inset : cy + inset;
@@ -130,7 +145,7 @@ function Preview({ box, aperture, comments, placing, onPlace }) {
         left: right ? undefined : px - GLYPH / 2, right: right ? w - px - GLYPH / 2 : undefined,
         top: py - GLYPH / 2,
       },
-    }, plusSvg(c.plusColor || '#fff'), h('span', {
+    }, plusSvg(c.plusColor || (c.style === 'tag' ? '#233f7c' : '#fff')), h('span', {
       style: { font: '600 11px/16px system-ui', color: '#fff', background: '#233f7c', padding: '0 5px', borderRadius: 8 },
     }, String(i + 1))));
   });
@@ -235,7 +250,7 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
     ));
 
   const commentsPanel = h(PanelBody, { title: 'Comments “+”', initialOpen: comments.length > 0 },
-    h('p', { style: { marginTop: 0 } }, 'Fixed “+” markers with a short note. Magnifying glass: a magnified square, then a slate note. Growing: a plaster note grows out of the “+”.'),
+    h('p', { style: { marginTop: 0 } }, 'Fixed “+” markers with a short note. Magnifying glass: a magnified square, then a slate note. Growing: a plaster note grows out of the “+”. Tag: a label that is always visible, with an optional photo that grows beside it.'),
     h(RangeControl, {
       label: 'Darken the image (%)',
       help: 'Magnifying glass: while the image is hovered. Growing: while a note is open. 0 = no darkening, 100 = black.',
@@ -258,6 +273,17 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
       openComment === i && h('div', { style: { display: 'grid', gap: 16 } },
       h(TextareaControl, { label: 'Note', rows: 2, value: c.text || '', onChange: (text) => setComment(i, { text }), __nextHasNoMarginBottom: true }),
       h(SelectControl, { label: 'Effect', value: c.style || 'magnify', options: STYLES, onChange: (style) => setComment(i, { style }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
+      c.style === 'tag' && h(BaseControl, { label: 'Photo (optional)', help: 'Grows out beside the tag on hover (tap on phones), 180 × 180 at 1920.', __nextHasNoMarginBottom: true },
+        h(MediaUploadCheck, null, h(MediaUpload, {
+          onSelect: (media) => setComment(i, { photo: { id: media.id, url: media.sizes?.medium?.url || media.url } }),
+          allowedTypes: ['image'],
+          value: c.photo?.id,
+          render: ({ open }) => h('div', null,
+            c.photo?.url && h('img', { src: c.photo.url, alt: '', style: { display: 'block', width: 120, height: 120, objectFit: 'cover', marginBottom: 8 } }),
+            h('div', { style: { display: 'flex', gap: 8 } },
+              h(Button, { variant: 'secondary', onClick: open, __next40pxDefaultSize: true }, c.photo?.id ? 'Replace photo' : 'Choose photo'),
+              c.photo?.id && h(Button, { variant: 'tertiary', isDestructive: true, onClick: () => setComment(i, { photo: undefined }) }, 'Remove'))),
+        }))),
       h(SelectControl, { label: 'Note corner (the note opens away from it)', value: c.anchor || 'top-right', options: ANCHORS, onChange: (anchor) => setComment(i, { anchor }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
       h(RangeControl, {
         label: '“+” padding (px at 1920)',

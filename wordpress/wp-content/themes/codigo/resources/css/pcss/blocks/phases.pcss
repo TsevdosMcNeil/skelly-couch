@@ -1,0 +1,61 @@
+/*
+ * Building Phases (Figma: Listed Building Phasing / Fabric Upgrades): heading and phase list on the left
+ * (650 wide at 1920, page margin), one phase on the right filling the rest. The active phase has a "+" (18)
+ * in front, its text 38 to the right; the list is Large Body, a phase every 51.
+ * Phases sit in one grid cell and crossfade (300 ms). The tags are the Image block's "Tag" comments.
+ *
+ * Imported WITHOUT a cascade layer (it sizes core Image blocks inside the phases).
+ */
+.phases {
+  display: grid; grid-template-columns: calc(650 * var(--u)) minmax(0, 1fr); align-items: start;
+}
+
+/* ---------- List ---------- */
+.phases__panel { padding: 0 calc(20 * var(--u)) 0 var(--margin); }
+.phases__heading { margin: 0; font-weight: 400; }
+.phases__list {
+  list-style: none; margin: calc(118 * var(--u)) 0 0; padding: 0;
+  font-size: var(--text-lead); line-height: calc(51 * var(--u)); letter-spacing: var(--ls-lead);
+}
+.phases__item button {
+  display: inline-flex; align-items: center; padding: 0; border: 0; background: none;
+  font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; text-align: left;
+}
+.phases__plus {
+  display: inline-flex; width: 0; overflow: hidden; opacity: 0;
+  transition: width var(--t-hover) var(--ease-hover), opacity var(--t-hover) var(--ease-hover);
+}
+.phases__plus .plus-icon { flex: none; width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
+.phases__item.is-active .phases__plus { width: calc(38 * var(--u)); opacity: 1; }   /* 18 "+" + 20 gap */
+.phases__item button:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+/* ---------- Phases ---------- */
+.phases__media { position: relative; min-width: 0; }
+.phase > .acf-innerblocks-container > .wp-block-image,
+.phase > .wp-block-image { margin: 0; }
+.phase .wp-block-image img { display: block; width: 100%; height: auto; }
+
+/* With JS: all phases in one place, only the active one visible */
+.phases.is-ready :is(.phases__media, .phases__media > .acf-innerblocks-container) { display: grid; }
+.phases.is-ready .phase {
+  grid-area: 1 / 1; opacity: 0; visibility: hidden;
+  transition: opacity var(--t-hover) var(--ease-hover), visibility 0s var(--t-hover);
+}
+.phases.is-ready .phase.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .phases.is-ready .phase, .phases__plus { transition: none; }
+}
+
+/* ---------- Phones: list on top, the phase below; a tap switches ---------- */
+@media (max-width: 820px) {
+  .phases { grid-template-columns: 1fr; gap: 30px; }
+  .phases__list { margin-top: 20px; line-height: 1.6; }
+  .phases__plus .plus-icon { width: 14px; height: 14px; }
+  .phases__item.is-active .phases__plus { width: 26px; }
+}
+
+/* ---------- Editor: every phase shown, with its title ---------- */
+.phase__label { margin: 0 0 8px; font: 600 12px/1.4 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; opacity: .6; }
+.editor-styles-wrapper .phase + .phase { margin-top: 40px; }
+.phases__empty { font-size: 13px; opacity: .7; margin-top: 20px; }

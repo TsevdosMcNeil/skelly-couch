@@ -16,5 +16,6 @@
 @import "./pcss/blocks/contents.pcss";
 @import "./pcss/blocks/carousel.pcss";
 @import "./pcss/blocks/stat.pcss";
+@import "./pcss/blocks/phases.pcss";
 
 @import "./pcss/editor.pcss";

@@ -4,6 +4,8 @@
  *             into a slate note (Figma: CommentPlus_MagnifyingGlassEffect)
  *  - grow:    hovering the "+" grows a plaster note out of it; the "+" rides to the far corner and fades;
  *             the picture dims a little (Figma: CommentPlus_GrowingEffect)
+ *  - tag:     a plaster label that is always visible, with a small blue "+" on its corner; hovering it grows an
+ *             optional photo out of its right side (Figma: Building Phases)
  *
  * (--x, --y) is the note's corner (comment--top-right = the note's top-right corner, it opens down and left).
  * The "+" is centred on that corner, half outside the note (Figma); --plus-inset px (at 1920) moves it in along the
@@ -19,7 +21,7 @@
 
 .comment__plus {
   position: absolute; left: 0; top: 0; z-index: 2; padding: var(--hit); margin: 0;
-  background: none; border: 0; color: var(--plus-color, var(--color-white)); cursor: pointer; line-height: 0;
+  background: none; border: 0; color: var(--plus-color, var(--plus-default, var(--color-white))); cursor: pointer; line-height: 0;
   transform: var(--at);
   transition: transform .4s var(--ease-hover), opacity var(--t-hover) var(--ease-hover);
 }
@@ -66,7 +68,31 @@
 .comment--grow.is-open .comment__text { clip-path: inset(0 0 0 0); }
 .comment--grow.is-open .comment__plus { transform: var(--to); opacity: 0; }
 
+/* ---- Tag (Figma: Building Phases) ----
+ * Label 180 wide at 1920, its height follows the text (padding 20, Body). With a photo, hovering it grows the
+ * label to 180 × 180 and a 180 × 180 photo out of its right side. Small blue "+" (11) on the corner. */
+.comment--tag { --tag: calc(180 * var(--u)); --plus-default: var(--color-blue); }
+.comment--tag .comment__box {
+  display: flex; width: var(--tag); height: auto; min-height: 0;
+  transition: min-height .4s var(--ease-hover);
+}
+.comment--tag .comment__text {
+  position: relative; inset: auto; flex: 1; padding: calc(20 * var(--u));
+  background: var(--note-bg, var(--color-plaster)); color: var(--note-fg, var(--color-black));
+}
+.comment--tag .comment__plus .plus-icon { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
+.comment--tag .comment__photo {
+  position: absolute; left: 100%; top: 0; width: 0; height: 100%; overflow: hidden;
+  transition: width .4s var(--ease-hover);
+}
+.comment--tag .comment__photo img { display: block; width: var(--tag); max-width: none; height: 100%; object-fit: cover; }
+.comment--tag.has-photo.is-open .comment__box { min-height: var(--tag); }
+.comment--tag.has-photo.is-open .comment__photo { width: var(--tag); }
+.comment.is-open { z-index: 6; }   /* an open tag / note above its neighbours */
+
 @media (max-width: 820px) {
   .comment { --box: 140px; }
+  .comment--tag { --tag: 120px; }
+  .comment--tag .comment__plus .plus-icon { width: 9px; height: 9px; }
   .comment__text { padding: 10px; font-size: 13px; }
 }

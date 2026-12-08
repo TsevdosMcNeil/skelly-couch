@@ -9,6 +9,7 @@ import { initChapterNav } from './components/chapter-nav.js';
 import { initContents } from './components/contents.js';
 import { initCarousel } from './components/carousel.js';
 import { initCountUps } from './components/count-up.js';
+import { initPhases } from './components/phases.js';
 import { initAperture } from './components/aperture.js';
 import { initComments } from './components/comments.js';
 
@@ -20,6 +21,7 @@ ready(() => {
   document.querySelectorAll('[data-chapter-nav]').forEach(initChapterNav);
   document.querySelectorAll('.wp-block-gallery.is-style-carousel').forEach(initCarousel);
   initCountUps(document.querySelectorAll('.is-style-count-up'));
+  document.querySelectorAll('[data-phases]').forEach(initPhases);
   document.querySelectorAll('[data-contents]').forEach(initContents); // before the aperture: it may add .figure__media
   document.querySelectorAll('[data-aperture]').forEach(initAperture);
   document.querySelectorAll('[data-comments]').forEach(initComments);

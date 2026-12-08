@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.1.8] - 2026-12-08
+
+### Added
+- **Building Phases block** (`acf/phases`) with **Phase** blocks inside (`acf/phase`: title + any blocks)
+  (Figma: Listed Building Phasing): the list of phases on the left (650 at 1920), one phase on the right.
+  Hover / focus / tap switches phase ("+" slides in, 300 ms crossfade); the first is active, the last hovered stays.
+  Each phase can show the same drawing or its own. Component: `resources/js/components/phases.js`.
+- **Image comments, "Tag" effect:** an always-visible plaster label (180 wide at 1920) with a small blue "+" on its
+  corner; an optional photo grows out of its right side on hover (180 × 180).
+
 ## [0.1.7] - 2026-12-08
 
 ### Changed

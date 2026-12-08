@@ -267,6 +267,31 @@ function row(array $widths, array $figures): array
 }
 
 /**
+ * Building Phases: one Phase per title, each the exploded view (contents.jpg) with its tags.
+ */
+function phases(array $phases, string $drawing = 'contents.jpg'): array
+{
+    $inner = [];
+    foreach ($phases as $title => $tags) {
+        $inner[] = acf_block('acf/phase', ['title' => $title], [], [figure($drawing, '', null, $tags)]);
+    }
+
+    return acf_block('acf/phases', ['heading' => 'Building Phases'], [], $inner);
+}
+
+/** A "Tag" comment for figure(): + at (x, y) % of the image, the label opening away from `anchor`. */
+function tag(float $x, float $y, string $anchor, string $text, string $photo = ''): array
+{
+    $tag = ['x' => $x, 'y' => $y, 'anchor' => $anchor, 'style' => 'tag', 'text' => $text];
+    if ($photo !== '' && has_image($photo)) {
+        $id = seed_image($photo);
+        $tag['photo'] = ['id' => $id, 'url' => wp_get_attachment_image_url($id, 'medium')];
+    }
+
+    return $tag;
+}
+
+/**
  * A core Gallery block with the theme's "Carousel" style, holding Image blocks (see figure()).
  */
 function carousel(array $figures, bool $crop = true): array
@@ -396,9 +421,22 @@ $blocks = [
         p($lorem),
     ], 'off-white', '', 'contents-stairwells.jpg'),
 
-    // Listed Building Phasing: text only until the Building Phases block exists
     chapter('Listed Building Phasing / Fabric Upgrades', [
         p($lorem),
+        // Building Phases: the exploded view with "Tag" comments per phase (positions approximate, from the Figma)
+        phases([
+            'Phase 1' => [
+                tag(19.6, 17.9, 'bottom-right', 'Roof insulation added where easily accessible', 'hall.jpg'),
+                tag(20.5, 73.5, 'top-right', 'New insulated basement', 'bench.jpg'),
+                tag(57.3, 62.6, 'top-left', 'New double glazed windows in basement', 'lift.jpg'),
+            ],
+            'Phase 2' => [
+                tag(51, 45, 'top-right', 'Glaze in courtyards to reduce fabric heat loss', 'lightwell.jpg'),
+            ],
+            'Phase 3' => [
+                tag(20, 66, 'top-left', 'Add insulation and underfloor heating to base of lightwells in breathing floor construction'),
+            ],
+        ]),
     ], 'white', '', 'contents-phasing.jpg'),
 
     chapter('Glass Pavilion', [
