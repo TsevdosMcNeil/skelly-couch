@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.1.11] - 2026-12-08
+
+### Added
+- Core Accordion styled like the Figma (Convening Hall): Large Body titles every 51, grey when closed (black on hover / open), "+" / "−" on the left, panel text in Body aligned with the titles. Use the block's "Auto-close" setting so only one item is open.
+
 ## [0.1.10] - 2026-12-08
 
 ### Changed
