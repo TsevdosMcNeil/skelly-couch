@@ -2,7 +2,8 @@
  * Flow: the inside of a Section and of a Chapter.
  *
  * Text blocks (Paragraph, Heading, List, Buttons, plain Table) sit in the right half of the grid, 460 wide at 1920.
- * An Image on its own: no alignment = right half (770) · Wide = between the page margins (1560) · Full = edge to edge.
+ * An Image, Embed (YouTube, Vimeo…) or Video on its own: no alignment = right half (770) · Wide = between the page
+ * margins (1560) · Full = edge to edge.
  * Columns and Grids sit between the page margins with the 20px gutter; whatever is inside fills its column.
  *
  * The inner blocks are children of .flow > .acf-innerblocks-container (ACF adds it on the front end and in the
@@ -39,16 +40,27 @@
 .flow ul:not([class*="wp-block-"]) > li::before { content: "+ "; }
 .flow p a, .flow li a { text-decoration: underline; text-underline-offset: .15em; }
 
-/* ---------- Images on their own ---------- */
-:is(.flow, .flow > .acf-innerblocks-container) > .wp-block-image {
+/* ---------- Images, embeds and videos on their own ---------- */
+:is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video) {
   margin-left: var(--half);
   margin-right: var(--margin);
 }
-:is(.flow, .flow > .acf-innerblocks-container) > .wp-block-image.alignwide { margin-left: var(--margin); margin-right: var(--margin); max-width: none; width: auto; }
-:is(.flow, .flow > .acf-innerblocks-container) > .wp-block-image.alignfull { margin-left: 0; margin-right: 0; max-width: none; width: auto; }
+:is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video).alignwide { margin-left: var(--margin); margin-right: var(--margin); max-width: none; width: auto; }
+:is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video).alignfull { margin-left: 0; margin-right: 0; max-width: none; width: auto; }
 
-/* Images fill their space (unless the editor gave them a width) */
+/* Images fill their space (unless the editor gave them a width); so do videos and embeds (16:9 etc. from core's
+   responsive-embeds wrapper) */
 .flow .wp-block-image:not(.is-resized) img { width: 100%; }
+.flow .wp-block-video video, .flow .wp-block-embed__wrapper iframe { width: 100%; }
+.flow .wp-block-embed { max-width: none; }
+
+/* A Cover holding a video, embed or image (Figma: Convening Hall video on a grey band): the Cover runs edge to edge
+   (its colour is the band), the media inside sits between the page margins, 80 above and below at 1920.
+   Padding set on the Cover in the editor (Dimensions) still wins, being inline. */
+:is(.flow, .flow > .acf-innerblocks-container) > .wp-block-cover:has(> .wp-block-cover__inner-container > :is(.wp-block-embed, .wp-block-video, .wp-block-image)) {
+  min-height: 0; padding: var(--sp-80) var(--margin);
+}
+.wp-block-cover__inner-container > :is(.wp-block-embed, .wp-block-video, .wp-block-image) { margin: 0; max-width: none; width: 100%; }
 
 /* A full-width image sits straight under the chapter bar */
 .chapter__body:has(> .acf-innerblocks-container > .wp-block-image.alignfull:first-child) { padding-top: 0; }
@@ -98,7 +110,7 @@
 
 @media (max-width: 820px) {
   .section, .chapter__body { padding-bottom: 60px; }
-  :is(.flow, .flow > .acf-innerblocks-container) > .wp-block-image:not(.alignfull) { margin-left: var(--margin); }
+  :is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video):not(.alignfull) { margin-left: var(--margin); }
   :is(.flow, .flow > .acf-innerblocks-container) > * + * { margin-top: 40px; }
   .wp-block-columns.is-style-grid-split { grid-template-columns: 1fr; gap: 30px; }
 }

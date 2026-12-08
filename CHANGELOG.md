@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [0.1.11] - 2026-12-08
 
 ### Added
+- Cover with a video, embed or image (Figma: Convening Hall video): the Cover runs edge to edge as a coloured band, the media sits between the page margins with 80 above and below.
+
+- Embed (YouTube, Vimeo…) and Video blocks in chapters/sections follow the Image widths: none = right half, Wide = between the margins, Full = edge to edge (16:9 kept).
+
 - Core Accordion styled like the Figma (Convening Hall): Large Body titles every 51, grey when closed (black on hover / open), "+" / "−" on the left, panel text in Body aligned with the titles. Use the block's "Auto-close" setting so only one item is open.
 
 ### Changed
