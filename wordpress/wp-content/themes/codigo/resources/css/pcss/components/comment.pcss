@@ -97,10 +97,12 @@
 
 /* ---- Panel (Figma: CommentPlus02) ----
  * Hovering the picture shows a magnified square at the "+" (like the magnifying glass, as big as the image square).
- * Hovering the "+" or that square opens the image square over it from the "+" corner; the text square (200, blue,
- * white text) follows right beside it (touching), top- or left-aligned with the image. Both are cropped squares. */
+ * Hovering the "+" or that square opens the panel: the image square cross-fades over the magnified square while
+ * settling from a slight zoom, and the text square (200, blue, white text) fades in right beside it (touching),
+ * its words sliding in from the image side. Top- or left-aligned with the image. Both are cropped squares. */
 .comment--panel {
   --img: var(--square, calc(400 * var(--u))); --txt: var(--panel-text, calc(200 * var(--u))); --gap: 0px;
+  --panel-t: .3s; --panel-ease: cubic-bezier(.2, .7, .3, 1);
 }
 .comment--panel .comment__box { width: var(--img); height: var(--img); pointer-events: none; }
 .figure__media:hover .comment--panel .comment__box,
@@ -108,23 +110,34 @@
 .figure__media:hover .comment--panel .comment__zoom,
 .comment--panel.is-open .comment__zoom { opacity: 1; }
 .comment--panel .comment__photo {
-  position: absolute; inset: 0; overflow: hidden; clip-path: var(--closed); transition: clip-path .4s var(--ease-hover);
+  position: absolute; inset: 0; overflow: hidden;
+  opacity: 0; transition: opacity var(--panel-t) var(--panel-ease);
 }
-.comment--panel .comment__photo img { display: block; width: 100%; max-width: none; height: 100% !important; object-fit: cover; }
+.comment--panel .comment__photo img {
+  display: block; width: 100%; max-width: none; height: 100% !important; object-fit: cover;
+  transform: scale(1.12); transform-origin: var(--origin); transition: transform calc(var(--panel-t) * 1.6) var(--panel-ease);
+}
 .comment--panel .comment__text {
   inset: auto; width: var(--txt); height: var(--txt); padding: calc(20 * var(--u)); overflow: hidden;
   background: var(--note-bg, var(--color-blue)); color: var(--note-fg, var(--color-white));
-  clip-path: var(--text-closed); transition: clip-path .4s .12s var(--ease-hover);
+  opacity: 0; transition: opacity var(--panel-t) var(--panel-ease);
 }
-.comment--panel.comment--top-left     { --closed: inset(0 100% 100% 0); }
-.comment--panel.comment--top-right    { --closed: inset(0 0 100% 100%); }
-.comment--panel.comment--bottom-left  { --closed: inset(100% 100% 0 0); }
-.comment--panel.comment--bottom-right { --closed: inset(100% 0 0 100%); }
-.comment--text-right .comment__text { left: calc(100% + var(--gap)); top: 0; --text-closed: inset(0 100% 0 0); }
-.comment--text-left  .comment__text { right: calc(100% + var(--gap)); top: 0; --text-closed: inset(0 0 0 100%); }
-.comment--text-above .comment__text { bottom: calc(100% + var(--gap)); left: 0; --text-closed: inset(100% 0 0 0); }
-.comment--text-below .comment__text { top: calc(100% + var(--gap)); left: 0; --text-closed: inset(0 0 100% 0); }
-.comment--panel.is-open :is(.comment__photo, .comment__text) { clip-path: inset(0 0 0 0); }
+.comment--panel .comment__words {
+  display: block; transform: translate(var(--from, 0, 0)); transition: transform calc(var(--panel-t) * 1.6) var(--panel-ease);
+}
+.comment--panel.comment--top-left     { --origin: top left; }
+.comment--panel.comment--top-right    { --origin: top right; }
+.comment--panel.comment--bottom-left  { --origin: bottom left; }
+.comment--panel.comment--bottom-right { --origin: bottom right; }
+.comment--text-right .comment__text { left: calc(100% + var(--gap)); top: 0; --from: calc(-30 * var(--u)), 0; }
+.comment--text-left  .comment__text { right: calc(100% + var(--gap)); top: 0; --from: calc(30 * var(--u)), 0; }
+.comment--text-above .comment__text { bottom: calc(100% + var(--gap)); left: 0; --from: 0, calc(30 * var(--u)); }
+.comment--text-below .comment__text { top: calc(100% + var(--gap)); left: 0; --from: 0, calc(-30 * var(--u)); }
+.comment--panel.is-open :is(.comment__photo, .comment__text) { opacity: 1; }
+.comment--panel.is-open :is(.comment__photo img, .comment__words) { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .comment--panel :is(.comment__photo img, .comment__words) { transform: none; }
+}
 
 @media (max-width: 820px) {
   .comment { --box: 140px; }
