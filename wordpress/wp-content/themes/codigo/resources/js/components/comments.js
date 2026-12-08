@@ -1,7 +1,7 @@
 /**
  * Comment "+" markers (Figma: CommentPlus_MagnifyingGlassEffect / CommentPlus_GrowingEffect).
- * Opens on hover (mouse), focus (keyboard) or tap (touch). Magnify squares get the picture's own
- * image, enlarged around the square's centre.
+ * Opens on hover over the whole marker, the "+" and its square (mouse), focus (keyboard) or tap (touch).
+ * Magnify squares get the picture's own image, enlarged around the square's centre.
  */
 const ZOOM = 1.6;
 
@@ -32,15 +32,18 @@ export function initComments(media) {
     const set = (open) => { clearTimeout(timer); c.classList.toggle('is-open', open); };
     const later = () => { clearTimeout(timer); timer = setTimeout(() => set(false), 120); };
 
-    plus.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(true); });
+    const box = c.querySelector('.comment__box');
+
+    // The whole marker is the hover target: the "+" and its square (the .comment itself is 0 × 0, so
+    // pointerenter / pointerleave on it fire when the pointer enters / leaves either of them)
+    c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(true); });
     c.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') later(); });
-    c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && c.classList.contains('is-open')) set(true); });
     plus.addEventListener('focus', () => set(true));
     plus.addEventListener('blur', () => set(false));
-    plus.addEventListener('click', (e) => {
+    [plus, box].forEach((el) => el.addEventListener('click', (e) => {
       e.stopPropagation();                         // don't trigger an aperture underneath
       if (e.pointerType === 'touch' || e.pointerType === 'pen') set(!c.classList.contains('is-open'));
-    });
+    }));
   });
   // a tap anywhere else closes open notes
   document.addEventListener('pointerdown', (e) => {

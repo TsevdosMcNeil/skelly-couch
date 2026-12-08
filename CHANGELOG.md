@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.1.7] - 2026-12-08
+
+### Changed
+
+- **Comment "+":** hovering anywhere on the comment's square opens the note, not only the "+" (tap on touch screens).
+
 ## [0.1.6] - 2026-12-02
 
 ### Changed

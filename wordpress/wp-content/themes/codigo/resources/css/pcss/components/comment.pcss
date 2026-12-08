@@ -29,7 +29,7 @@
 .comment--bottom-right { --at: translate(calc(-50% - var(--inset)), calc(-50% - var(--inset))); }
 .comment__plus .plus-icon { width: calc(22 * var(--u)); height: calc(23 * var(--u)); }
 
-.comment__box { position: absolute; width: var(--box); height: var(--box); pointer-events: none; }
+.comment__box { position: absolute; width: var(--box); height: var(--box); }   /* hover target too (comments.js) */
 .comment--top-left     .comment__box { left: 0; top: 0; }
 .comment--top-right    .comment__box { right: 0; top: 0; }
 .comment--bottom-left  .comment__box { left: 0; bottom: 0; }
@@ -53,7 +53,6 @@
 .figure__media:hover .comment--magnify .comment__zoom,
 .comment--magnify.is-open .comment__zoom { opacity: 1; }
 .comment--magnify.is-open .comment__text { opacity: 1; }
-.comment--magnify.is-open .comment__box { pointer-events: auto; }
 
 /* ---- Growing ---- */
 .comment--grow .comment__text {
@@ -65,7 +64,6 @@
 .comment--grow.comment--bottom-left  { --closed: inset(100% 100% 0 0); --to: translate(calc(var(--box) - 50% - var(--inset)), calc(-1 * var(--box) - 50% + var(--inset))); }
 .comment--grow.comment--bottom-right { --closed: inset(100% 0 0 100%); --to: translate(calc(-1 * var(--box) - 50% + var(--inset)), calc(-1 * var(--box) - 50% + var(--inset))); }
 .comment--grow.is-open .comment__text { clip-path: inset(0 0 0 0); }
-.comment--grow.is-open .comment__box { pointer-events: auto; }
 .comment--grow.is-open .comment__plus { transform: var(--to); opacity: 0; }
 
 @media (max-width: 820px) {
