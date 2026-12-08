@@ -8,8 +8,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
-## [0.1.9] - 2026-12-08
+## [0.1.10] - 2026-12-08
 
+### Changed
+- **Gallery "Carousel"**: slide width now follows the gallery's Columns setting (2 / default = 930 wide as before, 3 ≈ 613, etc.); the gallery's Aspect ratio sets the slide height.
+
+## [0.1.9] - 2026-12-08
 
 ### Added
 

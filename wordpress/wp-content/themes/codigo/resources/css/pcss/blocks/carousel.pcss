@@ -1,20 +1,32 @@
 /*
  * Gallery "Carousel" (Figma: Rhodes House, Below Ground Offices): the gallery's Image blocks in one row starting on
- * the page margin and running off the right edge. Slides 930 × 620 at 1920 (3:2), 20 apart, caption 20 below.
- * "Crop images to fit" off: every slide is 620 tall and keeps its own width.
+ * the page margin and running off the right edge. Slides 20 apart, caption 20 below.
+ * Slide width follows the gallery's "Columns" setting: N slides (plus their gaps) share the width of two 930 slides,
+ * so 2 columns (and the default) = 930 × 620 at 1920, 3 columns ≈ 613 (Figma: Glass Pavilion), 4 ≈ 450…
+ * Height: 3:2 by default, or the gallery's "Aspect ratio" (core writes it on each image, so it wins).
+ * "Crop images to fit" off: every slide is the 3:2 height and keeps its own width.
  * Behaviour (drag, snap, keys): resources/js/components/carousel.js.
  *
  * Imported WITHOUT a cascade layer and with core's own selectors (incl. :not(#individual-image)): WordPress's
  * Gallery CSS is unlayered and very specific.
  */
 .wp-block-gallery.is-style-carousel {
-  --slide-w: calc(930 * var(--u));
-  --slide-h: calc(620 * var(--u));
+  --cols: 2;
+  --slide-w: calc((1860 * var(--u) - (var(--cols) - 2) * var(--gutter)) / var(--cols));
+  --slide-h: calc(var(--slide-w) * 2 / 3);
   display: flex; flex-wrap: nowrap !important; align-items: flex-start !important; gap: var(--gutter) !important;
   margin-left: var(--margin); margin-right: 0; padding-right: var(--margin);
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
   cursor: grab; -webkit-user-select: none; user-select: none;
 }
+/* Columns setting (columns-default keeps 2) */
+.wp-block-gallery.is-style-carousel.columns-1 { --cols: 1; }
+.wp-block-gallery.is-style-carousel.columns-3 { --cols: 3; }
+.wp-block-gallery.is-style-carousel.columns-4 { --cols: 4; }
+.wp-block-gallery.is-style-carousel.columns-5 { --cols: 5; }
+.wp-block-gallery.is-style-carousel.columns-6 { --cols: 6; }
+.wp-block-gallery.is-style-carousel.columns-7 { --cols: 7; }
+.wp-block-gallery.is-style-carousel.columns-8 { --cols: 8; }
 .wp-block-gallery.is-style-carousel::-webkit-scrollbar { display: none; }
 .wp-block-gallery.is-style-carousel.is-dragging { cursor: grabbing; scroll-snap-type: none; }
 .wp-block-gallery.is-style-carousel :is(img, a) { -webkit-user-drag: none; }
