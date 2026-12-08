@@ -6,6 +6,7 @@ import { reducedMotion } from '../utils/motion.js';
  *
  * - Keeps the number's format: decimals ("3.5") and thousands separators ("1,200").
  * - No layout jump: the block keeps its final width while counting, so a label beside it doesn't move.
+ *   (Proportional figures, as in the Figma: tabular-nums would switch Chromatic Pro to different digit shapes.)
  * - Several counters appearing together start one after another (STAGGER).
  * - Screen readers get the final text (aria-label); with reduced motion, or without JS, the final value shows.
  */

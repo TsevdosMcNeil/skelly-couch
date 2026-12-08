@@ -21,9 +21,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - **"Stat (count-up number)"** in the inserter: a core Group row with a Big Title number (Count up) and its label
   beside it, as in the Figma. Component: `resources/js/components/count-up.js`.
 
-
 - **Column "Title on top" style** (Impact panel): the column's first block stays at the top (50 at 1920) and the rest
   is centred on the column's full height. Phones: no centring.
+
+### Fixed
+- **Count up:** numbers use the font's normal digits, as in the Figma (tabular figures switched Chromatic Pro to
+  wider digit shapes). Labels sit level with the top of the digits.
+- **Column "Title on top":** the title sits 30 from the top at 1920, as in the Figma.
 
 ## [0.1.6] - 2026-12-02
 
