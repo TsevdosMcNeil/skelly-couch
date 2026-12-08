@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Magnifying glass: the zoomed square follows the image's focal point instead of assuming it's centred.
 - Aperture: the second image uses the same focal point as the picture, so the window stays aligned.
 
+- Aperture: the second image now always matches the picture's cropped box (aspect ratio, Full screen), so the window shows the right part of it.
+
 ## [0.1.9] - 2026-12-08
 
 ### Added
