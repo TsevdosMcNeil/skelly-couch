@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Quote block: “ ” quote marks added by CSS (Figma: "Collaboration is key").
 - Image, Embed and Video: Dimensions → Margin (top / bottom) in the editor, to change or remove the default 80 gap between blocks.
 
+### Fixed
+- Image, Embed and Video: the Margin control now shows in the editor (enabled for these blocks in theme.json).
+
 ## [0.1.11] - 2026-12-08
 
 ### Added

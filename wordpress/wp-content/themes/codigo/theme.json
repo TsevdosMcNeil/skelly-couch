@@ -92,6 +92,23 @@
           "size": "var(--text-display)"
         }
       ]
+    },
+    "blocks": {
+      "core/image": {
+        "spacing": {
+          "margin": true
+        }
+      },
+      "core/embed": {
+        "spacing": {
+          "margin": true
+        }
+      },
+      "core/video": {
+        "spacing": {
+          "margin": true
+        }
+      }
     }
   },
   "styles": {
