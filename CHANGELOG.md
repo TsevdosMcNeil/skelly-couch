@@ -8,15 +8,37 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
-## [0.1.8] - 2026-12-08
+## [0.1.9] - 2026-12-08
+
 
 ### Added
+
+- **Image block style "Full screen"**: with Full width alignment, the image is always as tall as the screen (minus the admin bar) and is cropped to fit. Works with the aperture "+" and comments.
+
+### Fixed
+- **Magnify comments** the zoomed square now matches images that are cropped to fit (e.g. Full screen).
+
+## [0.1.8] - 2026-12-08
+
+
+### Added
+
 - **Building Phases block** (`acf/phases`) with **Phase** blocks inside (`acf/phase`: title + any blocks)
   (Figma: Listed Building Phasing): the list of phases on the left (650 at 1920), one phase on the right.
   Hover / focus / tap switches phase ("+" slides in, 300 ms crossfade); the first is active, the last hovered stays.
   Each phase can show the same drawing or its own. Component: `resources/js/components/phases.js`.
 - **Image comments, "Tag" effect:** an always-visible plaster label (180 wide at 1920) with a small blue "+" on its
   corner; an optional photo grows out of its right side on hover (180 × 180).
+
+- **Building Phases: "Same image for every phase"** (on by default): the drawing stays still and only the tags
+  change between phases.
+- **Comments "+", "Panel" effect** (Figma: CommentPlus02): on hover an image square grows from the "+" and a text
+  square appears beside it (right / left / above / below); sizes adjustable (defaults 400 and 200 at 1920).
+- **Comments "+", for every effect:** "+" size, text size and "+" colour on hover.
+
+### Fixed
+
+- **Tag photos** are always square (WordPress's Image CSS was stretching them).
 
 ## [0.1.7] - 2026-12-08
 

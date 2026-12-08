@@ -45,6 +45,7 @@ class Phases extends Block
     {
         return [
             'heading' => get_field('heading') ?: __('Building Phases', 'sage'),
+            'fixedImage' => get_field('fixed_image') !== false && get_field('fixed_image') !== 0 && get_field('fixed_image') !== '0',
             'phases' => $this->phaseTitles(),
         ];
     }
@@ -74,7 +75,13 @@ class Phases extends Block
             'label' => 'Heading',
             'placeholder' => 'Building Phases',
             'instructions' => 'The list below it is built from the Phase blocks inside (their titles).',
-        ]);
+        ])
+            ->addTrueFalse('fixed_image', [
+                'label' => 'Same image for every phase',
+                'instructions' => 'On: the image stays still and only the tags change when another phase is chosen (use it when every phase has the same drawing). Off: each phase fades in with its own image.',
+                'ui' => 1,
+                'default_value' => 1,
+            ]);
 
         return $fields->build();
     }

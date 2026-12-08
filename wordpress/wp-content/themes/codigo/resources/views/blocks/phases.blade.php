@@ -2,8 +2,9 @@
   Building Phases — the list of phases (left) and one phase at a time (right).
   Hover / focus / tap on a phase: it becomes active ("+" slides in) and its panel crossfades in
   (resources/js/components/phases.js). Without JS, or in the editor, every phase is shown one after another.
+  "Same image for every phase" (is-fixed-image): the first phase's image stays; only the tags change.
 --}}
-<section {{ $attributes->class(['phases']) }} @unless ($block->preview) data-phases @endunless>
+<section {{ $attributes->class(['phases', 'is-fixed-image' => $fixedImage]) }} @unless ($block->preview) data-phases @endunless>
   <div class="phases__panel">
     <h2 class="phases__heading lead">{{ $heading }}</h2>
 

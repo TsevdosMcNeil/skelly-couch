@@ -43,8 +43,21 @@
 }
 .phases.is-ready .phase.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
 
+/*
+ * "Same image for every phase": the phases stay stacked and visible, but only the first one shows its picture
+ * (and caption), so the drawing never fades; only the tags (comments) of the active phase fade in and out.
+ */
+.phases.is-ready.is-fixed-image .phase { opacity: 1; visibility: visible; transition: none; }
+.phases.is-ready.is-fixed-image .phase:not(.is-active) { pointer-events: none; }
+.phases.is-ready.is-fixed-image .phase:not(:first-child) .wp-block-image :is(img:not(.comment img), figcaption) { visibility: hidden; }
+.phases.is-ready.is-fixed-image .phase .comment {
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--t-hover) var(--ease-hover), visibility 0s var(--t-hover);
+}
+.phases.is-ready.is-fixed-image .phase.is-active .comment { opacity: 1; visibility: visible; transition-delay: 0s; }
+
 @media (prefers-reduced-motion: reduce) {
-  .phases.is-ready .phase, .phases__plus { transition: none; }
+  .phases.is-ready .phase, .phases.is-ready .phase .comment, .phases__plus { transition: none; }
 }
 
 /* ---------- Phones: list on top, the phase below; a tap switches ---------- */

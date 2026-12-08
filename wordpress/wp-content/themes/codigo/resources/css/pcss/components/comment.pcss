@@ -6,11 +6,14 @@
  *             the picture dims a little (Figma: CommentPlus_GrowingEffect)
  *  - tag:     a plaster label that is always visible, with a small blue "+" on its corner; hovering it grows an
  *             optional photo out of its right side (Figma: Building Phases)
+ *  - panel:   hovering the "+" grows an image square out of it and a text square beside it (right, left, above
+ *             or below); the picture dims (Figma: CommentPlus02)
  *
  * (--x, --y) is the note's corner (comment--top-right = the note's top-right corner, it opens down and left).
  * The "+" is centred on that corner, half outside the note (Figma); --plus-inset px (at 1920) moves it in along the
  * diagonal (0 = centred on the corner). It stays visible while the magnifying-glass note is open, as in the Figma.
- * Per comment, from the editor: --plus-inset, --plus-color, --note-bg, --note-fg (text colour picked for contrast).
+ * Per comment, from the editor: --plus-inset, --plus-color, --plus-hover (open), --plus-size, --note-font,
+ * --note-bg, --note-fg (text colour picked for contrast), --panel-image, --panel-text (sizes already × --u).
  */
 .comment {
   position: absolute; left: var(--x); top: var(--y); z-index: 5; width: 0; height: 0;
@@ -29,7 +32,8 @@
 .comment--top-right    { --at: translate(calc(-50% - var(--inset)), calc(-50% + var(--inset))); }
 .comment--bottom-left  { --at: translate(calc(-50% + var(--inset)), calc(-50% - var(--inset))); }
 .comment--bottom-right { --at: translate(calc(-50% - var(--inset)), calc(-50% - var(--inset))); }
-.comment__plus .plus-icon { width: calc(22 * var(--u)); height: calc(23 * var(--u)); }
+.comment__plus .plus-icon { width: var(--plus-size, calc(22 * var(--u))); height: var(--plus-size, calc(23 * var(--u))); }
+.comment.is-open .comment__plus { color: var(--plus-hover, var(--plus-color, var(--plus-default, var(--color-white)))); }
 
 .comment__box { position: absolute; width: var(--box); height: var(--box); }   /* hover target too (comments.js) */
 .comment--top-left     .comment__box { left: 0; top: 0; }
@@ -39,7 +43,7 @@
 
 .comment__text {
   position: absolute; inset: 0; padding: var(--sp-15);
-  font-size: var(--text-body); line-height: var(--lh-body); text-wrap: pretty;
+  font-size: var(--note-font, var(--text-body)); line-height: var(--lh-body); text-wrap: pretty;
 }
 
 /* ---- Magnifying glass ---- */
@@ -80,19 +84,46 @@
   position: relative; inset: auto; flex: 1; padding: calc(20 * var(--u));
   background: var(--note-bg, var(--color-plaster)); color: var(--note-fg, var(--color-black));
 }
-.comment--tag .comment__plus .plus-icon { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
+.comment--tag .comment__plus .plus-icon { width: var(--plus-size, calc(11 * var(--u))); height: var(--plus-size, calc(11 * var(--u))); }
 .comment--tag .comment__photo {
   position: absolute; left: 100%; top: 0; width: 0; height: 100%; overflow: hidden;
   transition: width .4s var(--ease-hover);
 }
-.comment--tag .comment__photo img { display: block; width: var(--tag); max-width: none; height: 100%; object-fit: cover; }
+.comment--tag .comment__photo img { display: block; width: var(--tag); max-width: none; height: 100% !important; object-fit: cover; }   /* !important: core's .wp-block-image img { height: auto } is unlayered */
 .comment--tag.has-photo.is-open .comment__box { min-height: var(--tag); }
 .comment--tag.has-photo.is-open .comment__photo { width: var(--tag); }
 .comment.is-open { z-index: 6; }   /* an open tag / note above its neighbours */
+
+/* ---- Panel (Figma: CommentPlus02) ----
+ * The image square (400 at 1920 by default) opens from the "+" corner; the text square (200, blue, white text)
+ * follows beside it, 10 apart, top- or left-aligned with the image. Both are cropped / clipped squares. */
+.comment--panel {
+  --img: var(--panel-image, calc(400 * var(--u))); --txt: var(--panel-text, calc(200 * var(--u))); --gap: calc(10 * var(--u));
+}
+.comment--panel .comment__box { width: var(--img); height: var(--img); pointer-events: none; }
+.comment--panel.is-open .comment__box { pointer-events: auto; }
+.comment--panel .comment__photo {
+  position: absolute; inset: 0; overflow: hidden; clip-path: var(--closed); transition: clip-path .4s var(--ease-hover);
+}
+.comment--panel .comment__photo img { display: block; width: 100%; max-width: none; height: 100% !important; object-fit: cover; }
+.comment--panel .comment__text {
+  inset: auto; width: var(--txt); height: var(--txt); padding: calc(20 * var(--u)); overflow: hidden;
+  background: var(--note-bg, var(--color-blue)); color: var(--note-fg, var(--color-white));
+  clip-path: var(--text-closed); transition: clip-path .4s .12s var(--ease-hover);
+}
+.comment--panel.comment--top-left     { --closed: inset(0 100% 100% 0); }
+.comment--panel.comment--top-right    { --closed: inset(0 0 100% 100%); }
+.comment--panel.comment--bottom-left  { --closed: inset(100% 100% 0 0); }
+.comment--panel.comment--bottom-right { --closed: inset(100% 0 0 100%); }
+.comment--text-right .comment__text { left: calc(100% + var(--gap)); top: 0; --text-closed: inset(0 100% 0 0); }
+.comment--text-left  .comment__text { right: calc(100% + var(--gap)); top: 0; --text-closed: inset(0 0 0 100%); }
+.comment--text-above .comment__text { bottom: calc(100% + var(--gap)); left: 0; --text-closed: inset(100% 0 0 0); }
+.comment--text-below .comment__text { top: calc(100% + var(--gap)); left: 0; --text-closed: inset(0 0 100% 0); }
+.comment--panel.is-open :is(.comment__photo, .comment__text) { clip-path: inset(0 0 0 0); }
 
 @media (max-width: 820px) {
   .comment { --box: 140px; }
   .comment--tag { --tag: 120px; }
   .comment--tag .comment__plus .plus-icon { width: 9px; height: 9px; }
-  .comment__text { padding: 10px; font-size: 13px; }
+  .comment__text { padding: 10px; font-size: var(--note-font, 13px); }
 }

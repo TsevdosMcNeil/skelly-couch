@@ -13,6 +13,13 @@ export function initComments(media) {
   function placeZooms() {
     const W = media.clientWidth, H = media.clientHeight;
     const src = img.currentSrc || img.src;
+    // The picture as drawn: with object-fit: cover (e.g. the "Full screen" style) it can be bigger than
+    // the box and centred, so part of it is cropped. Size and offset the zoom from that, not the box.
+    const nw = img.naturalWidth || W, nh = img.naturalHeight || H;
+    const cover = getComputedStyle(img).objectFit === 'cover';
+    const s = cover ? Math.max(W / nw, H / nh) : 1;
+    const RW = cover ? nw * s : W, RH = cover ? nh * s : H;
+    const ox = (W - RW) / 2, oy = (H - RH) / 2;
     comments.forEach((c) => {
       const zoom = c.querySelector('.comment__zoom');
       if (!zoom) return;
@@ -21,8 +28,8 @@ export function initComments(media) {
       const mr = media.getBoundingClientRect(), br = box.getBoundingClientRect();
       const cx = br.left - mr.left + br.width / 2, cy = br.top - mr.top + br.height / 2;
       zoom.style.backgroundImage = `url("${src}")`;
-      zoom.style.setProperty('--zoom-size', `${W * ZOOM}px ${H * ZOOM}px`);
-      zoom.style.setProperty('--zoom-pos', `${br.width / 2 - cx * ZOOM}px ${br.height / 2 - cy * ZOOM}px`);
+      zoom.style.setProperty('--zoom-size', `${RW * ZOOM}px ${RH * ZOOM}px`);
+      zoom.style.setProperty('--zoom-pos', `${br.width / 2 - (cx - ox) * ZOOM}px ${br.height / 2 - (cy - oy) * ZOOM}px`);
     });
   }
 

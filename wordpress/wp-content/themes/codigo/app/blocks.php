@@ -302,6 +302,16 @@ function comment_style(array $comment): string
     if ($plus = $color($comment['plusColor'] ?? null)) {
         $vars['--plus-color'] = $plus;
     }
+    if ($hover = $color($comment['plusHover'] ?? null)) {
+        $vars['--plus-hover'] = $hover;
+    }
+    // Sizes in px at 1920 (the CSS multiplies by --u); empty = the effect's default
+    $size = fn ($v, $min, $max) => is_numeric($v) ? (string) max($min, min($max, (float) $v)) : null;
+    foreach (['plusSize' => ['--plus-size', 8, 80], 'fontSize' => ['--note-font', 10, 60], 'imageSize' => ['--panel-image', 120, 800], 'textSize' => ['--panel-text', 100, 600]] as $key => [$var, $min, $max]) {
+        if (($v = $size($comment[$key] ?? null, $min, $max)) !== null) {
+            $vars[$var] = "calc({$v} * var(--u))";
+        }
+    }
     if ($bg = $color($comment['noteColor'] ?? null)) {
         $vars['--note-bg'] = $bg;
         $vars['--note-fg'] = contrast_text($bg);

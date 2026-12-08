@@ -18,8 +18,10 @@ export function callback(settings, blockName) {
       ...settings.attributes,
       // { enabled, id, url, trigger: 'click'|'hover', plus: hex ('white'|'blue' before 0.0.8), x, y, size } — x/y/size in % of the image
       aperture: { type: 'object', default: {} },
-      // [{ x, y, anchor: 'top-left'|…, style: 'magnify'|'grow', text, plusInset, plusColor, noteColor }]
-      // x/y = the note's corner (%); plusInset = px at 1920; colours = hex
+      // [{ x, y, anchor: 'top-left'|…, style: 'magnify'|'grow'|'tag'|'panel', text,
+      //    plusInset, plusSize, fontSize (px at 1920), plusColor, plusHover, noteColor (hex),
+      //    photo: { id, url } (tag, panel), textSide: 'right'|'left'|'above'|'below', imageSize, textSize (panel) }]
+      // x/y = the note's corner (%)
       comments: { type: 'array', default: [] },
       // How much the picture darkens while the comments are in use, 0–100 (%). Empty = 18.
       commentsDarken: { type: 'number' },

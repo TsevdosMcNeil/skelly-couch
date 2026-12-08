@@ -22,7 +22,17 @@ const STYLES = [
   { label: 'Magnifying glass', value: 'magnify' },
   { label: 'Growing', value: 'grow' },
   { label: 'Tag (label always visible)', value: 'tag' },
+  { label: 'Panel (image + text squares)', value: 'panel' },
 ];
+const TEXT_SIDES = [
+  { label: 'Right of the image', value: 'right' },
+  { label: 'Left of the image', value: 'left' },
+  { label: 'Above the image', value: 'above' },
+  { label: 'Below the image', value: 'below' },
+];
+/** Defaults per effect (px at 1920), as in comment.pcss. */
+const PLUS_SIZE = { magnify: 22, grow: 22, tag: 11, panel: 22 };
+const NOTE_BG = { magnify: 'slate', grow: 'plaster', tag: 'plaster', panel: 'blue' };
 const round = (v) => Math.round(v * 10) / 10;
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
@@ -122,6 +132,26 @@ function Preview({ box, aperture, comments, placing, onPlace }) {
           whiteSpace: 'pre-wrap',
         },
       }, c.text || 'Tag text', c.photo?.url && h('span', { style: { display: 'block', marginTop: 4, font: '600 10px/1.2 system-ui', color: '#233f7c' } }, '+ photo')));
+    } else if (c.style === 'panel') {
+      // a panel: the image square from the corner, the text square beside it (dashed outlines)
+      const S = (c.imageSize ?? 400) * u;
+      const T = (c.textSize ?? 200) * u;
+      const G = 10 * u;
+      const left = right ? cx - S : cx;
+      const top = bottom ? cy - S : cy;
+      const side = c.textSide || 'right';
+      const text = {
+        right: { left: left + S + G, top },
+        left: { left: left - G - T, top },
+        above: { left, top: top - G - T },
+        below: { left, top: top + S + G },
+      }[side];
+      const dashed = { position: 'absolute', outline: '1px dashed rgba(255,255,255,.8)', boxShadow: '0 0 0 1px rgba(0,0,0,.25)' };
+      children.push(h('div', { key: `n${i}`, style: { ...dashed, left, top, width: S, height: S, background: c.photo?.url ? `center / cover url("${c.photo.url}")` : 'transparent', opacity: 0.85 } }));
+      children.push(h('div', {
+        key: `t${i}`,
+        style: { ...dashed, ...text, width: T, height: T, boxSizing: 'border-box', padding: 20 * u, overflow: 'hidden', background: c.noteColor || '#233f7c', color: '#fff', font: `${Math.max(9, (c.fontSize ?? 18) * u)}px/1.22 inherit`, opacity: 0.85 },
+      }, c.text || 'Text'));
     } else {
     // the note's area (dashed), opening away from its corner
     children.push(h('div', {
@@ -273,7 +303,11 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
       openComment === i && h('div', { style: { display: 'grid', gap: 16 } },
       h(TextareaControl, { label: 'Note', rows: 2, value: c.text || '', onChange: (text) => setComment(i, { text }), __nextHasNoMarginBottom: true }),
       h(SelectControl, { label: 'Effect', value: c.style || 'magnify', options: STYLES, onChange: (style) => setComment(i, { style }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
-      c.style === 'tag' && h(BaseControl, { label: 'Photo (optional)', help: 'Grows out beside the tag on hover (tap on phones), 180 × 180 at 1920.', __nextHasNoMarginBottom: true },
+      (c.style === 'tag' || c.style === 'panel') && h(BaseControl, {
+        label: c.style === 'tag' ? 'Photo (optional)' : 'Image square',
+        help: c.style === 'tag' ? 'Grows out beside the tag on hover (tap on phones), 180 × 180 at 1920. Cropped square.' : 'Grows out of the “+” on hover, with the text square beside it. Cropped square.',
+        __nextHasNoMarginBottom: true,
+      },
         h(MediaUploadCheck, null, h(MediaUpload, {
           onSelect: (media) => setComment(i, { photo: { id: media.id, url: media.sizes?.medium?.url || media.url } }),
           allowedTypes: ['image'],
@@ -285,6 +319,23 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
               c.photo?.id && h(Button, { variant: 'tertiary', isDestructive: true, onClick: () => setComment(i, { photo: undefined }) }, 'Remove'))),
         }))),
       h(SelectControl, { label: 'Note corner (the note opens away from it)', value: c.anchor || 'top-right', options: ANCHORS, onChange: (anchor) => setComment(i, { anchor }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
+      c.style === 'panel' && h(Fragment, null,
+        h(SelectControl, { label: 'Text square', value: c.textSide || 'right', options: TEXT_SIDES, onChange: (textSide) => setComment(i, { textSide }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
+        h(RangeControl, { label: 'Image square size (px at 1920)', min: 120, max: 800, step: 10, value: c.imageSize ?? 400, onChange: (imageSize) => setComment(i, { imageSize: imageSize ?? undefined }), allowReset: true, resetFallbackValue: 400, __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
+        h(RangeControl, { label: 'Text square size (px at 1920)', min: 100, max: 600, step: 10, value: c.textSize ?? 200, onChange: (textSize) => setComment(i, { textSize: textSize ?? undefined }), allowReset: true, resetFallbackValue: 200, __nextHasNoMarginBottom: true, __next40pxDefaultSize: true })),
+      h(RangeControl, {
+        label: '“+” size (px at 1920)', min: 8, max: 80, step: 1,
+        value: c.plusSize ?? PLUS_SIZE[c.style || 'magnify'],
+        onChange: (plusSize) => setComment(i, { plusSize: plusSize ?? undefined }),
+        allowReset: true, resetFallbackValue: PLUS_SIZE[c.style || 'magnify'],
+        __nextHasNoMarginBottom: true, __next40pxDefaultSize: true,
+      }),
+      h(RangeControl, {
+        label: 'Text size (px at 1920)', min: 10, max: 60, step: 1, value: c.fontSize ?? 18,
+        onChange: (fontSize) => setComment(i, { fontSize: fontSize ?? undefined }),
+        allowReset: true, resetFallbackValue: 18,
+        __nextHasNoMarginBottom: true, __next40pxDefaultSize: true,
+      }),
       h(RangeControl, {
         label: '“+” padding (px at 1920)',
         help: 'Moves the “+” in from the note’s corner. 0 = centred on the corner, half outside the note (as in the Figma).',
@@ -292,9 +343,11 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
         onChange: (plusInset) => setComment(i, { plusInset: plusInset ?? 0 }),
         __nextHasNoMarginBottom: true, __next40pxDefaultSize: true,
       }),
-      h(BaseControl, { label: '“+” colour', help: 'Empty = white.', __nextHasNoMarginBottom: true },
+      h(BaseControl, { label: '“+” colour', help: c.style === 'tag' ? 'Empty = blue.' : 'Empty = white.', __nextHasNoMarginBottom: true },
         h(ColorPalette, { colors: palette || [], value: c.plusColor, onChange: (plusColor) => setComment(i, { plusColor }), enableAlpha: false, clearable: true })),
-      h(BaseControl, { label: 'Note background', help: `Empty = ${(c.style || 'magnify') === 'grow' ? 'plaster' : 'slate'}. The text turns black or white to stay readable.`, __nextHasNoMarginBottom: true },
+      h(BaseControl, { label: '“+” colour on hover', help: 'While the note is open. Empty = no change.', __nextHasNoMarginBottom: true },
+        h(ColorPalette, { colors: palette || [], value: c.plusHover, onChange: (plusHover) => setComment(i, { plusHover }), enableAlpha: false, clearable: true })),
+      h(BaseControl, { label: 'Note background', help: `Empty = ${NOTE_BG[c.style || 'magnify']}. The text turns black or white to stay readable.`, __nextHasNoMarginBottom: true },
         h(ColorPalette, { colors: palette || [], value: c.noteColor, onChange: (noteColor) => setComment(i, { noteColor }), enableAlpha: false, clearable: true })),
       h('div', { style: { display: 'flex', gap: 8 } },
         placeButton(i, 'Place on image'),
