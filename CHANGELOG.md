@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - **Comment "+":** hovering anywhere on the comment's square opens the note, not only the "+" (tap on touch screens).
 
+### Added
+- **"Count up" style** on Paragraph and Heading (Figma: Impact): the numbers in the text count up from 0 when they
+  scroll into view (1.6 s, staggered when several appear together), keeping prefixes, suffixes, decimals and
+  thousands separators. Final value for screen readers, reduced motion and the editor.
+- **"Stat (count-up number)"** in the inserter: a core Group row with a Big Title number (Count up) and its label
+  beside it, as in the Figma. Component: `resources/js/components/count-up.js`.
+
 ## [0.1.6] - 2026-12-02
 
 ### Changed

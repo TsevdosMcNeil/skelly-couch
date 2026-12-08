@@ -1,0 +1,18 @@
+/*
+ * "Count up" numbers and the "Stat" row (Figma: Impact — "21%  Reduction in fabric heat loss").
+ * Stat = core Group (Row, top-aligned): the number (Big Title, Count up style) and its label 32 to the right,
+ * the label's first line level with the top of the digits. Stacked stats are 137 apart at 1920 (119 + 18).
+ * Imported WITHOUT a cascade layer: it overrides the Group block's layout gap.
+ */
+.is-style-count-up { font-variant-numeric: tabular-nums; }   /* steadier while counting, if the font has them */
+
+.wp-block-group.is-stat { display: flex; flex-wrap: nowrap; gap: calc(32 * var(--u)); align-items: flex-start; }
+.wp-block-group.is-stat > * { margin: 0; }
+.wp-block-group.is-stat > .is-style-count-up { flex: none; }
+.wp-block-group.is-stat > :last-child:not(.is-style-count-up) { padding-top: .75em; }   /* level with the digits' top */
+.wp-block-group.is-stat + .wp-block-group.is-stat { margin-top: calc(18 * var(--u)); }
+
+@media (max-width: 820px) {
+  .wp-block-group.is-stat { gap: 14px; }
+  .wp-block-group.is-stat > :last-child:not(.is-style-count-up) { padding-top: .35em; }
+}
