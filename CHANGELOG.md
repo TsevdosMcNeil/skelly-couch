@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [0.1.10] - 2026-12-08
 
 ### Changed
+- Comment "+" Panel: hovering the image darkens it and shows a magnified square at the "+" (as big as the image square); hovering the "+" or that square opens the image over it. The text square now sits right beside the image square, with no gap (Figma).
+
 - **Gallery "Carousel"**: slide width now follows the gallery's Columns setting (2 / default = 930 wide as before, 3 ≈ 613, etc.); the gallery's Aspect ratio sets the slide height.
 
 ### Added

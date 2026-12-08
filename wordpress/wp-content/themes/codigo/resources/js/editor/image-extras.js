@@ -136,7 +136,7 @@ function Preview({ box, aperture, comments, placing, onPlace }) {
       // a panel: the image square from the corner, the text square beside it (dashed outlines)
       const S = (c.imageSize ?? SQUARE.panel) * u;
       const T = (c.textSize ?? 200) * u;
-      const G = 10 * u;
+      const G = 0;   // the squares touch (Figma)
       const left = right ? cx - S : cx;
       const top = bottom ? cy - S : cy;
       const side = c.textSide || 'right';

@@ -27,7 +27,8 @@
   @endphp
   <span @class(['comment', "comment--{$style}", "comment--{$anchor}", 'has-photo' => $photo, "comment--text-{$side}" => $style === 'panel']) style="{{ \App\comment_style($comment) }}">
     <span class="comment__box">
-      @if ($style === 'magnify')
+      @if (in_array($style, ['magnify', 'panel'], true))
+        {{-- Magnified square of the picture (comments.js); a panel's photo opens over it --}}
         <span class="comment__zoom" aria-hidden="true"></span>
       @endif
       @if ($photo && $style === 'panel')

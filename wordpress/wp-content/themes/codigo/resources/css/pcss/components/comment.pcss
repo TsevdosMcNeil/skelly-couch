@@ -96,13 +96,17 @@
 .comment.is-open { z-index: 6; }   /* an open tag / note above its neighbours */
 
 /* ---- Panel (Figma: CommentPlus02) ----
- * The image square (400 at 1920 by default) opens from the "+" corner; the text square (200, blue, white text)
- * follows beside it, 10 apart, top- or left-aligned with the image. Both are cropped / clipped squares. */
+ * Hovering the picture shows a magnified square at the "+" (like the magnifying glass, as big as the image square).
+ * Hovering the "+" or that square opens the image square over it from the "+" corner; the text square (200, blue,
+ * white text) follows right beside it (touching), top- or left-aligned with the image. Both are cropped squares. */
 .comment--panel {
-  --img: var(--square, calc(400 * var(--u))); --txt: var(--panel-text, calc(200 * var(--u))); --gap: calc(10 * var(--u));
+  --img: var(--square, calc(400 * var(--u))); --txt: var(--panel-text, calc(200 * var(--u))); --gap: 0px;
 }
 .comment--panel .comment__box { width: var(--img); height: var(--img); pointer-events: none; }
-.comment--panel.is-open .comment__box { pointer-events: auto; }
+.figure__media:hover .comment--panel .comment__box,
+.comment--panel.is-open .comment__box { pointer-events: auto; }   /* the magnified square is a hover target too */
+.figure__media:hover .comment--panel .comment__zoom,
+.comment--panel.is-open .comment__zoom { opacity: 1; }
 .comment--panel .comment__photo {
   position: absolute; inset: 0; overflow: hidden; clip-path: var(--closed); transition: clip-path .4s var(--ease-hover);
 }
