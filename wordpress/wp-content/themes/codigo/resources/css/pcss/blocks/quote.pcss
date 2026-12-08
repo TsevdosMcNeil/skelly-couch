@@ -1,0 +1,11 @@
+/*
+ * Quote block (Figma: Convening Hall, "Collaboration is key"): the quote marks are added by CSS,
+ * “ before the first paragraph and ” after the last one, so editors type the text without them.
+ * Type size comes from the block's own setting (e.g. Large Body); the author sits in a paragraph below.
+ */
+.wp-block-quote { margin: 0; padding: 0; border: 0; quotes: "“" "”"; }
+.wp-block-quote > p:first-of-type::before { content: open-quote; }
+.wp-block-quote > p:last-of-type::after { content: close-quote; }
+.wp-block-quote > p { margin: 0; }
+.wp-block-quote > p + p { margin-top: 1em; }
+.wp-block-quote cite { display: block; margin-top: 1em; font-style: normal; font-size: var(--text-body); }
