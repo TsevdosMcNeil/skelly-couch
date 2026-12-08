@@ -200,6 +200,8 @@ wordpress/wp-content/themes/codigo/assets/css/*.map
 
 # Track public
 !wordpress/wp-content/themes/codigo/public/
+# Ignore everything inside public/build
+wordpress/wp-content/themes/codigo/public/build/
 # Ignore everything inside public
 #wordpress/wp-content/themes/codigo/public/*
 # But track the Vite build output
