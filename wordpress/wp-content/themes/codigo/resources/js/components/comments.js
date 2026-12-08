@@ -15,11 +15,16 @@ export function initComments(media) {
     const src = img.currentSrc || img.src;
     // The picture as drawn: with object-fit: cover (e.g. the "Full screen" style) it can be bigger than
     // the box and centred, so part of it is cropped. Size and offset the zoom from that, not the box.
+    // The image's focal point (object-position, e.g. "30% 70%") decides which part is cropped away.
+    const cs = getComputedStyle(img);
     const nw = img.naturalWidth || W, nh = img.naturalHeight || H;
-    const cover = getComputedStyle(img).objectFit === 'cover';
-    const s = cover ? Math.max(W / nw, H / nh) : 1;
-    const RW = cover ? nw * s : W, RH = cover ? nh * s : H;
-    const ox = (W - RW) / 2, oy = (H - RH) / 2;
+    const fit = cs.objectFit;
+    const scaled = fit === 'cover' || fit === 'contain';
+    const s = fit === 'cover' ? Math.max(W / nw, H / nh) : Math.min(W / nw, H / nh);
+    const RW = scaled ? nw * s : W, RH = scaled ? nh * s : H;
+    const [px = '50%', py = '50%'] = cs.objectPosition.split(' ');
+    const offset = (v, free) => (v.endsWith('%') ? (free * parseFloat(v)) / 100 : parseFloat(v) || 0);
+    const ox = offset(px, W - RW), oy = offset(py, H - RH);
     comments.forEach((c) => {
       const zoom = c.querySelector('.comment__zoom');
       if (!zoom) return;

@@ -40,8 +40,16 @@ export function initAperture(media) {
   const inset = (r) => `inset(${r.y}px ${W - r.x - S}px ${H - r.y - S}px ${r.x}px)`;
   const full = 'inset(0px 0px 0px 0px)';
 
+  // The layers crop like the picture: same focal point (object-position), so the window shows the same spot
+  const main = media.querySelector('.figure__img');
+  const layerImgs = [...media.querySelectorAll('.aperture__img')];
+
   function measure() {
     W = media.clientWidth; H = media.clientHeight;
+    if (main) {
+      const p = getComputedStyle(main).objectPosition;
+      layerImgs.forEach((i) => { i.style.objectPosition = p; });
+    }
     S = Math.round(W * cfg.size / 100);
     rest = { x: clamp(W * cfg.x / 100, W - S), y: clamp(H * cfg.y / 100, H - S) };
     if (!open) { Object.assign(pos, rest); Object.assign(target, rest); }

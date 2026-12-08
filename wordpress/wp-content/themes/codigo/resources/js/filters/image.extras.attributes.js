@@ -20,7 +20,7 @@ export function callback(settings, blockName) {
       aperture: { type: 'object', default: {} },
       // [{ x, y, anchor: 'top-left'|…, style: 'magnify'|'grow'|'tag'|'panel', text,
       //    plusInset, plusSize, fontSize (px at 1920), plusColor, plusHover, noteColor (hex),
-      //    photo: { id, url } (tag, panel), textSide: 'right'|'left'|'above'|'below', imageSize, textSize (panel) }]
+      //    photo: { id, url } (tag, panel), textSide: 'right'|'left'|'above'|'below', imageSize (square size, every effect), textSize (panel) }]
       // x/y = the note's corner (%)
       comments: { type: 'array', default: [] },
       // How much the picture darkens while the comments are in use, 0–100 (%). Empty = 18.

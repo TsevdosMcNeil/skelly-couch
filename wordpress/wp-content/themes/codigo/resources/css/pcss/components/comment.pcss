@@ -13,11 +13,12 @@
  * The "+" is centred on that corner, half outside the note (Figma); --plus-inset px (at 1920) moves it in along the
  * diagonal (0 = centred on the corner). It stays visible while the magnifying-glass note is open, as in the Figma.
  * Per comment, from the editor: --plus-inset, --plus-color, --plus-hover (open), --plus-size, --note-font,
- * --note-bg, --note-fg (text colour picked for contrast), --panel-image, --panel-text (sizes already × --u).
+ * --note-bg, --note-fg (text colour picked for contrast), --square (the effect's square / label size),
+ * --panel-text (sizes already × --u). Phones keep fixed sizes for magnify, grow and tag.
  */
 .comment {
   position: absolute; left: var(--x); top: var(--y); z-index: 5; width: 0; height: 0;
-  --box: calc(150 * var(--u));
+  --box: var(--square, calc(150 * var(--u)));
   --hit: calc(10 * var(--u));                       /* the button's padding around the glyph (bigger hover target) */
   --inset: calc(var(--plus-inset, 0) * var(--u));   /* how far the "+" centre moves in from the corner */
 }
@@ -75,7 +76,7 @@
 /* ---- Tag (Figma: Building Phases) ----
  * Label 180 wide at 1920, its height follows the text (padding 20, Body). With a photo, hovering it grows the
  * label to 180 × 180 and a 180 × 180 photo out of its right side. Small blue "+" (11) on the corner. */
-.comment--tag { --tag: calc(180 * var(--u)); --plus-default: var(--color-blue); }
+.comment--tag { --tag: var(--square, calc(180 * var(--u))); --plus-default: var(--color-blue); }
 .comment--tag .comment__box {
   display: flex; width: var(--tag); height: auto; min-height: 0;
   transition: min-height .4s var(--ease-hover);
@@ -98,7 +99,7 @@
  * The image square (400 at 1920 by default) opens from the "+" corner; the text square (200, blue, white text)
  * follows beside it, 10 apart, top- or left-aligned with the image. Both are cropped / clipped squares. */
 .comment--panel {
-  --img: var(--panel-image, calc(400 * var(--u))); --txt: var(--panel-text, calc(200 * var(--u))); --gap: calc(10 * var(--u));
+  --img: var(--square, calc(400 * var(--u))); --txt: var(--panel-text, calc(200 * var(--u))); --gap: calc(10 * var(--u));
 }
 .comment--panel .comment__box { width: var(--img); height: var(--img); pointer-events: none; }
 .comment--panel.is-open .comment__box { pointer-events: auto; }

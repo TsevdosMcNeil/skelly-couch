@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 - **Gallery "Carousel"**: slide width now follows the gallery's Columns setting (2 / default = 930 wide as before, 3 ≈ 613, etc.); the gallery's Aspect ratio sets the slide height.
 
+### Added
+- Comment "+": square size setting for every effect (Magnifying glass, Growing, Tag, Panel).
+
+### Fixed
+- Magnifying glass: the zoomed square follows the image's focal point instead of assuming it's centred.
+- Aperture: the second image uses the same focal point as the picture, so the window stays aligned.
+
 ## [0.1.9] - 2026-12-08
 
 ### Added

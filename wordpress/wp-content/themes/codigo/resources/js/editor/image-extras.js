@@ -32,6 +32,7 @@ const TEXT_SIDES = [
 ];
 /** Defaults per effect (px at 1920), as in comment.pcss. */
 const PLUS_SIZE = { magnify: 22, grow: 22, tag: 11, panel: 22 };
+const SQUARE = { magnify: 150, grow: 150, tag: 180, panel: 400 };   // default square size per effect (px at 1920)
 const NOTE_BG = { magnify: 'slate', grow: 'plaster', tag: 'plaster', panel: 'blue' };
 const round = (v) => Math.round(v * 10) / 10;
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -109,7 +110,6 @@ function Preview({ box, aperture, comments, placing, onPlace }) {
 
   // 1 design px (at 1920) in the editor canvas
   const u = (box.host.ownerDocument.defaultView?.innerWidth || 1920) / 1920;
-  const NOTE = 150 * u;   // note size (comment.pcss --box)
   const GLYPH = 14;       // preview "+" size
 
   comments.forEach((c, i) => {
@@ -122,7 +122,7 @@ function Preview({ box, aperture, comments, placing, onPlace }) {
 
     if (c.style === 'tag') {
       // a tag: the label itself (always visible on the site), 180 wide, opening away from its corner
-      const TAG = 180 * u;
+      const TAG = (c.imageSize ?? SQUARE.tag) * u;
       children.push(h('div', {
         key: `n${i}`,
         style: {
@@ -134,7 +134,7 @@ function Preview({ box, aperture, comments, placing, onPlace }) {
       }, c.text || 'Tag text', c.photo?.url && h('span', { style: { display: 'block', marginTop: 4, font: '600 10px/1.2 system-ui', color: '#233f7c' } }, '+ photo')));
     } else if (c.style === 'panel') {
       // a panel: the image square from the corner, the text square beside it (dashed outlines)
-      const S = (c.imageSize ?? 400) * u;
+      const S = (c.imageSize ?? SQUARE.panel) * u;
       const T = (c.textSize ?? 200) * u;
       const G = 10 * u;
       const left = right ? cx - S : cx;
@@ -154,6 +154,7 @@ function Preview({ box, aperture, comments, placing, onPlace }) {
       }, c.text || 'Text'));
     } else {
     // the note's area (dashed), opening away from its corner
+    const NOTE = (c.imageSize ?? SQUARE[c.style || 'magnify']) * u;
     children.push(h('div', {
       key: `n${i}`,
       style: {
@@ -305,7 +306,7 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
       h(SelectControl, { label: 'Effect', value: c.style || 'magnify', options: STYLES, onChange: (style) => setComment(i, { style }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
       (c.style === 'tag' || c.style === 'panel') && h(BaseControl, {
         label: c.style === 'tag' ? 'Photo (optional)' : 'Image square',
-        help: c.style === 'tag' ? 'Grows out beside the tag on hover (tap on phones), 180 × 180 at 1920. Cropped square.' : 'Grows out of the “+” on hover, with the text square beside it. Cropped square.',
+        help: c.style === 'tag' ? 'Grows out beside the tag on hover (tap on phones), as wide as the tag (180 at 1920 by default). Cropped square.' : 'Grows out of the “+” on hover, with the text square beside it. Cropped square.',
         __nextHasNoMarginBottom: true,
       },
         h(MediaUploadCheck, null, h(MediaUpload, {
@@ -321,8 +322,15 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
       h(SelectControl, { label: 'Note corner (the note opens away from it)', value: c.anchor || 'top-right', options: ANCHORS, onChange: (anchor) => setComment(i, { anchor }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
       c.style === 'panel' && h(Fragment, null,
         h(SelectControl, { label: 'Text square', value: c.textSide || 'right', options: TEXT_SIDES, onChange: (textSide) => setComment(i, { textSide }), __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
-        h(RangeControl, { label: 'Image square size (px at 1920)', min: 120, max: 800, step: 10, value: c.imageSize ?? 400, onChange: (imageSize) => setComment(i, { imageSize: imageSize ?? undefined }), allowReset: true, resetFallbackValue: 400, __nextHasNoMarginBottom: true, __next40pxDefaultSize: true }),
         h(RangeControl, { label: 'Text square size (px at 1920)', min: 100, max: 600, step: 10, value: c.textSize ?? 200, onChange: (textSize) => setComment(i, { textSize: textSize ?? undefined }), allowReset: true, resetFallbackValue: 200, __nextHasNoMarginBottom: true, __next40pxDefaultSize: true })),
+      h(RangeControl, {
+        label: c.style === 'panel' ? 'Image square size (px at 1920)' : c.style === 'tag' ? 'Tag width / photo size (px at 1920)' : 'Square size (px at 1920)',
+        min: 60, max: 800, step: 10,
+        value: c.imageSize ?? SQUARE[c.style || 'magnify'],
+        onChange: (imageSize) => setComment(i, { imageSize: imageSize ?? undefined }),
+        allowReset: true, resetFallbackValue: SQUARE[c.style || 'magnify'],
+        __nextHasNoMarginBottom: true, __next40pxDefaultSize: true,
+      }),
       h(RangeControl, {
         label: '“+” size (px at 1920)', min: 8, max: 80, step: 1,
         value: c.plusSize ?? PLUS_SIZE[c.style || 'magnify'],
