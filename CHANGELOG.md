@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
-## [0.1.13] - 2026-12-09
+## [0.2.0] - 2026-12-09
 
 ### Added
  - `deploy.py` builds locally and deploys only compiled and runtime files to staging or production, with a backup, rollback, optional media and database push, and a health check. Documented in `docs/DEPLOY.md`, with `deploy.ini.example`.
