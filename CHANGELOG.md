@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 - **Post header** (core Group variation, Figma: News - Single Page): the post's featured image on the left half, its
-  title (Headings) and date + categories at the bottom of the right half, white S+C mark on the image. Built from
+  title (Headings) and date + categories at the bottom of the right half, white S+C mark on the image. Always one
+  screen tall, whatever the image's shape (the image is cropped to fit). Built from
   core Post Featured Image / Post Title / Post Date / Post Terms, so it shows the post's own image and title (the
   same as its News carousel card). Band and text colour in the Color panel (slate + white by default).
   `variations/group.post-header.variation.js`, `pcss/blocks/post-header.pcss`, render filter in `app/blocks.php`.
