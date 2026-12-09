@@ -9,6 +9,7 @@ namespace App;
 /** Defaults, used until the settings page is saved (or if ACF is off). */
 const SETTINGS = [
     'intro_replay' => 'visit',
+    'intro_background' => '#233F7C',
     'more_label' => 'Find out more',
     'default_image' => 0,
 ];

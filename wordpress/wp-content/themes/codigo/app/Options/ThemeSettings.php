@@ -44,6 +44,13 @@ class ThemeSettings extends Field
                 'default_value' => 'visit',
                 'return_format' => 'value',
             ])
+            ->addColorPicker('intro_background', [
+                'label' => 'Background colour',
+                'instructions' => 'Shown while the intro’s first photo loads (on a fast connection you won’t see it). Default: SC Blue, #233F7C.',
+                'default_value' => '#233F7C',
+                'enable_opacity' => 0,
+                'return_format' => 'string',
+            ])
 
             ->addTab('images', ['label' => 'Images'])
             ->addImage('default_image', [

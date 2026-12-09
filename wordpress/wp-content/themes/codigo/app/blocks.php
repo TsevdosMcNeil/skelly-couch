@@ -480,6 +480,7 @@ add_filter('render_block_core/cover', function (string $html, array $block) {
             'sizes' => '100vw',
             'loading' => 'eager',
             'decoding' => 'async',
+            'fetchpriority' => $reveal['intro'] ? 'high' : 'auto',
             'style' => sprintf('object-position: %s%% %s%%', $focal[0] * 100, $focal[1] * 100),
         ]);
         $frame = $reveal['mark']
@@ -493,38 +494,59 @@ add_filter('render_block_core/cover', function (string $html, array $block) {
 }, 10, 2);
 
 /**
- * Does this page open with an intro reveal? (a Cover with Reveal + Intro on, at any depth)
+ * The intro reveal on this page (a Cover with Reveal + Intro on, at any depth): its Reveal settings, or null.
  */
-function has_intro_reveal(int $post_id): bool
+function intro_reveal(int $post_id): ?array
 {
-    $find = function (array $blocks) use (&$find): bool {
+    static $cache = [];
+    if (array_key_exists($post_id, $cache)) {
+        return $cache[$post_id];
+    }
+
+    $find = function (array $blocks) use (&$find): ?array {
         foreach ($blocks as $block) {
             if (($block['blockName'] ?? '') === 'core/cover' && ($reveal = cover_reveal($block['attrs'] ?? [])) && $reveal['intro']) {
-                return true;
+                return $reveal;
             }
-            if (! empty($block['innerBlocks']) && $find($block['innerBlocks'])) {
-                return true;
+            if (! empty($block['innerBlocks']) && ($found = $find($block['innerBlocks']))) {
+                return $found;
             }
         }
 
-        return false;
+        return null;
     };
 
-    return $post_id > 0 && $find(parse_blocks((string) get_post_field('post_content', $post_id)));
+    return $cache[$post_id] = $post_id > 0 ? $find(parse_blocks((string) get_post_field('post_content', $post_id))) : null;
 }
 
 /**
- * Intro reveal: decide before the first paint whether it will play, and if so hide the page's final state
- * (html.is-intro, see reveal.pcss and header.pcss). Same rules as components/reveal.js: not with reduced motion,
- * and with "Once per visit" (Appearance → Codigo Theme settings) not again in the same browser session.
- * Safety net: if the script never starts (JS error), the page is released after 10 s.
+ * Does this page open with an intro reveal?
  */
+function has_intro_reveal(int $post_id): bool
+{
+    return intro_reveal($post_id) !== null;
+}
+
 add_action('wp_head', function () {
-    if (! is_singular() || ! has_intro_reveal((int) get_queried_object_id())) {
+    $reveal = is_singular() ? intro_reveal((int) get_queried_object_id()) : null;
+    if (! $reveal) {
         return;
     }
 
     $replay = setting('intro_replay') === 'always' ? 'always' : 'visit';
+
+    // The intro's background colour (shown until the first photo arrives), and that photo, fetched straight away
+    $background = hex_color(setting('intro_background')) ?? '#233F7C';
+    echo "<style>:root{--intro-bg:{$background}}</style>\n";
+    $src = wp_get_attachment_image_url($reveal['id'], 'full');
+    $srcset = wp_get_attachment_image_srcset($reveal['id'], 'full');
+    if ($src) {
+        printf(
+            '<link rel="preload" as="image" href="%s"%s imagesizes="100vw" fetchpriority="high">'."\n",
+            esc_url($src),
+            $srcset ? ' imagesrcset="'.esc_attr($srcset).'"' : ''
+        );
+    }
 
     echo "<script>(function(){var d=document.documentElement,k='sc-intro:'+location.pathname;"
         ."try{if('{$replay}'!=='always'&&sessionStorage.getItem(k))return;}catch(e){}"

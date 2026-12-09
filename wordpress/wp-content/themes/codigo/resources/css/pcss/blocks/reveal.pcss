@@ -25,6 +25,9 @@
 /* The intro, before the script has started: html.is-intro is set in <head> (app/blocks.php), so the final picture
    never flashes before the "before" image */
 html.is-intro .reveal[data-reveal-intro]:not([data-state]) .reveal__base { display: block; }
+/* The intro's background (Codigo Theme settings → Intro animation → Background colour, printed as --intro-bg in
+   <head>): it shows until the "before" photo has loaded, so the page never opens white or on the final picture */
+.reveal[data-reveal-intro] { background-color: var(--intro-bg, var(--color-blue)); }
 html.is-intro .reveal[data-reveal-intro]:not([data-state]) .reveal__layer { clip-path: inset(50% 50% 50% 50%); }
 
 /* The S, + and C (partials/reveal-mark); --rv-k = px per logo unit, scaled to the window (--rv-m, set by the JS) */

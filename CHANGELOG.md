@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.3.2] - 2026-12-09
+
+### Fixed
+- Homepage intro: the finished x-ray no longer flashes before the animation, and the S + C letters appear at
+  3.2s as in the prototype (the letters switch was overriding their timing).
+### Added
+- Intro starts on its first photo (preloaded at high priority) on a background colour while it loads:
+  Codigo Theme settings → Intro animation → Background colour (default #233F7C).
+
 ## [0.3.1] - 2026-12-09
 
 ### Added
@@ -22,7 +31,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   News row, intro and closing call to action at the prototype's widths and positions.
 - Section text widths: Large Body paragraphs are 770 wide and Headings / Big Titles text runs to the right margin,
   as intended (a rule's extra specificity was keeping them at 460). A centred Section has equal padding.
-  
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

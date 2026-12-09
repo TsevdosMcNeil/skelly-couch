@@ -17,8 +17,9 @@ import { coverFit, windowRect } from '../utils/cover-fit.js';
  *       [data-reveal-lift="4"]     rises this many % of the block's height into place while the window grows
  *
  * Config (data-reveal JSON): x, y, size (window: % of the image; size = % of its width, square), focal [x, y],
- * mark (letters), trigger 'load' | 'inview' | 'manual', intro, replay 'visit' | 'always',
- * and optional timings in ms: window, mark, open, duration, pop, markIn, plus easing.
+ * mark (true/false: the S + C letters), trigger 'load' | 'inview' | 'manual', intro, replay 'visit' | 'always',
+ * and optional timings in ms: tWindow, tMark, tOpen, duration, pop, markIn, plus easing.
+ * (The timings have their own names: `mark` is the letters switch, and a `true` there must never become a delay.)
  *
  * Intro (only with trigger 'load'): the page waits for it (no scrolling, header hidden: html.is-intro) and any
  * scroll, key or click skips it. With replay 'visit' (Appearance → Codigo Theme settings) it plays once per browser
@@ -29,9 +30,9 @@ import { coverFit, windowRect } from '../utils/cover-fit.js';
  * initReveal(el) → { play(), skip(), finished }; fires reveal:open and reveal:done on el.
  */
 const DEFAULTS = {
-  window: 1100,     // ms after start: the window appears (growing from a point for `pop` ms)
-  mark: 3200,       // the S, + and C slide out of the window
-  open: 5800,       // the window grows to fill the block
+  tWindow: 1100,    // ms after start: the window appears (growing from a point for `pop` ms)
+  tMark: 3200,      // the S, + and C slide out of the window
+  tOpen: 5800,      // the window grows to fill the block
   duration: 1100,   // grow time
   pop: 1100,
   markIn: 900,
@@ -133,7 +134,7 @@ export function initReveal(el) {
       layer.style.clipPath = g.inset;
       // grows from a point in the middle of the window to the full square
       anims.push(layer.animate([{ clipPath: g.point }, { clipPath: g.inset }], { duration: opt.pop, easing: 'cubic-bezier(.22, 1, .36, 1)' }));
-    }, opt.window));
+    }, opt.tWindow));
     if (frame) {
       timers.push(setTimeout(() => {
         set('mark');
@@ -143,9 +144,9 @@ export function initReveal(el) {
         Object.entries(marks).forEach(([k, m]) => m && anims.push(m.animate(
           [{ transform: `translate(${from[k][0]}px, ${from[k][1]}px)`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: 'none', opacity: 1 }],
           { duration: opt.markIn, easing: 'cubic-bezier(.22, 1, .36, 1)' })));
-      }, opt.mark));
+      }, opt.tMark));
     }
-    timers.push(setTimeout(open, opt.open));
+    timers.push(setTimeout(open, opt.tOpen));
     return finished;
   }
 
