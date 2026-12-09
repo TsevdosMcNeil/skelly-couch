@@ -1,0 +1,15 @@
+/*
+ * Homepage only (front-page.blade.php: <article class="home-page">), to match the approved prototype exactly:
+ * - Sections use the homepage's 4-column grid: text starts at column 3 (960 at 1920), not the project page's 970;
+ * - Large Body paragraphs are 20.5em wide (≈ 697 at 1920), 1.15em apart;
+ * - a "Find out more" button sits 2em (of Body size) under the text above it.
+ * Front end only: the editor shows the project-page spacing, which is 10px off at most.
+ *
+ * Imported WITHOUT a cascade layer, after flow.pcss, which it overrides.
+ */
+@media (min-width: 821px) {
+  .home-page .flow { --half: calc(var(--col) * 2); }
+}
+.home-page :is(.flow, .flow > .acf-innerblocks-container) > p.has-lead-font-size { max-width: 20.5em; }
+.home-page :is(.flow, .flow > .acf-innerblocks-container) > p.has-lead-font-size + p.has-lead-font-size { margin-top: 1.15em; }
+.home-page :is(.flow, .flow > .acf-innerblocks-container) > p + .wp-block-buttons:has(.is-style-more) { margin-top: calc(var(--text-body) * 2); }

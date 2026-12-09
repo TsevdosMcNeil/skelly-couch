@@ -19,13 +19,14 @@
 
 /* Section with a minimum height (Dimensions): its content can sit in the middle or at the bottom (toolbar) */
 .section:is(.is-position-center, .is-position-bottom) { display: flex; flex-direction: column; }
-.section.is-position-center { justify-content: center; }
+.section.is-position-center { justify-content: center; padding-top: var(--sp-120); }   /* same padding above and below, so it is really centred */
 .section.is-position-bottom { justify-content: flex-end; }
 
 :is(.flow, .flow > .acf-innerblocks-container) > * { margin-block: 0; }
 :is(.flow, .flow > .acf-innerblocks-container) > * + * { margin-top: var(--sp-80); }
 
-:is(.flow, .flow > .acf-innerblocks-container) > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, .wp-block-buttons, .wp-block-table:not(.is-style-facts), .wp-block-quote) {
+/* (:where keeps this rule's weight low, so the size-specific widths below can override it) */
+:is(.flow, .flow > .acf-innerblocks-container) > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, .wp-block-buttons, .wp-block-table:where(:not(.is-style-facts)), .wp-block-quote) {
   margin-left: var(--half);
   margin-right: var(--margin);
   max-width: var(--text-width);
@@ -36,6 +37,13 @@
 
 /* Paragraphs at Large Body take the full right half (770) */
 :is(.flow, .flow > .acf-innerblocks-container) > p.has-lead-font-size { max-width: calc(770 * var(--u)); }
+
+/* Text at Headings or Big Titles size (and the "Call to action" button) runs from the right half to the page's right
+   edge, less the gutter, as in the homepage closing call to action (Figma: R1 Ending CTA) */
+:is(.flow, .flow > .acf-innerblocks-container) > :is(p, h1, h2, h3, h4, h5, h6):is(.has-heading-font-size, .has-display-font-size),
+:is(.flow, .flow > .acf-innerblocks-container) > .wp-block-buttons:has(.is-style-cta) {
+  max-width: none; margin-right: var(--gutter);
+}
 
 /* Headings inside the text column: bold Body (Figma: "Stairwells", "Basement") */
 .flow :is(h3, h4, h5, h6):not([class*="-font-size"]) { font-size: var(--text-body); line-height: var(--lh-body); font-weight: 600; }

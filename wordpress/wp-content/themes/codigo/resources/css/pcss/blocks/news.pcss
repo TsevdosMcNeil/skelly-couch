@@ -12,9 +12,11 @@
 /* In a Section: the Figma's spacing (12vh above, 14vh below) */
 .section:has(.wp-block-query.is-news) { padding-top: 12vh; padding-bottom: 14vh; }
 
-.wp-block-query.is-news .news-head { position: relative; align-items: baseline; margin: 0 0 3.2vw; padding-right: var(--gutter); }
+.wp-block-query.is-news .news-head { align-items: baseline; gap: 0; margin: 0 0 3.2vw; padding-right: var(--gutter); }
 .wp-block-query.is-news .news-head > * { margin: 0; }
-.wp-block-query.is-news .news-head .wp-block-buttons { position: absolute; left: calc(var(--col) * 3 - var(--indent)); bottom: 0; }
+/* the heading fills up to column 4, so "Read more" starts there, level with the top of the row (as in the prototype) */
+.wp-block-query.is-news .news-head > :first-child { flex: 0 0 calc(var(--col) * 3 - var(--indent)); }
+.wp-block-query.is-news .news-head .wp-block-buttons { align-self: flex-start; }
 
 /* The track */
 .wp-block-query.is-news .wp-block-post-template {
@@ -39,6 +41,8 @@
 }
 .wp-block-query.is-news .wp-block-post-title { margin-top: var(--sp-30); max-width: 15em; font-weight: 400; }
 .wp-block-query.is-news .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; }   /* the whole card */
+/* No underlines (flow.pcss underlines links in paragraphs and list items, and the cards are list items) */
+.wp-block-query.is-news .wp-block-post a { text-decoration: none; }
 
 /* Date + categories, on hover */
 .wp-block-query.is-news .news-meta {
@@ -58,6 +62,6 @@
 @media (max-width: 820px) {
   .wp-block-query.is-news { --indent: var(--gutter); }
   .wp-block-query.is-news .wp-block-post { flex-basis: 78vw; }
-  .wp-block-query.is-news .news-head .wp-block-buttons { position: static; }
+  .wp-block-query.is-news .news-head > :first-child { flex: 1 1 auto; }
   .wp-block-query.is-news .news-head { flex-wrap: wrap; gap: 10px var(--gutter); }
 }

@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - "Theme settings" renamed "Codigo Theme settings" (same address, saved values kept).
 - News carousel: a card with no image shows a plaster square.
 
+### Fixed
+- Homepage now matches the prototype: no underlines in the News carousel, "Read more" level with the top of the
+  News row, intro and closing call to action at the prototype's widths and positions.
+- Section text widths: Large Body paragraphs are 770 wide and Headings / Big Titles text runs to the right margin,
+  as intended (a rule's extra specificity was keeping them at 460). A centred Section has equal padding.
+  
 ## [0.3.0] - 2026-12-09
 
 ### Added
