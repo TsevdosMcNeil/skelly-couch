@@ -1,0 +1,70 @@
+/*
+ * Gallery "Carousel" (Figma: Rhodes House, Below Ground Offices): the gallery's Image blocks in one row starting on
+ * the page margin and running off the right edge. Slides 20 apart, caption 20 below.
+ * Slide width follows the gallery's "Columns" setting: N slides (plus their gaps) share the width of two 930 slides,
+ * so 2 columns (and the default) = 930 × 620 at 1920, 3 columns ≈ 613 (Figma: Glass Pavilion), 4 ≈ 450…
+ * Height: 3:2 by default, or the gallery's "Aspect ratio" (core writes it on each image, so it wins).
+ * "Crop images to fit" off: every slide is the 3:2 height and keeps its own width.
+ * Behaviour (drag, snap, keys): resources/js/components/carousel.js.
+ *
+ * Imported WITHOUT a cascade layer and with core's own selectors (incl. :not(#individual-image)): WordPress's
+ * Gallery CSS is unlayered and very specific.
+ */
+.wp-block-gallery.is-style-carousel {
+  --cols: 2;
+  --slide-w: calc((1860 * var(--u) - (var(--cols) - 2) * var(--gutter)) / var(--cols));
+  --slide-h: calc(var(--slide-w) * 2 / 3);
+  display: flex; flex-wrap: nowrap !important; align-items: flex-start !important; gap: var(--gutter) !important;
+  margin-left: var(--margin); margin-right: 0; padding-right: var(--margin);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  cursor: grab; -webkit-user-select: none; user-select: none;
+}
+/* Columns setting (columns-default keeps 2) */
+.wp-block-gallery.is-style-carousel.columns-1 { --cols: 1; }
+.wp-block-gallery.is-style-carousel.columns-3 { --cols: 3; }
+.wp-block-gallery.is-style-carousel.columns-4 { --cols: 4; }
+.wp-block-gallery.is-style-carousel.columns-5 { --cols: 5; }
+.wp-block-gallery.is-style-carousel.columns-6 { --cols: 6; }
+.wp-block-gallery.is-style-carousel.columns-7 { --cols: 7; }
+.wp-block-gallery.is-style-carousel.columns-8 { --cols: 8; }
+.wp-block-gallery.is-style-carousel::-webkit-scrollbar { display: none; }
+.wp-block-gallery.is-style-carousel.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.wp-block-gallery.is-style-carousel :is(img, a) { -webkit-user-drag: none; }
+.wp-block-gallery.is-style-carousel:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+/* Slides */
+.wp-block-gallery.has-nested-images.is-style-carousel figure.wp-block-image:not(#individual-image) {
+  flex: 0 0 var(--slide-w); width: var(--slide-w); max-width: none; margin: 0;
+  display: block; scroll-snap-align: start;
+}
+.wp-block-gallery.has-nested-images.is-style-carousel figure.wp-block-image:not(#individual-image) :is(img, .figure__media) {
+  display: block; width: 100%; max-width: none !important; height: auto;
+}
+.wp-block-gallery.has-nested-images.is-style-carousel.is-cropped figure.wp-block-image:not(#individual-image) img {
+  aspect-ratio: 3 / 2; height: auto; object-fit: cover; flex: none;
+}
+
+/* "Crop images to fit" off: same height, own width */
+.wp-block-gallery.has-nested-images.is-style-carousel:not(.is-cropped) figure.wp-block-image:not(#individual-image) {
+  flex: 0 0 auto; width: auto;
+}
+.wp-block-gallery.has-nested-images.is-style-carousel:not(.is-cropped) figure.wp-block-image:not(#individual-image) :is(img, .figure__media) {
+  width: auto; height: var(--slide-h);
+}
+.wp-block-gallery.has-nested-images.is-style-carousel:not(.is-cropped) figure.wp-block-image:not(#individual-image) figcaption {
+  width: 0; min-width: 100%;   /* the caption wraps to the picture's width */
+}
+
+/* Captions under the picture (core puts them on it, over a gradient) */
+.wp-block-gallery.has-nested-images.is-style-carousel figure.wp-block-image:has(figcaption)::before { display: none; }
+.wp-block-gallery.has-nested-images.is-style-carousel figure.wp-block-image figcaption {
+  position: static; max-height: none; overflow: visible; margin: calc(20 * var(--u)) 0 0; padding: 0;
+  background: none; color: inherit; text-shadow: none; text-align: left;
+  font-size: var(--text-body); line-height: var(--lh-body);
+}
+.carousel__caption { margin: calc(20 * var(--u)) var(--margin) 0; font-size: var(--text-body); line-height: var(--lh-body); }
+
+/* Phones: slides most of the screen wide, the next one peeking in */
+@media (max-width: 820px) {
+  .wp-block-gallery.is-style-carousel { --slide-w: 82vw; --slide-h: 55vw; }
+}

@@ -1,0 +1,32 @@
+/*
+ * Image block style "Full screen" (resources/js/styles/image.full-screen.style.js).
+ * The picture area is exactly one screen tall; the image is cropped to it (object-fit: cover),
+ * so the aperture's second image (also cover, same box) stays aligned with it.
+ * Unlayered with !important because core sets `.wp-block-image img { height: auto }`.
+ * The caption, if any, sits below the screen-tall picture.
+ */
+.wp-block-image.is-style-full-screen {
+  --screen-h: calc(100svh - var(--wp-admin--admin-bar--height, 0px));
+}
+
+/* the box: the aperture / comments wrapper, a plain <img>, a linked <img>, or the editor's resize box */
+.wp-block-image.is-style-full-screen > .figure__media,
+.wp-block-image.is-style-full-screen > img,
+.wp-block-image.is-style-full-screen > a > img,
+.wp-block-image.is-style-full-screen .components-resizable-box__container {
+  width: 100% !important;
+  max-width: none;
+  height: var(--screen-h) !important;
+}
+.wp-block-image.is-style-full-screen > a { display: block; }
+
+/* the picture inside the box fills it, cropped */
+.wp-block-image.is-style-full-screen .figure__media > .figure__img,
+.wp-block-image.is-style-full-screen .components-resizable-box__container img {
+  width: 100% !important;
+  height: 100% !important;
+}
+.wp-block-image.is-style-full-screen img { object-fit: cover; }
+
+/* the editor's own resize handles make no sense here */
+.wp-block-image.is-style-full-screen .components-resizable-box__handle { display: none; }

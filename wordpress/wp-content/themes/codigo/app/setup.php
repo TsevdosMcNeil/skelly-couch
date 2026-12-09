@@ -161,3 +161,37 @@ add_action('widgets_init', function () {
         'id' => 'sidebar-footer',
     ] + $config);
 });
+
+
+/**
+ * Preload the web font's regular weight (Chromatic Pro Grotesque).
+ *
+ * The fonts themselves are declared in resources/css/fonts.css (@font-face, files in resources/fonts, copied and
+ * versioned by Vite). Without a preload the browser finds the font late: it downloads app.css, reads @font-face
+ * and only then fetches the font, so text first shows in the system font and then switches (font-display: swap).
+ * The preload starts the download straight away, alongside the CSS, so text usually appears in the right font
+ * from the start. Only the regular weight is preloaded: almost all text uses it; Bold loads when a page needs it.
+ *
+ * Optional: without this hook everything still works, the font just arrives a little later on a first visit.
+ *
+ * Prints e.g.:
+ *   <link rel="preload" href="…/public/build/assets/chromatic-pro-grotesque-regular-DLyoV1DA.woff2"
+ *         as="font" type="font/woff2" crossorigin>
+ */
+add_action('wp_head', function () {
+  // Dev server running (public/hot exists): the font comes from Vite unversioned and a preload isn't worth
+  // anything locally. Also avoids pointing at the dev server if public/hot is left behind with it stopped.
+  if (Vite::isRunningHot()) {
+      return;
+  }
+
+  // The built, versioned URL from public/build/manifest.json. It must be exactly the URL fonts.css ends up
+  // with after the build, or the browser preloads one file and the CSS asks for another (two downloads).
+  $regular = esc_url(Vite::asset('resources/fonts/chromatic-pro-grotesque-regular.woff2'));
+
+  // as/type: tell the browser what it is (browsers without WOFF2 skip it and use the .woff from the CSS).
+  // crossorigin: fonts are always fetched in CORS mode, even from the same site; without it the preloaded
+  // copy can't be reused and the font is downloaded twice.
+  echo "<link rel=\"preload\" href=\"{$regular}\" as=\"font\" type=\"font/woff2\" crossorigin>\n";
+}, 1); // priority 1: near the top of <head>, before the stylesheets, so the download starts as early as possible
+

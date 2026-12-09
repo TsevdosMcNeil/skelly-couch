@@ -1,0 +1,35 @@
+/*
+ * "Count up" numbers and the "Stat" row (Figma: Impact — "21%  Reduction in fabric heat loss").
+ * Stat = core Group (Row, top-aligned): the number (Big Title, Count up style) and its label 32 to the right,
+ * the label's first line level with the top of the digits. Stacked stats are 137 apart at 1920 (119 + 18).
+ * Imported WITHOUT a cascade layer: it overrides the Group block's layout gap.
+ */
+
+.wp-block-group.is-stat { display: flex; flex-wrap: nowrap; gap: calc(32 * var(--u)); align-items: flex-start; }
+.wp-block-group.is-stat > * { margin: 0; }
+.wp-block-group.is-stat > .is-style-count-up { flex: none; }
+.wp-block-group.is-stat > :last-child:not(.is-style-count-up) { padding-top: .5em; }   /* level with the digits' top */
+.wp-block-group.is-stat + .wp-block-group.is-stat { margin-top: calc(18 * var(--u)); }
+
+@media (max-width: 820px) {
+  .wp-block-group.is-stat { gap: 14px; }
+  .wp-block-group.is-stat > :last-child:not(.is-style-count-up) { padding-top: .35em; }
+}
+
+/*
+ * Column "Title on top" (Impact panel): the first block sits at the top, its text 36 down at 1920 like the Figma
+ * (box 30 down); the rest is centred on the whole column (as tall as the image beside it), like the stats.
+ * The title's place is fixed here: the Column's own padding setting doesn't move it.
+ */
+.wp-block-column.is-style-title-top {
+  position: relative; align-self: stretch;
+  display: flex; flex-direction: column; justify-content: center;
+  padding-top: calc(30 * var(--u)); padding-bottom: calc(30 * var(--u));
+}
+.wp-block-column.is-style-title-top > :first-child { position: absolute; top: calc(30 * var(--u)); left: 0; right: 0; margin: 0; }
+
+/* Phones (columns stacked): no centring, the title just comes first */
+@media (max-width: 820px) {
+  .wp-block-column.is-style-title-top { padding: 30px 0; }
+  .wp-block-column.is-style-title-top > :first-child { position: static; margin-bottom: 30px; }
+}

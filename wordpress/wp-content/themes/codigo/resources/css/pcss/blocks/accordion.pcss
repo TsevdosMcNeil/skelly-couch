@@ -1,0 +1,93 @@
+/*
+ * Core Accordion (Figma: Convening Hall, Main Conference Space): a list of titles in Large Body, one every 51 at 1920.
+ * Titles and panel text line up with the column (the chapter title); the 22 "+" (5 thick) hangs in the margin
+ * to their left, 18 away. Closed titles are grey and turn black on hover; the open one is black, its "+" turns
+ * into a "−". Panels open and close by animating their height with the Figma curve (cubic-bezier(.8, 0, .2, 1)).
+ * Tip: turn on the block's "Auto-close" setting so opening one closes the others, as in the Figma.
+ * The icon is always drawn on the left, whatever the block's icon-position setting.
+ *
+ * Height animation: each item is a grid (title row + panel row); the panel row goes 0fr → 1fr. Core marks a closed
+ * panel hidden="until-found", which would remove it at once, so here a closed panel stays rendered but collapsed,
+ * and turns visibility: hidden once it has closed (so it's still out of the tab order and screen readers).
+ *
+ * Imported WITHOUT a cascade layer: WordPress's Accordion CSS is unlayered.
+ */
+.wp-block-accordion {
+  --acc-row: calc(51 * var(--u));
+  --acc-plus: calc(22 * var(--u));
+  --acc-gap: calc(18 * var(--u));        /* "+" to title */
+  --acc-bar: calc(5 * var(--u));
+  --acc-grey: #8e8e8e;
+  --acc-t: .45s;
+  --acc-ease: cubic-bezier(.8, 0, .2, 1);   /* Figma "smart animate" */
+}
+.wp-block-accordion > .wp-block-accordion-item {
+  display: grid; grid-template-rows: auto 0fr; margin-block: 0;
+  transition: grid-template-rows var(--acc-t) var(--acc-ease);
+}
+.wp-block-accordion > .wp-block-accordion-item.is-open { grid-template-rows: auto 1fr; }
+
+/* Title row (beats flow.pcss's `.flow h3` Body / semi-bold rule) */
+.wp-block-accordion > .wp-block-accordion-item > .wp-block-accordion-heading {
+  margin: 0; font-size: var(--text-lead); line-height: var(--acc-row); letter-spacing: var(--ls-lead); font-weight: 400;
+}
+.wp-block-accordion-heading .wp-block-accordion-heading__toggle {
+  justify-content: flex-start; gap: var(--acc-gap); padding: 0;
+  margin-left: calc(-1 * (var(--acc-plus) + var(--acc-gap)));   /* the "+" hangs in the margin */
+  width: calc(100% + var(--acc-plus) + var(--acc-gap));
+  font: inherit; letter-spacing: inherit; text-align: left; color: var(--acc-grey);
+  transition: color var(--t-hover) var(--ease-hover);
+}
+.wp-block-accordion-heading__toggle:hover,
+.wp-block-accordion-item.is-open > .wp-block-accordion-heading .wp-block-accordion-heading__toggle { color: var(--color-black); }
+.wp-block-accordion-heading__toggle:hover .wp-block-accordion-heading__toggle-title { text-decoration: none; }
+.wp-block-accordion-heading .wp-block-accordion-heading__toggle-title { flex: 0 1 auto; }
+
+/* "+" / "−", drawn in CSS (core prints a "+" character and turns it into a "×"); the bar rotates flat to make the "−" */
+.wp-block-accordion-heading .wp-block-accordion-heading__toggle-icon {
+  order: -1; flex: none; position: relative; width: var(--acc-plus); height: var(--acc-plus);
+  font-size: 0; color: inherit;
+}
+.wp-block-accordion-item.is-open > .wp-block-accordion-heading .wp-block-accordion-heading__toggle-icon { transform: none; }
+.wp-block-accordion-heading__toggle-icon::before,
+.wp-block-accordion-heading__toggle-icon::after {
+  content: ""; position: absolute; left: 50%; top: 50%; background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.wp-block-accordion-heading__toggle-icon::before { width: 100%; height: var(--acc-bar); }
+.wp-block-accordion-heading__toggle-icon::after {
+  width: var(--acc-bar); height: 100%;
+  transition: transform var(--acc-t) var(--acc-ease);
+}
+.wp-block-accordion-item.is-open > .wp-block-accordion-heading .wp-block-accordion-heading__toggle-icon::after {
+  transform: translate(-50%, -50%) rotate(90deg);   /* "−" */
+}
+
+/* Panel: Body text under the titles, 62 below the title row, 27 above the next one (as margins inside the panel,
+   so the collapsed row can reach 0) */
+.wp-block-accordion-item > .wp-block-accordion-panel {
+  min-height: 0; overflow: hidden; margin: 0; padding: 0;
+  max-width: var(--text-width);
+  font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: normal;
+  visibility: visible; transition: visibility 0s;
+}
+.wp-block-accordion-item > .wp-block-accordion-panel[hidden] {
+  display: block !important; content-visibility: visible !important;
+  visibility: hidden; transition: visibility 0s var(--acc-t);   /* hidden once closed */
+}
+.wp-block-accordion-panel > :first-child { margin-top: calc(62 * var(--u)); }
+.wp-block-accordion-panel > :last-child { margin-bottom: calc(27 * var(--u)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-block-accordion { --acc-t: 0s; }
+}
+
+/* Phones: the "+" stays inside the column (the page margin is too narrow for it) */
+@media (max-width: 820px) {
+  .wp-block-accordion { --acc-plus: 14px; --acc-gap: 12px; --acc-bar: 3px; }
+  .wp-block-accordion > .wp-block-accordion-item > .wp-block-accordion-heading { line-height: 1.6; }
+  .wp-block-accordion-heading .wp-block-accordion-heading__toggle { margin-left: 0; width: 100%; }
+  .wp-block-accordion-item > .wp-block-accordion-panel { max-width: none; padding-left: calc(var(--acc-plus) + var(--acc-gap)); }
+  .wp-block-accordion-panel > :first-child { margin-top: 12px; }
+  .wp-block-accordion-panel > :last-child { margin-bottom: 16px; }
+}

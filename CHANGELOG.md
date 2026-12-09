@@ -8,6 +8,221 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.1.12] - 2026-12-08
+
+### Added
+- Quote block: “ ” quote marks added by CSS (Figma: "Collaboration is key").
+- Image, Embed and Video: Dimensions → Margin (top / bottom) in the editor, to change or remove the default 80 gap between blocks.
+
+### Fixed
+- Image, Embed and Video: the Margin control now shows in the editor (enabled for these blocks in theme.json).
+
+## [0.1.11] - 2026-12-08
+
+### Added
+- Cover with a video, embed or image (Figma: Convening Hall video): the Cover runs edge to edge as a coloured band, the media sits between the page margins with 80 above and below.
+
+- Embed (YouTube, Vimeo…) and Video blocks in chapters/sections follow the Image widths: none = right half, Wide = between the margins, Full = edge to edge (16:9 kept).
+
+- Core Accordion styled like the Figma (Convening Hall): Large Body titles every 51, grey when closed (black on hover / open), "+" / "−" on the left, panel text in Body aligned with the titles. Use the block's "Auto-close" setting so only one item is open.
+
+### Changed
+- Accordion: titles and text align with the column, the "+" / "−" hangs in the margin (Figma); panels open and close with the Figma height animation (cubic-bezier(.8, 0, .2, 1), 0.45 s) and the "+" turns into "−" as it rotates.
+
+## [0.1.10] - 2026-12-08
+
+### Changed
+
+- Comment "+" Panel: the image's zoom-in now settles from the centre of the image instead of the "+" corner.
+
+- Comment "+" Panel: hovering the image darkens it and shows a magnified square at the "+" (as big as the image square); hovering the "+" or that square opens the image over it. The text square now sits right beside the image square, with no gap (Figma).
+
+- Comment "+" Panel: the image now fades in over the magnified square while settling from a slight zoom, and the text square fades in beside it with its words sliding into place (Figma); replaces the corner reveal.
+
+
+- **Gallery "Carousel"**: slide width now follows the gallery's Columns setting (2 / default = 930 wide as before, 3 ≈ 613, etc.); the gallery's Aspect ratio sets the slide height.
+
+### Added
+- Comment "+": square size setting for every effect (Magnifying glass, Growing, Tag, Panel).
+
+### Fixed
+- Magnifying glass: the zoomed square follows the image's focal point instead of assuming it's centred.
+- Aperture: the second image uses the same focal point as the picture, so the window stays aligned.
+
+- Aperture: the second image now always matches the picture's cropped box (aspect ratio, Full screen), so the window shows the right part of it.
+
+- Comment "+" Panel: the text square wipes in from the image side again (the image keeps its fade + zoom).
+
+## [0.1.9] - 2026-12-08
+
+### Added
+
+- **Image block style "Full screen"**: with Full width alignment, the image is always as tall as the screen (minus the admin bar) and is cropped to fit. Works with the aperture "+" and comments.
+
+### Fixed
+- **Magnify comments** the zoomed square now matches images that are cropped to fit (e.g. Full screen).
+
+## [0.1.8] - 2026-12-08
+
+
+### Added
+
+- **Building Phases block** (`acf/phases`) with **Phase** blocks inside (`acf/phase`: title + any blocks)
+  (Figma: Listed Building Phasing): the list of phases on the left (650 at 1920), one phase on the right.
+  Hover / focus / tap switches phase ("+" slides in, 300 ms crossfade); the first is active, the last hovered stays.
+  Each phase can show the same drawing or its own. Component: `resources/js/components/phases.js`.
+- **Image comments, "Tag" effect:** an always-visible plaster label (180 wide at 1920) with a small blue "+" on its
+  corner; an optional photo grows out of its right side on hover (180 × 180).
+
+- **Building Phases: "Same image for every phase"** (on by default): the drawing stays still and only the tags
+  change between phases.
+- **Comments "+", "Panel" effect** (Figma: CommentPlus02): on hover an image square grows from the "+" and a text
+  square appears beside it (right / left / above / below); sizes adjustable (defaults 400 and 200 at 1920).
+- **Comments "+", for every effect:** "+" size, text size and "+" colour on hover.
+
+### Fixed
+
+- **Tag photos** are always square (WordPress's Image CSS was stretching them).
+
+## [0.1.7] - 2026-12-08
+
+### Changed
+
+- **Comment "+":** hovering anywhere on the comment's square opens the note, not only the "+" (tap on touch screens).
+
+### Added
+- **"Count up" style** on Paragraph and Heading (Figma: Impact): the numbers in the text count up from 0 when they
+  scroll into view (1.6 s, staggered when several appear together), keeping prefixes, suffixes, decimals and
+  thousands separators. Final value for screen readers, reduced motion and the editor.
+- **"Stat (count-up number)"** in the inserter: a core Group row with a Big Title number (Count up) and its label
+  beside it, as in the Figma. Component: `resources/js/components/count-up.js`.
+
+- **Column "Title on top" style** (Impact panel): the column's first block stays at the top (50 at 1920) and the rest
+  is centred on the column's full height. Phones: no centring.
+
+### Fixed
+- **Count up:** numbers use the font's normal digits, as in the Figma (tabular figures switched Chromatic Pro to
+  wider digit shapes). Labels sit level with the top of the digits.
+- **Column "Title on top":** the title sits 30 from the top at 1920, as in the Figma.
+
+## [0.1.6] - 2026-12-02
+
+### Changed
+- **Fonts:** the whole theme (pages and block editor) uses the licensed **Chromatic Pro Grotesque** from
+  `public/fonts/` (Regular 400 preloaded, Bold 700), as on the homepage prototype. Google Fonts (Inter Tight) removed.
+
+- **Comment "+":** centred on the note's corner, half outside it, as in the Figma ("+" padding now moves it in from
+  there; 0 = on the corner). It stays visible while a magnifying-glass note is open.
+
+## [0.1.5] - 2026-12-02
+
+### Added
+- **Gallery "Carousel" style** (Figma: Rhodes House, Below Ground Offices): the gallery's images in one row from the
+  page margin to the right edge, slides 930 × 620 at 1920 (3:2), 20 apart, captions under the picture.
+  Trackpad / touch scroll, mouse drag and ← → keys, snapping to each slide; a drag never opens an aperture, comment
+  or link. "Crop images to fit" off keeps each image's proportions at the same height. Each slide is a normal
+  Image block (aperture and comments work). Component: `resources/js/components/carousel.js`.
+
+## [0.1.4] - 2026-11-20
+
+### Added
+- **Comments "+": "Darken the image (%)"** in the Image block's Comments panel (0 = none, 100 = black, default 18%).
+  Magnifying-glass comments now darken the image while it's hovered; growing notes darken it while a note is open,
+  both using this setting.
+
+## [0.1.3] - 2026-11-20
+
+Image block aperture "+": adjustments from Pablo's review (Aperture+.png, ImageMouse recording).
+
+### Changed
+- **Aperture "+" colour** is a colour picker with the theme palette (like the comment "+" colours) instead of a
+  White / Blue list. Empty = white. Images saved with "White" or "Blue" keep their colour.
+- **Click aperture:** once the second image is open, the window (now showing the original picture) keeps following
+  the cursor. Clicking again, or leaving the image, shrinks the second image back into the window wherever it is,
+  and the window carries on following the cursor.
+
+## [0.1.2] - 2026-11-20
+
+### Changed
+- The scrollbar is hidden across the whole site, so `100vw` (and `--u`) always equals the window width.
+- No horizontal scroll: `overflow-x: clip` on `html` and `body` (not `hidden`, which would stop the sticky
+  Contents block and chapter bars from sticking).
+
+
+## [0.1.1] - 2026-11-20
+
+Project page, second part: the Contents block (Figma "Contents", between the introduction and the first chapter),
+from George's recordings (Contents hover and scroll, Contents anchored while the chapters scroll over it).
+
+### Added
+- **Contents block** (`acf/contents`, ACF Composer): the page's chapters listed on a panel (650 wide at 1920) next to
+  any blocks, normally an Image filling the rest (the exploded view, with its aperture "+").
+  - The list is built from the page's Chapter blocks (short title, or title), so it follows chapters being added,
+    renamed or reordered.
+  - Hovering or focusing a chapter turns it black with the ↓ arrow and fades its highlight image in over the picture
+    (300ms). The first chapter starts active; the last one hovered stays active.
+  - Clicking a chapter scrolls to it (Figma "Scroll to": 1000ms).
+  - The block fills the window and, once it reaches the top, stays put while the chapters scroll up over it.
+  - On phones: list on top, image below, a tap scrolls. In the editor the list shows a thumbnail of each highlight.
+  - Colours in the block's Styles → Color panel, with the palette swatches: **Text** (black by default; white on a
+    dark list background), **Background** (image side, Off-white by default) and **List background** (Plaster by
+    default; added to the core panel by `resources/js/filters/contents.colors.*.js`, saved as `panelColor`).
+- **Highlight in Contents** image field on the Chapter block. The Contents block can replace any of them
+  ("Replace a highlight": chapter + image, matched by the chapter's id). Highlights must have the same size and
+  framing as the Contents image.
+- A new project now starts with Project Hero, a blue Section, **Contents** and a Chapter.
+- **Seed:** the Contents block, highlights for each chapter (`contents-*.jpg`, used when the files exist) and the
+  "Listed Building Phasing / Fabric Upgrades" chapter (text only until the Building Phases block exists).
+
+### Changed
+- The chapter list for the "+" menu and the Contents block share one reader of the page's blocks
+  (`App\page_nav()`, `App\chapters()`), and scrolling to a section is one helper (`scrollToElement()` in
+  `resources/js/utils/motion.js`).
+
+### Pending
+- Work in progress on `feature/project-blocks`, not merged into `main` until the whole Project page is reviewed.
+- Remaining parts of the Project page: image carousel, Impact stats, Building Phases with note tags
+  (interactive list), accordion (core Details), video, quote, awards, team and related projects.
+- Real Rhodes House images exported from the Figma for the seed (it uses placeholders for now), including the
+  Contents exploded view, its aerial photo and one highlight per chapter (same size and framing).
+- Check the Figma colours against the prototype's (Blue #233F7C vs #253F7C, Slate #626C77 vs #5F6D78,
+  Off-white #F7F7F2 vs #F6F7F1).
+
+## [0.1.0] - 2026-11-17
+
+Project page, first part, built with Gutenberg blocks: ACF Composer blocks for the custom parts, core blocks
+with theme styles for everything else. From the Figma "Project Page — Type A" (Rhodes House) and George's recordings.
+
+### Added
+- **Post types:** `project` (URL `/work/{slug}`, block editor) and `member` (Team, URL `/people/{slug}`).
+  A new project starts with Project Hero, a blue Section (facts + lead) and a Chapter.
+- **ACF Composer blocks** (`app/Blocks`, views in `resources/views/blocks`, "Skelly + Couch" category):
+  - **Project Hero:** project name (post title), subtitle, full-width image. Fields saved as post meta.
+  - **Section:** coloured band holding any blocks (the introduction). Optional name for the "+" menu.
+  - **Chapter:** sticky bar (project name · title · "+") over any blocks; the next chapter's bar pushes it off.
+    The "+" turns the bar plaster and opens a drop-down listing the page's sections (Figma "Scroll to": 1000ms).
+- **Image block + aperture and comments:** the core Image block gets an **aperture "+"** (click or hover,
+  set per image) and **comment "+"** markers (magnifying glass or growing note), in two sidebar panels.
+  Positions are set by clicking on the image in the editor, which also shows the window and the markers.
+  Each comment has a "+" padding (gap from the note's corner, px at 1920, default 0), a "+" colour and a note
+  background colour; the note text turns black or white for contrast.
+  Editors keep everything Image already has (alignment, size, crop, link, caption, replace…). A click aperture
+  switches off "Expand on click" for that image. Front-end markup: `render_block_core/image` in `app/blocks.php`.
+- **Images on the page grid:** an Image on its own uses the alignment toolbar: none = right half,
+  Wide = between the page margins, Full width = edge to edge. Rows of images are core **Columns** or **Grid**
+  (any number of images, any widths), on the page margins with the 20px gutter.
+- **Core block styles** (`resources/js/styles`, auto-registered as in SAGE.md): Columns "Grid split",
+  Table "Facts", Button "Plus link". Text blocks inside a Section or Chapter sit in the right half.
+- The block CSS (`pcss/blocks`) is imported without a cascade layer, so it wins over WordPress's core block CSS.
+- The fixed menu icon, menu bar and sticky chapter bars sit below the WordPress admin bar when logged in.
+- **Editor:** palette (White, Off-white, Plaster, Blue, Slate, Black) and font sizes (Body, Large Body, Heading,
+  Big Title) from the Figma; the page CSS is loaded into the editor so blocks look like the front end.
+- **Team member fields** (ACF, sidebar): role, key projects. Photo = featured image, About = the editor.
+- **Design system in the theme:** tokens in `resources/css/base.css`, custom CSS in `resources/css/pcss/`
+  (header, menu bar, footer ported from the homepage prototype).
+- **Seed:** `scripts/seed-rhodes-house.php` builds Rhodes House from blocks.
+
+
 ## [0.0.6] - 2026-11-30
 
 Homepage prototype: licensed web fonts.
