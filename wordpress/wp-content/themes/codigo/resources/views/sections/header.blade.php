@@ -1,6 +1,13 @@
 {{--
-  Fixed header: S+C mark + menu icon, and the menu bar.
+  Fixed header: S+C mark + menu icon, and the menu bar. Used on every page (layouts/app).
   $mark = false on pages that print the mark in their own hero (it scrolls away with it), e.g. projects.
+
+  Homepage: the mark is here too, but a Cover with the "Home hero" style sits above the header (data-covers-header),
+  prints its own wordmark + menu icon and scrolls away; the blue section under it then reveals the fixed mark.
+
+  Menu logo animation (George's Lottie, rebuilt in CSS): while the menu is open the mark sits above the menu bar and
+  its + and C slide into place, so S+C becomes the S, + and C of the wordmark (pcss/layout/menu.pcss). The menu's
+  wordmark has those three shapes cut out (partials/wordmark, masked) only when the mark is there to fill them.
 --}}
 @php($mark = $mark ?? true)
 
@@ -18,7 +25,7 @@
 
 <nav class="nav-bar" id="navBar" aria-label="{{ __('Primary', 'sage') }}">
   <a class="logo" href="{{ home_url('/') }}" aria-label="{{ $siteName }}, home">
-    <span class="logo-word"><span>Skelly</span><span>+Couch</span></span>
+    @include('partials.wordmark', ['masked' => $mark])
   </a>
   <ul class="hover-dim">
     @foreach ($navigation as $item)

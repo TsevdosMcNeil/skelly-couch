@@ -30,7 +30,14 @@ class Section extends Block
         'anchor' => true,
         'jsx' => true,
         'color' => ['background' => true, 'text' => false, 'gradients' => false, 'link' => false],
+        // Dimensions → Minimum height (e.g. 75vh for the homepage introduction and closing call to action)
+        'dimensions' => ['minHeight' => true],
+        // Toolbar: content at the top (default), centre or bottom of the section, useful with a minimum height.
+        // ACF Composer adds the class is-position-{top|center|bottom} (flow.pcss)
+        'alignContent' => true,
     ];
+
+    public $align_content = 'top';
 
     /**
      * Starting content: the project facts (Table, "Facts" style) next to the lead paragraph.

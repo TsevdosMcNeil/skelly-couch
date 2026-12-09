@@ -1,7 +1,7 @@
 <footer class="site-footer theme-blue" data-surface="dark">
   <div>
     <a class="logo" href="{{ home_url('/') }}" aria-label="{{ $siteName }}, home">
-      <span class="logo-word"><span>Skelly</span><span>+Couch</span></span>
+      @include('partials.wordmark')
     </a>
   </div>
   <div>Bringing life to buildings,<br>and buildings to life.</div>

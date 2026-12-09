@@ -1,6 +1,6 @@
 /*
  * Header: S+C mark (optional) + menu icon, fixed.
- * Sizes are the Figma's at 1920: the mark SVG is used at its native size (1 unit = 1px, 20px built-in padding);
+ * Sizes are the Figma's at 1920: the mark is 86 tall, 20 from the top-left corner (partials/logo-mark);
  * the menu bars are as wide as the S (30) and as thick as the plus stroke (6.24).
  * Its colour follows the section underneath (JS sets data-surface on <html>-level header).
  */
@@ -8,7 +8,15 @@
 .site-header > * { pointer-events: auto; }
 .site-header[data-over="light"] { color: var(--color-black); }
 
-.site-header .logo { position: absolute; left: 0; top: 0; }
+.site-header .logo { position: absolute; left: var(--gutter); top: calc(20 * var(--u)); }
+
+/* A block that covers the header (Cover "Home hero": data-covers-header) sits above it, so the fixed mark is
+   hidden under it and revealed by the section after it as the page scrolls (Figma: homeScroll) */
+[data-covers-header] { position: relative; z-index: 60; }
+
+/* While an intro animation plays (components/reveal.js, "Intro" option), the header waits */
+html.is-intro { overflow: hidden; }
+html.is-intro .site-header { visibility: hidden; }
 
 .menu-btn {
   position: absolute; right: calc(var(--gutter) - 8 * var(--u)); top: calc(22.5 * var(--u) - 8 * var(--u));
@@ -24,5 +32,6 @@
 .burger.is-collapsed i:nth-child(3) { transform: translateY(calc(-27 * var(--u))); }
 
 @media (max-width: 820px) {
+  .site-header .logo { top: 12px; }
   .menu-btn { top: 12px; right: 8px; padding: 8px; }
 }

@@ -17,6 +17,11 @@
 .section { padding: calc(40 * var(--u)) 0 var(--sp-120); }
 .chapter__body { padding: var(--sp-80) 0 var(--sp-120); }
 
+/* Section with a minimum height (Dimensions): its content can sit in the middle or at the bottom (toolbar) */
+.section:is(.is-position-center, .is-position-bottom) { display: flex; flex-direction: column; }
+.section.is-position-center { justify-content: center; }
+.section.is-position-bottom { justify-content: flex-end; }
+
 :is(.flow, .flow > .acf-innerblocks-container) > * { margin-block: 0; }
 :is(.flow, .flow > .acf-innerblocks-container) > * + * { margin-top: var(--sp-80); }
 

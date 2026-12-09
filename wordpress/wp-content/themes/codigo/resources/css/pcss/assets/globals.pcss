@@ -17,17 +17,30 @@
 .theme-blue      { background: var(--color-blue);      color: var(--color-white); }
 .theme-slate     { background: var(--color-slate);     color: var(--color-white); }
 
-/* "+ Find out more" (Figma: R1 Basic Button). Hover: the words lift and a line appears under them */
-.more { display: inline-flex; gap: .6em; align-items: baseline; font-size: var(--text-body); line-height: var(--lh-body); }
-.more::before { content: "+"; font-weight: 500; }
-.more > span { position: relative; display: inline-block; transition: transform .3s var(--ease); }
+/*
+ * "+ Find out more" (Figma: R1 Basic Button), measured from George's Figma at 1920:
+ * - the plus is drawn, not typed: ~10px square, strokes as thick as the hover line (2.4px)
+ * - hover: the text stays in place and a 2.4px line appears ~5px under the letters, spanning the words only
+ * Markup: <a class="more"><span>Find out more</span></a>, or a link holding <span class="more"><span>…</span></span>.
+ * The Button styles "Find out more" and "Project link" print this markup (app/blocks.php).
+ */
+.more {
+  --more-stroke: max(1.5px, calc(2.4 * var(--u)));
+  display: inline-flex; gap: .78em; align-items: baseline; font-size: var(--text-body); line-height: var(--lh-body);
+}
+.more::before {
+  content: ""; flex: none; position: relative; top: .06em; width: .55em; height: .55em;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% var(--more-stroke) no-repeat,
+    linear-gradient(currentColor, currentColor) center / var(--more-stroke) 100% no-repeat;
+}
+.more > span { position: relative; display: inline-block; }
 .more > span::after {
-  content: ""; position: absolute; left: 0; right: 0; top: calc(100% + .3em);
-  height: max(1px, calc(2 * var(--u))); background: currentColor; opacity: 0; transform: translateY(.15em);
+  content: ""; position: absolute; left: 0; right: 0; top: calc(100% + .09em);
+  height: var(--more-stroke); background: currentColor; opacity: 0; transform: translateY(.2em);
   transition: opacity .3s var(--ease), transform .3s var(--ease);
 }
-a.more:hover > span, a:hover .more > span { transform: translateY(-.28em); }
-a.more:hover > span::after, a:hover .more > span::after { opacity: 1; transform: none; }
+a.more:hover > span::after, a:hover .more > span::after, a:focus-visible .more > span::after { opacity: 1; transform: none; }
 
 /* Lists (menu, footer): hovering one link fades the others back */
 .hover-dim a { transition: opacity .3s ease; }
@@ -36,11 +49,10 @@ a.more:hover > span::after, a:hover .more > span::after { opacity: 1; transform:
 /* The S+C "+" (same proportions as the logo: 24.11 × 25.04, stroke 6.24), in currentColor */
 .plus-icon { display: block; width: calc(24 * var(--u)); height: calc(25 * var(--u)); }
 
-/* The logo pieces */
-.logo { display: block; font-weight: 500; letter-spacing: -.02em; line-height: .88; }
-.logo-mark { display: block; width: calc(92 * var(--u)); height: calc(106 * var(--u)); }
-.logo-word { font-size: calc(51 * var(--u)); text-transform: uppercase; }
-.logo-word span { display: block; }
+/* The logo pieces (George's SVGs): mark and wordmark are both 188.04 units = 86px tall at 1920 */
+.logo { display: block; width: max-content; }
+.logo-mark { display: block; height: calc(86 * var(--u)); width: auto; aspect-ratio: 160.85 / 188.04; overflow: visible; }
+.wordmark { display: block; height: calc(86 * var(--u)); width: auto; aspect-ratio: 474.58 / 188.04; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }

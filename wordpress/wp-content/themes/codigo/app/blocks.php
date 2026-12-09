@@ -331,3 +331,32 @@ add_filter('register_block_type_args', function (array $args, string $name) {
 
     return $args;
 }, 10, 2);
+
+/*
+|--------------------------------------------------------------------------
+| core/button styles that are text links (resources/js/styles/button.*.style.js, pcss/blocks/links.pcss)
+|--------------------------------------------------------------------------
+|
+| "Find out more": the link gets the .more markup (drawn "+", line under the words: <a class="more"><span>…</span></a>).
+|
+*/
+add_filter('render_block_core/button', function (string $html, array $block) {
+    if (! preg_match('/\bis-style-(more)\b/', $block['attrs']['className'] ?? '', $style)) {
+        return $html;
+    }
+
+    $tags = new \WP_HTML_Tag_Processor($html);
+    if (! $tags->next_tag(['class_name' => 'wp-block-button__link'])) {
+        return $html;
+    }
+    $tags->add_class('more');
+    $html = $tags->get_updated_html();
+
+    // The link's text, wrapped (the first link only: the button's own)
+    return preg_replace_callback(
+        '#(<(a|button)\b[^>]*\bwp-block-button__link\b[^>]*>)(.*?)(</\2>)#s',
+        fn ($m) => $m[1].'<span>'.$m[3].'</span>'.$m[4],
+        $html,
+        1
+    );
+}, 10, 2);

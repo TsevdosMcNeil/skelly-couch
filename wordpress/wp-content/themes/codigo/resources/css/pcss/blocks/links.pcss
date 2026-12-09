@@ -1,0 +1,38 @@
+/*
+ * Button block styles that are text links (resources/js/styles/button.*.style.js):
+ *   "Find out more"   (is-style-more)    drawn "+", line under the words on hover (the .more look, globals.pcss)
+ *   "Call to action"  (is-style-cta)     Headings size, a "+" slides in and the text turns blue on hover
+ *   "Plus link"       (is-style-plus)    see flow.pcss
+ *
+ * Imported WITHOUT a cascade layer: core's button CSS (.wp-element-button…) is unlayered.
+ */
+.wp-block-button:is(.is-style-more, .is-style-cta) .wp-block-button__link {
+  padding: 0; border: 0; border-radius: 0; background: none; color: inherit; text-align: left;
+}
+
+/* "Find out more": the front end gets <a class="more"><span>…</span></a> (app/blocks.php), the editor has the bare
+   link, so it gets the same look here (without the hover line, which needs the inner span) */
+.wp-block-button.is-style-more .wp-block-button__link {
+  --more-stroke: max(1.5px, calc(2.4 * var(--u)));
+  display: inline-flex; gap: .78em; align-items: baseline; font-size: var(--text-body); line-height: var(--lh-body);
+}
+.wp-block-button.is-style-more .wp-block-button__link:not(.more)::before {
+  content: ""; flex: none; position: relative; top: .06em; width: .55em; height: .55em;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% var(--more-stroke) no-repeat,
+    linear-gradient(currentColor, currentColor) center / var(--more-stroke) 100% no-repeat;
+}
+
+/* "Call to action" */
+.wp-block-button.is-style-cta .wp-block-button__link {
+  display: inline-flex; align-items: baseline; transition: color .35s ease;
+}
+.wp-block-button.is-style-cta .wp-block-button__link:not([class*="-font-size"]) {
+  font-size: var(--text-heading); line-height: var(--lh-heading); letter-spacing: var(--ls-heading);
+}
+.wp-block-button.is-style-cta .wp-block-button__link::before {
+  content: "+"; font-weight: 500; display: inline-block; overflow: hidden; max-width: 0; margin-right: 0; opacity: 0;
+  transition: max-width .4s var(--ease), margin-right .4s var(--ease), opacity .3s ease;
+}
+.wp-block-button.is-style-cta .wp-block-button__link:is(:hover, :focus-visible) { color: var(--sc-blue-bright); }
+.wp-block-button.is-style-cta .wp-block-button__link:is(:hover, :focus-visible)::before { max-width: 1em; margin-right: .35em; opacity: 1; }

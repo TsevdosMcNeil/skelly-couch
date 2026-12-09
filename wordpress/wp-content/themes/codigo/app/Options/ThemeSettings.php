@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Options;
+
+use Log1x\AcfComposer\Builder;
+use Log1x\AcfComposer\Options as Field;
+
+/**
+ * Appearance → Theme settings: site-wide options for the template.
+ * Read them with \App\setting('name') (app/settings.php), which falls back to the defaults below.
+ */
+class ThemeSettings extends Field
+{
+    public $name = 'Theme settings';
+
+    public $slug = 'theme-settings';
+
+    public $title = 'Theme settings';
+
+    public $capability = 'edit_theme_options';
+
+    public $parent = 'themes.php';
+
+    public $redirect = false;
+
+    public $post = 'options';
+
+    public $autoload = true;
+
+    public function fields(): array
+    {
+        $fields = Builder::make('theme_settings', ['style' => 'seamless']);
+
+        $fields
+            ->addTab('intro', ['label' => 'Intro animation'])
+            ->addButtonGroup('intro_replay', [
+                'label' => 'Play the intro',
+                'instructions' => 'The opening animation of the homepage hero (a Cover with “Reveal” and “Intro” on). Once per visit: it plays the first time the page is opened, and later visits in the same browser session go straight to the page.',
+                'choices' => [
+                    'visit' => 'Once per visit',
+                    'always' => 'Every time the page loads',
+                ],
+                'default_value' => 'visit',
+                'return_format' => 'value',
+            ])
+
+            ->addTab('links', ['label' => 'Links'])
+            ->addText('more_label', [
+                'label' => '“Find out more” text',
+                'instructions' => 'The words under the project name in every “Project link” button (homepage hero and project panels).',
+                'default_value' => 'Find out more',
+                'placeholder' => 'Find out more',
+            ]);
+
+        return $fields->build();
+    }
+}
