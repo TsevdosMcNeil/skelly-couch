@@ -68,6 +68,25 @@ class ThemeSettings extends Field
                 'placeholder' => 'Find out more',
             ])
 
+            // The News page (app/news.php)
+            ->addTab('news', ['label' => 'News'])
+            ->addPostObject('news_page', [
+                'label' => 'News page',
+                'instructions' => 'The page that lists the posts (built with “News featured”, “News grid” and the Categories block in the “Filter” style). Category links go there, filtered. Empty: the page at /news/.',
+                'post_type' => ['page'],
+                'return_format' => 'id',
+                'allow_null' => 1,
+                'ui' => 1,
+            ])
+            ->addNumber('news_featured', [
+                'label' => 'Featured posts',
+                'instructions' => 'The large rows at the top of the News page show every sticky post (Post → “Stick to the top of the blog”), newest first. With fewer sticky posts than this, the latest posts fill up to this number. Default: 3.',
+                'default_value' => 3,
+                'min' => 0,
+                'max' => 12,
+                'step' => 1,
+            ])
+
             // Defaults of the Related cards at the end of posts and projects (app/related.php); each post can change them
             ->addTab('related', ['label' => 'Related'])
             ->addText('related_title', [

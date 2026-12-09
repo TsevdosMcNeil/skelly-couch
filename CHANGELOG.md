@@ -8,6 +8,34 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.5.0] - 2026-12-09
+
+### Added
+- **News page** (Figma: News): a normal Page built from blocks with the new page template **"Blocks only"**
+  (`template-blocks.blade.php`, no page title). It is not Settings → Reading → "Posts page" (WordPress never shows
+  that page's content). `app/news.php`, `pcss/blocks/news-list.pcss`.
+- **News featured** (core Query Loop variation): every sticky post, newest first, topped up with the latest posts to
+  **Codigo Theme settings → News → "Featured posts"** (3). Full-width rows 634 tall at 1920, image 950 wide on
+  alternating sides, title (Headings) + date and categories on slate. Rows at 40% except the hovered one (the first
+  while none is); the image zooms on hover. Not shown while a filter is on, or after page 1.
+- **News grid** (core Query Loop variation): all the other posts, two cards a row with widths repeating every six
+  (614 | 930, 771 | 772, 930 | 614 at 1920), image zoom and date + categories on hover (as the News carousel),
+  "Pages" + page numbers (core Pagination). With a filter on: every post in any of the chosen categories.
+- **"News list" box** on posts (`app/Fields/NewsList.php`): "Image shape" in the grid: Default (the slot's shape)
+  or Square, 4:3, 3:2, 16:9, Portrait 3:4.
+- **Categories block style "Filter"**: "Filter", then the categories (on hover; kept open once one is chosen; chosen
+  ones black, others faded); several at once. The choice is in the address (`/news/?category=awards,news`), so
+  filters can be linked to.
+- Filtering and page numbers without page reloads (`components/news-list.js`): the page at the new address is
+  fetched and its featured rows, grid and filter replace the ones on screen; the address bar follows, Back / Forward
+  work, and without JavaScript the links work as normal pages.
+- Codigo Theme settings → News: "News page" (empty: /news/) and "Featured posts".
+- Seed `scripts/seed-news-page.php`: twelve placeholder posts (lorem ipsum; images from
+  `uploads/prototype/news/news-5.jpg`… when there, otherwise the homepage seed's) and the /news/ page.
+### Changed
+- Category addresses (`/category/awards/`) go to the News page filtered by that category; the Post header's
+  categories are links again.
+
 ## [0.4.0] - 2026-12-09
 
 ### Added

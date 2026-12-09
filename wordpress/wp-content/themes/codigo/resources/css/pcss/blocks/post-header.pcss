@@ -32,8 +32,9 @@
 .is-post-header .post-header__meta > * { margin: 0; }
 .is-post-header .wp-block-post-terms { display: flex; flex-wrap: wrap; gap: 0 var(--gutter); }
 .is-post-header .wp-block-post-terms__separator { display: none; }
-/* No News listing by category yet: the categories are labels, not links */
-.is-post-header .wp-block-post-terms a { color: inherit; text-decoration: none; pointer-events: none; }
+/* Categories link to the News page, filtered (app/news.php redirects category addresses there) */
+.is-post-header .wp-block-post-terms a { color: inherit; text-decoration: none; transition: opacity .25s; }
+.is-post-header .wp-block-post-terms a:hover { opacity: .6; }
 
 /* Editor: a post without a featured image shows core's placeholder at the image's size */
 .editor-styles-wrapper .is-post-header .wp-block-post-featured-image :is(.components-placeholder, .wp-block-post-featured-image__placeholder) { position: absolute; inset: 0; height: 100%; }

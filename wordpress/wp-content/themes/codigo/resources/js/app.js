@@ -13,6 +13,7 @@ import { initPhases } from './components/phases.js';
 import { initAperture } from './components/aperture.js';
 import { initComments } from './components/comments.js';
 import { initReveal } from './components/reveal.js';
+import { initNewsList } from './components/news-list.js';
 
 const ready = (fn) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn());
 
@@ -28,6 +29,7 @@ ready(() => {
   });
   // Related: three or more cards scroll sideways (partials/related)
   document.querySelectorAll('[data-related-carousel]').forEach(initCarousel);
+  initNewsList(document);   // News page: Filter and page numbers without reloads
   initCountUps(document.querySelectorAll('.is-style-count-up'));
   document.querySelectorAll('[data-phases]').forEach(initPhases);
   document.querySelectorAll('[data-contents]').forEach(initContents); // before the aperture: it may add .figure__media
