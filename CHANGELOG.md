@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [0.2.1] - 2026-12-09
 
+- **Large titles** (homepage prototype): no fade. Each phrase moves up with its image and pins under
+  "Skelly + Couch are", and the next image slides over it, as in George's reference animation.
+
 ### Changed
 - **"+ Find out more" button** (homepage prototype), measured from the Figma: the plus is drawn with strokes as
   thick as the hover line (2.4px at 1920); on hover the text no longer moves, and the line appears about 5px

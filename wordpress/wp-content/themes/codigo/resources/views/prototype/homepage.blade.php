@@ -213,7 +213,7 @@
   /* negative margin = never pushed up by the panel's bottom edge: the phrase stays pinned
      and is covered by the next panel (or clipped by this one) instead */
   /* The phrase rides at the top of its panel and pins one line down, under "Skelly + Couch are" */
-  .panel-head{position:sticky;top:var(--line);z-index:1;opacity:var(--head-o,1);margin-bottom:-100vh}
+  .panel-head{position:sticky;top:var(--line);z-index:1;margin-bottom:-100vh}
   /* Shared first line: sticks to the top while the panels scroll under it */
   /* Track runs past the end of the projects so the prefix stays pinned until News covers it */
   .projects-track{position:absolute;top:0;left:0;right:0;bottom:-100vh;z-index:3;pointer-events:none}
@@ -679,29 +679,8 @@
   addEventListener('scroll', updateHeader, {passive:true});
   updateHeader();
 
-  // Project phrases: each fades in as its image comes up and fades out as the next one arrives
-  const heads = [...document.querySelectorAll('.panel')].map((panel, i, all) => ({
-    head: panel.querySelector('.panel-head'),
-    panel,
-    next: all[i + 1] || document.getElementById('news'),
-  }));
-  const clamp01 = v => Math.min(1, Math.max(0, v));
-  let headsQueued = false;
-  function updateHeads() {
-    headsQueued = false;
-    const H = innerHeight;
-    for (const { head, panel, next } of heads) {
-      const top = panel.getBoundingClientRect().top;
-      const nextTop = next.getBoundingClientRect().top;
-      const fadeIn = clamp01((H * .85 - top) / (H * .4));      // panel top 85% → 45% of the screen
-      const fadeOut = clamp01((nextTop - H * .4) / (H * .35));  // next panel top 75% → 40%
-      head.style.setProperty('--head-o', Math.min(fadeIn, fadeOut).toFixed(3));
-    }
-  }
-  const queueHeads = () => { if (!headsQueued) { headsQueued = true; requestAnimationFrame(updateHeads); } };
-  addEventListener('scroll', queueHeads, { passive: true });
-  addEventListener('resize', queueHeads);
-  updateHeads();
+  // Project phrases: no fade (George's reference). Each phrase rides up with its image and pins under
+  // "Skelly + Couch are"; the next image slides over it. All done in CSS (sticky + stacking), no JS.
 
   // News: drag with the mouse to scroll sideways (touch and trackpads scroll natively), then snap to a card
   const track = document.getElementById('newsTrack');
