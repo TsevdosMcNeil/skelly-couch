@@ -15,6 +15,8 @@
 @import "./pcss/blocks/links.pcss";
 @import "./pcss/blocks/reveal.pcss";
 @import "./pcss/blocks/home-hero.pcss";
+@import "./pcss/blocks/statements.pcss";
+@import "./pcss/blocks/news.pcss";
 @import "./pcss/blocks/chapter.pcss";
 @import "./pcss/blocks/contents.pcss";
 @import "./pcss/blocks/carousel.pcss";

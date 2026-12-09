@@ -1,0 +1,59 @@
+/*
+ * "News carousel" (core Query Loop variation, resources/js/variations/query.news.variation.js). Figma: Homepage, News.
+ * Heading row: "News" (Large Body) on the left, "+ Read more" at column 4.
+ * Cards (the Post Template's items): 32vw wide (78vw on phones), 20 apart, from the indent to the right edge;
+ * square image (zooms a little on hover), title in Large Body, then date and categories (95 apart, categories 20
+ * apart) shown on hover (always on touch screens). The whole card is one link (the title's, stretched).
+ * Sideways scrolling: components/carousel.js (drag, swipe, ← →, snap).
+ *
+ * Imported WITHOUT a cascade layer: core's Query / Post Template CSS is unlayered.
+ */
+.wp-block-query.is-news { --indent: 9.4vw; margin-left: var(--indent); }
+/* In a Section: the Figma's spacing (12vh above, 14vh below) */
+.section:has(.wp-block-query.is-news) { padding-top: 12vh; padding-bottom: 14vh; }
+
+.wp-block-query.is-news .news-head { position: relative; align-items: baseline; margin: 0 0 3.2vw; padding-right: var(--gutter); }
+.wp-block-query.is-news .news-head > * { margin: 0; }
+.wp-block-query.is-news .news-head .wp-block-buttons { position: absolute; left: calc(var(--col) * 3 - var(--indent)); bottom: 0; }
+
+/* The track */
+.wp-block-query.is-news .wp-block-post-template {
+  display: flex; flex-wrap: nowrap; gap: var(--gutter); margin: 0; padding: 0 var(--gutter) 0 0; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  cursor: grab; -webkit-user-select: none; user-select: none;
+}
+.wp-block-query.is-news .wp-block-post-template::-webkit-scrollbar { display: none; }
+.wp-block-query.is-news .wp-block-post-template.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.wp-block-query.is-news .wp-block-post-template :is(img, a) { -webkit-user-drag: none; }
+.wp-block-query.is-news .wp-block-post-template:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+/* Cards */
+.wp-block-query.is-news .wp-block-post { position: relative; flex: 0 0 32vw; margin: 0; scroll-snap-align: start; }
+.wp-block-query.is-news .wp-block-post > * { margin: 0; }
+.wp-block-query.is-news .wp-block-post-featured-image { aspect-ratio: 1; overflow: hidden; }
+.wp-block-query.is-news .wp-block-post-featured-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.wp-block-query.is-news .wp-block-post:hover .wp-block-post-featured-image img { transform: scale(1.03); }
+.wp-block-query.is-news .wp-block-post-title { margin-top: var(--sp-30); max-width: 15em; font-weight: 400; }
+.wp-block-query.is-news .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; }   /* the whole card */
+
+/* Date + categories, on hover */
+.wp-block-query.is-news .news-meta {
+  gap: calc(95 * var(--u)); margin-top: var(--sp-30); font-size: var(--text-body); line-height: var(--lh-body);
+  opacity: 0; transition: opacity .25s;
+}
+.wp-block-query.is-news .wp-block-post:is(:hover, :focus-within) .news-meta { opacity: 1; }
+.wp-block-query.is-news .news-meta .wp-block-post-terms { display: flex; flex-wrap: wrap; gap: 0 var(--gutter); }
+.wp-block-query.is-news .news-meta .wp-block-post-terms a { pointer-events: none; }   /* the card's link wins */
+.wp-block-query.is-news .news-meta .wp-block-post-terms__separator { display: none; }
+@media (hover: none) { .wp-block-query.is-news .news-meta { opacity: 1; } }
+
+/* Editor: the row scrolls with a scrollbar, and the meta row is always visible */
+.editor-styles-wrapper .wp-block-query.is-news .wp-block-post-template { cursor: auto; -webkit-user-select: auto; user-select: auto; scroll-snap-type: none; scrollbar-width: thin; }
+.editor-styles-wrapper .wp-block-query.is-news .news-meta { opacity: 1; }
+
+@media (max-width: 820px) {
+  .wp-block-query.is-news { --indent: var(--gutter); }
+  .wp-block-query.is-news .wp-block-post { flex-basis: 78vw; }
+  .wp-block-query.is-news .news-head .wp-block-buttons { position: static; }
+  .wp-block-query.is-news .news-head { flex-wrap: wrap; gap: 10px var(--gutter); }
+}

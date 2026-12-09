@@ -533,3 +533,54 @@ add_action('wp_head', function () {
         ."setTimeout(function(){if(!document.querySelector('.reveal[data-state]'))d.classList.remove('is-intro');},10000);"
         ."})();</script>\n";
 }, 2);
+
+/*
+|--------------------------------------------------------------------------
+| core/group "Statements" (resources/js/variations/group.statements.variation.js, pcss/blocks/statements.pcss)
+|--------------------------------------------------------------------------
+|
+| The group's first block (a Paragraph or Heading: "Skelly + Couch are") becomes the opening line pinned at the top:
+| it moves into .statements__track (hidden from screen readers), and each panel's phrase gets it as hidden text, so a
+| screen reader hears "Skelly + Couch are harmonising people with nature".
+|
+*/
+add_filter('render_block_core/group', function (string $html, array $block) {
+    if (! preg_match('/\bis-statements\b/', $block['attrs']['className'] ?? '')) {
+        return $html;
+    }
+
+    $first = $block['innerBlocks'][0] ?? null;
+    if (! $first || ! in_array($first['blockName'] ?? '', ['core/paragraph', 'core/heading'], true)) {
+        return $html;
+    }
+
+    // Take the opening line out of the flow (it is rendered exactly as it appears in the group)
+    $line = render_block($first);
+    $at = strpos($html, $line);
+    if ($at === false) {
+        return $html;
+    }
+    $html = substr_replace($html, '', $at, strlen($line));
+    $text = trim(wp_strip_all_tags($line));
+
+    // Its classes (font size, colour…) go with it
+    $tags = new \WP_HTML_Tag_Processor($line);
+    $classes = $tags->next_tag() ? (string) $tags->get_attribute('class') : '';
+
+    $track = sprintf(
+        '<div class="statements__track" aria-hidden="true"><div class="statements__prefix %s"><span>%s</span></div></div>',
+        esc_attr($classes),
+        esc_html($text)
+    );
+    $hidden = '<span class="sr-only">'.esc_html($text).' </span>';
+
+    // Each panel's phrase (the first heading in a Cover) gets the opening line as hidden text
+    $html = preg_replace_callback(
+        '#(<div class="wp-block-cover__inner-container[^"]*"[^>]*>\s*)(<h[1-6]\b[^>]*>)#',
+        fn ($m) => $m[1].$m[2].$hidden,
+        $html
+    );
+
+    // The track goes first inside the group
+    return preg_replace('#^(\s*<[a-z]+\b[^>]*>)#', '$1'.str_replace(['\\', '$'], ['\\\\', '\\$'], $track), $html, 1);
+}, 10, 2);

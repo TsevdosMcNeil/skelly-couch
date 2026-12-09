@@ -1,0 +1,61 @@
+/*
+ * "Statements" (core Group variation, resources/js/variations/group.statements.variation.js) + Cover "Panel".
+ * Figma: Homepage project panels. Pure CSS (sticky + stacking), as in the prototype:
+ * - the opening line ("Skelly + Couch are") is moved by app/blocks.php into .statements__track, which runs from the
+ *   top of the group to one screen past its end, so the line stays pinned until the next section covers it;
+ * - each panel is one screen tall (overflow: clip, not hidden, so sticky still works; isolation, so a later panel
+ *   paints over the previous panel's pinned phrase);
+ * - the phrase (first Heading) rides at the top of its panel and pins one line down; its negative margin means it is
+ *   never pushed up by the panel's bottom edge: it is covered by the next panel instead;
+ * - the first panel arrives together with the opening line, so its phrase starts one line down.
+ *
+ * Imported WITHOUT a cascade layer: core's Cover CSS is unlayered.
+ */
+.wp-block-group.is-statements {
+  --line: calc(var(--text-display) * var(--lh-display));
+  --indent: 9.4vw;                          /* the phrases' left edge */
+  --title-top: calc(var(--gutter) * .6);
+  position: relative; margin: 0; max-width: none;
+}
+/* The sections after it cover the pinned opening line */
+.wp-block-group.is-statements ~ * { position: relative; z-index: 4; }
+
+.statements__track { position: absolute; top: 0; left: 0; right: 0; bottom: -100vh; z-index: 3; pointer-events: none; }
+.statements__prefix { position: sticky; top: var(--wp-admin--admin-bar--height, 0px); color: var(--color-white); white-space: nowrap; }
+.statements__prefix span { display: block; padding: var(--title-top) var(--gutter) 0 var(--indent); }
+
+/* Panel */
+.wp-block-cover.is-style-panel {
+  height: max(620px, 100vh); min-height: 0; margin: 0; padding: 0; overflow: clip; isolation: isolate;
+  align-items: stretch; justify-content: flex-start; color: var(--color-white);
+}
+.wp-block-cover.is-style-panel::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / .28), rgb(0 0 0 / 0) 45%);
+}
+.wp-block-cover.is-style-panel .wp-block-cover__inner-container {
+  position: relative; z-index: 2; width: 100%; max-width: none; margin: 0; color: inherit;
+}
+.wp-block-cover.is-style-panel .wp-block-cover__inner-container > * { margin: 0; max-width: none; }
+.wp-block-cover.is-style-panel .wp-block-cover__inner-container > :is(h1, h2, h3, h4):first-of-type {
+  position: sticky; top: calc(var(--line) + var(--wp-admin--admin-bar--height, 0px)); z-index: 1; margin-bottom: -100vh;
+  padding: var(--title-top) var(--gutter) 0 var(--indent); max-width: calc(var(--col) * 2.5);
+}
+.wp-block-cover.is-style-panel:nth-child(1 of .is-style-panel) .wp-block-cover__inner-container > :is(h1, h2, h3, h4):first-of-type {
+  top: var(--wp-admin--admin-bar--height, 0px); padding-top: calc(var(--title-top) + var(--line));
+}
+/* Project link: fixed to the panel, it scrolls with the image */
+.wp-block-cover.is-style-panel .wp-block-cover__inner-container > .wp-block-buttons {
+  position: absolute; z-index: 1; left: calc(var(--col) * 3); top: calc(var(--title-top) + var(--gutter) * .6);
+}
+
+/* Editor: no pinning (the canvas scrolls differently); the opening line shows above the panels */
+.editor-styles-wrapper .wp-block-group.is-statements > p:first-child { padding: var(--title-top) var(--gutter) 0 var(--indent); background: var(--color-slate); color: var(--color-white); margin: 0; }
+.editor-styles-wrapper .wp-block-cover.is-style-panel { height: auto; min-height: max(620px, 100vh); }
+.editor-styles-wrapper .wp-block-cover.is-style-panel .wp-block-cover__inner-container > :is(h1, h2, h3, h4):first-of-type { position: relative; top: 0; margin-bottom: 0; }
+
+@media (max-width: 820px) {
+  .wp-block-group.is-statements { --indent: var(--gutter); --title-top: 80px; }
+  .wp-block-cover.is-style-panel .wp-block-cover__inner-container > :is(h1, h2, h3, h4):first-of-type { max-width: none; }
+  .wp-block-cover.is-style-panel .wp-block-cover__inner-container > .wp-block-buttons { left: var(--gutter); top: auto; bottom: calc(var(--gutter) * 2); }
+}

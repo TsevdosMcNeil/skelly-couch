@@ -22,6 +22,10 @@ ready(() => {
   initHeaderSurface(document.querySelector('[data-site-header]'));
   document.querySelectorAll('[data-chapter-nav]').forEach(initChapterNav);
   document.querySelectorAll('.wp-block-gallery.is-style-carousel').forEach(initCarousel);
+  document.querySelectorAll('.wp-block-query.is-news .wp-block-post-template').forEach((track) => {
+    track.setAttribute('aria-label', 'News');
+    initCarousel(track);
+  });
   initCountUps(document.querySelectorAll('.is-style-count-up'));
   document.querySelectorAll('[data-phases]').forEach(initPhases);
   document.querySelectorAll('[data-contents]').forEach(initContents); // before the aperture: it may add .figure__media
