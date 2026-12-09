@@ -246,8 +246,10 @@
   .card img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
   .card:hover img{transform:scale(1.03)}
   .card h3{font-size:var(--fs-lead);line-height:var(--lh-lead);letter-spacing:var(--ls-lead);font-weight:400;margin-top:var(--sp-30);max-width:15em}
-  .card .meta{display:flex;justify-content:flex-start;gap:var(--gutter);font-size:var(--fs-body);line-height:var(--lh-body);margin-top:var(--sp-30);opacity:0;transition:opacity .25s}
+  /* Date, then the tags: 95px between date and tags, 20px between tags (Figma, at 1920) */
+  .card .meta{display:flex;justify-content:flex-start;gap:calc(95 * var(--u));font-size:var(--fs-body);line-height:var(--lh-body);margin-top:var(--sp-30);opacity:0;transition:opacity .25s}
   .card:hover .meta,.card:focus-within .meta{opacity:1}
+  .card .tags{display:flex;flex-wrap:wrap;gap:0 var(--gutter)}
   @media (hover: none){ .card .meta{opacity:1} }   /* touch screens have no hover */
 
   /* ---- Ending CTA ---- */
@@ -413,21 +415,21 @@
         <a href="#">
           <figure><img src="{{ $img('news-1.jpg') }}" alt="" loading="lazy"></figure>
           <h3>Skelly + Couch’s RIBA National Awards high five</h3>
-          <div class="meta"><span>24.06.26</span><span>Awards</span><span>News</span></div>
+          <div class="meta"><time datetime="2026-06-24">24.06.26</time><span class="tags"><span>Awards</span><span>News</span></span></div>
         </a>
       </article>
       <article class="card">
         <a href="#">
           <figure><img src="{{ $img('news-2.jpg') }}" alt="" loading="lazy"></figure>
           <h3>Appleby Blue Wins RIBA Stirling Prize 2025 in a Major Triple Victory</h3>
-          <div class="meta"><span>12.06.26</span><span>Awards</span><span>News</span><span>Thought Piece</span></div>
+          <div class="meta"><time datetime="2026-06-12">12.06.26</time><span class="tags"><span>Awards</span><span>News</span><span>Thought Piece</span></span></div>
         </a>
       </article>
       <article class="card">
         <a href="#">
           <figure><img src="{{ $img('news-3.jpg') }}" alt="" loading="lazy"></figure>
           <h3>S + C Focus on Theatre</h3>
-          <div class="meta"><span>02.05.26</span><span>Thought Piece</span></div>
+          <div class="meta"><time datetime="2026-05-02">02.05.26</time><span class="tags"><span>Thought Piece</span></span></div>
         </a>
       </article>
       <!-- prototype: same three articles repeated to show the sideways scroll -->
@@ -435,21 +437,21 @@
         <a href="#">
           <figure><img src="{{ $img('news-1.jpg') }}" alt="" loading="lazy"></figure>
           <h3>Skelly + Couch’s RIBA National Awards high five</h3>
-          <div class="meta"><span>24.06.26</span><span>Awards</span><span>News</span></div>
+          <div class="meta"><time datetime="2026-06-24">24.06.26</time><span class="tags"><span>Awards</span><span>News</span></span></div>
         </a>
       </article>
       <article class="card">
         <a href="#">
           <figure><img src="{{ $img('news-2.jpg') }}" alt="" loading="lazy"></figure>
           <h3>Appleby Blue Wins RIBA Stirling Prize 2025 in a Major Triple Victory</h3>
-          <div class="meta"><span>12.06.26</span><span>Awards</span><span>News</span><span>Thought Piece</span></div>
+          <div class="meta"><time datetime="2026-06-12">12.06.26</time><span class="tags"><span>Awards</span><span>News</span><span>Thought Piece</span></span></div>
         </a>
       </article>
       <article class="card">
         <a href="#">
           <figure><img src="{{ $img('news-3.jpg') }}" alt="" loading="lazy"></figure>
           <h3>S + C Focus on Theatre</h3>
-          <div class="meta"><span>02.05.26</span><span>Thought Piece</span></div>
+          <div class="meta"><time datetime="2026-05-02">02.05.26</time><span class="tags"><span>Thought Piece</span></span></div>
         </a>
       </article>
     </div>
