@@ -219,6 +219,7 @@ class Target:
         self.docker = "docker"    # or "sudo -A docker"
         self.compose_args = ""    # "" (COMPOSE_FILE in .env) or "-f ... -f ..."
         self.wp = ""              # WP-CLI command on the server, empty if unavailable
+        self.wp_user = ""         # uid:gid that owns wp-content (Apache's www-data, usually 33:33)
         self.server_env = {}
         self.server_plugins = []  # active plugins on the server
         self.theme = ""           # wordpress/wp-content/themes/<name>
@@ -746,8 +747,13 @@ $D ps --filter label=com.docker.compose.project.working_dir={p} \\
     if "MISSING_CORE" in out:
         warn(f"WordPress core isn't in {t.path}/{WP} yet (the wordpress image installs it on first start).")
 
-    # WP-CLI through the wpcli service; --no-deps so it never starts or recreates other containers
-    wp = f"{t.compose} run --rm --no-deps -T wpcli"
+    # WP-CLI through the wpcli service; --no-deps so it never starts or recreates other containers.
+    # It runs as the owner of wp-content: wordpress:cli is Alpine (www-data = 82), the Apache
+    # image is Debian (www-data = 33), so its own "www-data" can't write Apache's cache files.
+    r = remote(t, f"{S}stat -c '%u:%g' {p}/{WP}/wp-content", capture=True, check=False)
+    owner = (r.stdout or "").strip().splitlines()[-1:] or [""]
+    t.wp_user = owner[0] if re.match(r"^\d+:\d+$", owner[0]) and owner[0] != "0:0" else "33:33"
+    wp = f"{t.compose} run --rm --no-deps -T --user {t.wp_user} wpcli"
     r = remote(t, f"""cd {p}
 if ! {t.compose} config --services 2>/dev/null | grep -qx wpcli; then echo "NO_WPCLI"; exit 0; fi
 {wp} core is-installed >/dev/null 2>&1 && echo "WP_INSTALLED" || echo "WP_NOT_INSTALLED"
@@ -761,7 +767,7 @@ if ! {t.compose} config --services 2>/dev/null | grep -qx wpcli; then echo "NO_W
         t.wp = wp
         active = next((l.split("=", 1)[1] for l in out if l.startswith("ACTIVE_THEME=")), "")
         t.server_plugins = [l.split("=", 1)[1] for l in out if l.startswith("PLUGIN=")]
-        ok(f"WP-CLI works. Active theme: {active or '?'}; {len(t.server_plugins)} active plugin(s)")
+        ok(f"WP-CLI works (as {t.wp_user}). Active theme: {active or '?'}; {len(t.server_plugins)} active plugin(s)")
         if active and active != local_theme:
             warn(f"The active theme on the server is '{active}', not '{local_theme}'.")
     else:
@@ -907,9 +913,14 @@ def post_deploy(t, meta, opts, changed):
         f"{S}find {theme} -type f ! -name '.env*' ! -perm 644 -exec chmod 644 {{}} +",
     ]
     if t.wp:
+        cache = f"{WP}/wp-content/cache"
+        acorn_warn = "|| echo '    ! acorn reported a problem (see above) - continuing'"
         lines += [
-            f"{t.wp} acorn optimize:clear",
-            f"{t.wp} acorn optimize",
+            # Acorn's cache/logs must belong to the user PHP and WP-CLI run as
+            f"{S}mkdir -p {cache}",
+            f"{S}chown -R {t.wp_user} {cache}",
+            f"{t.wp} acorn optimize:clear {acorn_warn}",
+            f"{t.wp} acorn optimize {acorn_warn}",
             f"{t.wp} rewrite flush",
             f"{t.wp} cache flush",
         ]
@@ -1041,8 +1052,8 @@ gunzip -c {home_expr(remote_dump)} | {t.wp} db import -
 {sr}
 {t.wp} cache flush
 {t.wp} rewrite flush
-{t.wp} acorn optimize:clear >/dev/null
-{t.wp} acorn optimize >/dev/null
+{t.wp} acorn optimize:clear >/dev/null 2>&1 || true
+{t.wp} acorn optimize >/dev/null 2>&1 || true
 rm -f {home_expr(remote_dump)}
 """
     if remote(t, script, check=False).returncode != 0:
