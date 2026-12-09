@@ -8,6 +8,40 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.3.0] - 2026-12-09
+
+### Added
+- **Theme settings** (Appearance → Theme settings, ACF options page `app/Options/ThemeSettings.php`, read with
+  `App\setting()`): "Play the intro" (once per visit, the default, or every time the page loads) and the
+  "Find out more" text used by every "Project link" button.
+- **Homepage template** `front-page.blade.php`: the page's blocks, with no page title on top.
+- **Reveal** on core **Cover** (sidebar panel "Reveal"): a first image, a square window that grows over it showing
+  the Cover's own image, the S, + and C riding its corners, then the window grows to fill the block and the headings
+  rise into place. Click on the Cover to place the window; "Show the start" previews it. Starts on load or when it
+  scrolls into view. "Intro": the page waits for it (no scrolling, no header) and any scroll, key or click skips it.
+  `components/reveal.js` (from the prototype), `utils/cover-fit.js`, `filters/cover.reveal.*.js`,
+  `editor/cover-reveal.js`, `pcss/blocks/reveal.pcss`.
+- **Cover style "Home hero"**: one screen tall, sits above the fixed header, prints the blue wordmark and menu icon
+  on the image; headline from column 3, project link at the bottom of column 4.
+- **Statements** (core Group variation) + **Cover style "Panel"**: full-screen project images; "Skelly + Couch are"
+  stays pinned at the top, each phrase rides up with its image and pins one line down, the next image slides over
+  it (pure CSS). Screen readers hear the full sentence.
+- **News carousel** (core Query Loop variation): latest posts as a sideways carousel using the Carousel component;
+  square image, Large Body title, date + categories on hover; the whole card is a link.
+- **Button styles**: "Find out more" (drawn plus, line under the words on hover), "Project link" (project name +
+  "Find out more", one link), "Call to action" (Headings size, plus slides in, text turns blue on hover).
+- **Section**: minimum height (Dimensions) and content position (toolbar: top / centre / bottom).
+- Seed `scripts/seed-home.php`: the homepage from blocks, four sample News posts (Awards, News, Thought Piece) and
+  the front-page setting.
+
+### Changed
+- **Header and menu** (every page): George's final S+C mark and wordmark SVGs (also in the footer and on the
+  Project Hero), and the menu logo animation from the prototype (the + and C slide into the wordmark; the mark is
+  wiped in with the bar when it is under the homepage hero).
+- **"+ Find out more"** (`.more`): drawn plus, the text no longer moves on hover, 2.4px line under the words.
+- Every Cover now tells the fixed menu icon whether it is dark or light (`data-surface`).
+
+
 ## [0.2.1] - 2026-12-09
 
 ### Changed
