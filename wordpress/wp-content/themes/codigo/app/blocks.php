@@ -516,7 +516,7 @@ function has_intro_reveal(int $post_id): bool
 /**
  * Intro reveal: decide before the first paint whether it will play, and if so hide the page's final state
  * (html.is-intro, see reveal.pcss and header.pcss). Same rules as components/reveal.js: not with reduced motion,
- * and with "Once per visit" (Appearance → Theme settings) not again in the same browser session.
+ * and with "Once per visit" (Appearance → Codigo Theme settings) not again in the same browser session.
  * Safety net: if the script never starts (JS error), the page is released after 10 s.
  */
 add_action('wp_head', function () {
@@ -583,4 +583,37 @@ add_filter('render_block_core/group', function (string $html, array $block) {
 
     // The track goes first inside the group
     return preg_replace('#^(\s*<[a-z]+\b[^>]*>)#', '$1'.str_replace(['\\', '$'], ['\\\\', '\\$'], $track), $html, 1);
+}, 10, 2);
+
+/*
+|--------------------------------------------------------------------------
+| core/query "Choose posts" → "Only the posts I pick" (resources/js/editor/query-posts.js)
+|--------------------------------------------------------------------------
+|
+| The picked posts are saved in the block's query as `include` (post ids, in order). Core doesn't know that key on
+| the front end, so it becomes post__in here, in the picked order. ("Latest posts" with some hidden uses core's own
+| `exclude`, which needs nothing here.)
+|
+*/
+add_filter('query_loop_block_query_vars', function (array $query, $block) {
+    $context = $block instanceof \WP_Block ? ($block->context['query'] ?? []) : [];
+
+    if (! is_array($context['include'] ?? null)) {
+        return $query;
+    }
+
+    $ids = array_values(array_filter(array_map('intval', $context['include'])));
+    if (! $ids) {
+        return $query;   // nothing picked yet: the latest posts, as in the editor
+    }
+
+    unset($query['post__not_in']);
+
+    return array_merge($query, [
+        'post__in' => $ids,
+        'orderby' => 'post__in',
+        'posts_per_page' => count($ids),
+        'offset' => 0,
+        'ignore_sticky_posts' => true,
+    ]);
 }, 10, 2);

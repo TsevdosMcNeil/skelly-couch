@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.3.1] - 2026-12-09
+
+### Added
+- Codigo Theme settings → Images: "Default image", used wherever a post has no featured image (front end only).
+- Query Loop → "Choose posts" panel: hide posts from the latest, or pick and order posts by hand (News carousel).
+### Changed
+- "Theme settings" renamed "Codigo Theme settings" (same address, saved values kept).
+- News carousel: a card with no image shows a plaster square.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

@@ -166,7 +166,7 @@ export function CoverReveal({ clientId, attributes, setAttributes, isSelected })
       }),
       reveal.trigger === 'load' && h(ToggleControl, {
         label: 'Intro (homepage)',
-        help: 'The page waits for it: no scrolling and no header while it plays; any scroll, key or click skips to the end. Once per visit or every time: Appearance → Theme settings.',
+        help: 'The page waits for it: no scrolling and no header while it plays; any scroll, key or click skips to the end. Once per visit or every time: Appearance → Codigo Theme settings.',
         checked: !!reveal.intro, onChange: (intro) => setReveal({ intro }), __nextHasNoMarginBottom: true,
       }),
       range('Headline rise (% of the height)', 'lift', 0, 20, 0.5, 'Headings rise this far into place while the window grows. 0 = no movement.'),

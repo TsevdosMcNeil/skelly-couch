@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Theme settings (Appearance → Theme settings, app/Options/ThemeSettings.php).
+ * Theme settings (Appearance → Codigo Theme settings, app/Options/ThemeSettings.php).
  */
 
 namespace App;
@@ -10,6 +10,7 @@ namespace App;
 const SETTINGS = [
     'intro_replay' => 'visit',
     'more_label' => 'Find out more',
+    'default_image' => 0,
 ];
 
 /**
@@ -26,3 +27,23 @@ function setting(string $name): mixed
 
     return $cache[$name];
 }
+
+/**
+ * Posts without a featured image use the default image from the theme settings (front end only), wherever the
+ * featured image is shown: the News carousel cards (core Post Featured Image), the_post_thumbnail(), etc.
+ * The editor and the REST API keep the real value, so the post's "Featured image" panel stays empty.
+ */
+add_filter('post_thumbnail_id', function ($id, $post) {
+    if ($id || is_admin() || (function_exists('wp_is_serving_rest_request') && wp_is_serving_rest_request())) {
+        return $id;
+    }
+
+    $post = get_post($post);
+    if (! $post || $post->post_type === 'attachment') {
+        return $id;
+    }
+
+    $default = (int) setting('default_image');
+
+    return $default && wp_attachment_is_image($default) ? $default : $id;
+}, 10, 2);

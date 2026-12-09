@@ -21,7 +21,7 @@ import { coverFit, windowRect } from '../utils/cover-fit.js';
  * and optional timings in ms: window, mark, open, duration, pop, markIn, plus easing.
  *
  * Intro (only with trigger 'load'): the page waits for it (no scrolling, header hidden: html.is-intro) and any
- * scroll, key or click skips it. With replay 'visit' (Appearance → Theme settings) it plays once per browser
+ * scroll, key or click skips it. With replay 'visit' (Appearance → Codigo Theme settings) it plays once per browser
  * session; afterwards, and with reduced motion, the page opens on the final state. A tiny script in <head>
  * (app/blocks.php) adds html.is-intro before the first paint, so the final picture never flashes.
  *

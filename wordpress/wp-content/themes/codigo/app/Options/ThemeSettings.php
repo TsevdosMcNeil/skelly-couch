@@ -6,16 +6,17 @@ use Log1x\AcfComposer\Builder;
 use Log1x\AcfComposer\Options as Field;
 
 /**
- * Appearance → Theme settings: site-wide options for the template.
+ * Appearance → Codigo Theme settings: site-wide options for the template (named after the theme, so editors can
+ * tell it is part of the custom build). The slug stays theme-settings: saved values and links keep working.
  * Read them with \App\setting('name') (app/settings.php), which falls back to the defaults below.
  */
 class ThemeSettings extends Field
 {
-    public $name = 'Theme settings';
+    public $name = 'Codigo Theme settings';
 
     public $slug = 'theme-settings';
 
-    public $title = 'Theme settings';
+    public $title = 'Codigo Theme settings';
 
     public $capability = 'edit_theme_options';
 
@@ -42,6 +43,14 @@ class ThemeSettings extends Field
                 ],
                 'default_value' => 'visit',
                 'return_format' => 'value',
+            ])
+
+            ->addTab('images', ['label' => 'Images'])
+            ->addImage('default_image', [
+                'label' => 'Default image',
+                'instructions' => 'Shown wherever a post’s featured image is used but the post has none, e.g. the cards of the News carousel. Landscape or square, at least 1200px wide; it is cropped to fit.',
+                'return_format' => 'id',
+                'preview_size' => 'medium',
             ])
 
             ->addTab('links', ['label' => 'Links'])
