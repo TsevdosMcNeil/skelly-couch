@@ -67,3 +67,31 @@ add_action('init', function () {
         update_option('sc_post_types', POST_TYPES_VERSION);
     }
 }, 99);
+
+/**
+ * News posts start with: Post header (resources/js/variations/group.post-header.variation.js) and an off-white
+ * Section for the text and images. Not locked: editors can remove or reorder them.
+ */
+add_filter('register_post_type_args', function (array $args, string $post_type) {
+    if ($post_type !== 'post') {
+        return $args;
+    }
+
+    $args['template'] = [
+        ['core/group', ['className' => 'is-post-header', 'backgroundColor' => 'slate', 'textColor' => 'white', 'layout' => ['type' => 'default']], [
+            ['core/post-featured-image', ['sizeSlug' => 'full']],
+            ['core/group', ['className' => 'post-header__text', 'layout' => ['type' => 'default']], [
+                ['core/post-title', ['level' => 1, 'fontSize' => 'heading']],
+                ['core/group', ['className' => 'post-header__meta', 'layout' => ['type' => 'flex', 'flexWrap' => 'nowrap']], [
+                    ['core/post-date', ['format' => 'd.m.y', 'metadata' => ['bindings' => ['datetime' => ['source' => 'core/post-data', 'args' => ['field' => 'date']]]]]],
+                    ['core/post-terms', ['term' => 'category', 'separator' => ' ']],
+                ]],
+            ]],
+        ]],
+        ['acf/section', ['backgroundColor' => 'off-white'], [
+            ['core/paragraph', ['placeholder' => 'Write the story…']],
+        ]],
+    ];
+
+    return $args;
+}, 10, 2);

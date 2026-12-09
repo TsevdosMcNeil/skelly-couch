@@ -17,10 +17,15 @@
         {{ __('Skip to content', 'sage') }}
       </a>
 
-      @include('sections.header', ['mark' => ! is_singular('project')])
+      @include('sections.header', ['mark' => ! \App\has_own_mark()])
 
       <main id="main" class="main">
         @yield('content')
+
+        {{-- Related cards at the end of every post type that has them (app/related.php) --}}
+        @if (is_singular(\App\related_post_types()))
+          @include('partials.related')
+        @endif
       </main>
 
       @include('sections.footer')

@@ -26,6 +26,8 @@ ready(() => {
     track.setAttribute('aria-label', 'News');
     initCarousel(track);
   });
+  // Related: three or more cards scroll sideways (partials/related)
+  document.querySelectorAll('[data-related-carousel]').forEach(initCarousel);
   initCountUps(document.querySelectorAll('.is-style-count-up'));
   document.querySelectorAll('[data-phases]').forEach(initPhases);
   document.querySelectorAll('[data-contents]').forEach(initContents); // before the aperture: it may add .figure__media

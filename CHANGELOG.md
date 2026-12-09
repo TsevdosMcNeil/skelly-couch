@@ -8,6 +8,32 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.4.0] - 2026-12-09
+
+### Added
+- **Post header** (core Group variation, Figma: News - Single Page): the post's featured image on the left half, its
+  title (Headings) and date + categories at the bottom of the right half, white S+C mark on the image. Built from
+  core Post Featured Image / Post Title / Post Date / Post Terms, so it shows the post's own image and title (the
+  same as its News carousel card). Band and text colour in the Color panel (slate + white by default).
+  `variations/group.post-header.variation.js`, `pcss/blocks/post-header.pcss`, render filter in `app/blocks.php`.
+- **Single post template** `single-post.blade.php`: blocks only, no comments. New posts start with Post header + an
+  off-white Section.
+- **Related** (Figma: News - Single Page, bottom), at the end of every post and project: "Related" and the cards
+  (type, title, image that zooms a little on hover; the whole card is one link). One or two cards side by side,
+  three or more in a carousel. Not a block: a "Related" panel under the content (`app/Fields/Related.php`) with
+  "Show the Related section" (on by default), the cards (any post or project, each with its own colour), and the
+  band and title colours. No cards picked: two automatic ones (News: latest posts in the same categories; projects:
+  latest projects). Other post types join with one line in `App\related_types()` (`app/related.php`).
+  `partials/related.blade.php`, `View/Composers/Related.php`, `pcss/blocks/related.pcss`.
+- **Codigo Theme settings → Related**: title text, band colour (Slate), title colour (White), card colour per post
+  type (News: Slate, Project: Blue). A card left on its default that matches the band turns off-white.
+- Colour fields drawn as palette swatches (`App\swatches()`), saving the palette slug.
+- Seed `scripts/seed-news.php`: the four sample News posts built from blocks as in the Figma (placeholder text), with
+  hand-picked Related cards on posts 1 (two) and 2 (three, a carousel) and automatic ones on posts 3 and 4.
+### Changed
+- The fixed header leaves its S+C mark out on any page whose content prints its own (Project Hero, Post header),
+  instead of on every project (`App\has_own_mark()`).
+
 ## [0.3.2] - 2026-12-09
 
 ### Fixed

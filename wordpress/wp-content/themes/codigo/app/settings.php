@@ -12,6 +12,9 @@ const SETTINGS = [
     'intro_background' => '#233F7C',
     'more_label' => 'Find out more',
     'default_image' => 0,
+    'related_title' => 'Related',
+    'related_background' => 'slate',
+    'related_title_colour' => 'white',
 ];
 
 /**

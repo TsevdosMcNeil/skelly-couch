@@ -11,6 +11,7 @@
 
 /* Blocks — no layer: they override WordPress core block CSS, which is unlayered */
 @import "./pcss/blocks/project-hero.pcss";
+@import "./pcss/blocks/post-header.pcss";
 @import "./pcss/blocks/flow.pcss";
 @import "./pcss/blocks/links.pcss";
 @import "./pcss/blocks/reveal.pcss";

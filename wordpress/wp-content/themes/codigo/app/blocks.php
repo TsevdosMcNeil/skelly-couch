@@ -639,3 +639,51 @@ add_filter('query_loop_block_query_vars', function (array $query, $block) {
         'ignore_sticky_posts' => true,
     ]);
 }, 10, 2);
+
+/*
+|--------------------------------------------------------------------------
+| core/group "Post header" (resources/js/variations/group.post-header.variation.js, pcss/blocks/post-header.pcss)
+|--------------------------------------------------------------------------
+|
+| The S+C mark goes on the image (it scrolls away with the page, like the Project Hero's), so the fixed header leaves
+| its own out on these posts (has_own_mark). The band tells the fixed menu icon whether it is dark or light.
+|
+*/
+add_filter('render_block_core/group', function (string $html, array $block) {
+    if (! preg_match('/\bis-post-header\b/', $block['attrs']['className'] ?? '')) {
+        return $html;
+    }
+
+    $tags = new \WP_HTML_Tag_Processor($html);
+    if (! $tags->next_tag()) {
+        return $html;
+    }
+    $theme = sanitize_key($block['attrs']['backgroundColor'] ?? 'slate');
+    $tags->set_attribute('data-surface', theme_surface($theme));
+    $html = $tags->get_updated_html();
+
+    $mark = sprintf(
+        '<a class="logo post-header__mark" href="%s" aria-label="%s">%s</a>',
+        esc_url(home_url('/')),
+        esc_attr(sprintf(__('%s, home', 'sage'), get_bloginfo('name', 'display'))),
+        view('partials.logo-mark')->render()
+    );
+
+    // The mark goes first inside the group
+    return preg_replace('#^(\s*<[a-z]+\b[^>]*>)#', '$1'.str_replace(['\\', '$'], ['\\\\', '\\$'], $mark), $html, 1);
+}, 10, 2);
+
+/**
+ * Does this post print the S+C mark in its own header (Project Hero, Post header)? Then the fixed header leaves its
+ * own out (layouts/app → sections/header).
+ */
+function has_own_mark(?int $post_id = null): bool
+{
+    if (! is_singular()) {
+        return false;
+    }
+    $post_id ??= (int) get_queried_object_id();
+    $content = (string) get_post_field('post_content', $post_id);
+
+    return has_block('acf/project-hero', $content) || str_contains($content, 'is-post-header');
+}

@@ -66,7 +66,38 @@ class ThemeSettings extends Field
                 'instructions' => 'The words under the project name in every “Project link” button (homepage hero and project panels).',
                 'default_value' => 'Find out more',
                 'placeholder' => 'Find out more',
-            ]);
+            ])
+
+            // Defaults of the Related cards at the end of posts and projects (app/related.php); each post can change them
+            ->addTab('related', ['label' => 'Related'])
+            ->addText('related_title', [
+                'label' => 'Title',
+                'instructions' => 'Shown beside the cards.',
+                'default_value' => 'Related',
+                'placeholder' => 'Related',
+            ])
+            ->addButtonGroup('related_background', \App\swatches([
+                'label' => 'Background colour',
+                'instructions' => 'Default: Slate.',
+                'default_value' => 'slate',
+                'allow_null' => 0,
+            ]))
+            ->addButtonGroup('related_title_colour', \App\swatches([
+                'label' => 'Title colour',
+                'instructions' => 'The colour of “Related”. Default: White.',
+                'default_value' => 'white',
+                'allow_null' => 0,
+            ]));
+
+        // One default card colour per post type with Related cards
+        foreach (\App\related_types() as $type => $settings) {
+            $fields->addButtonGroup("related_card_{$type}", \App\swatches([
+                'label' => sprintf('Card colour: %s', $settings['label']),
+                'instructions' => sprintf('The top of every “%s” card, unless the card has its own. The text turns white or black to suit it.', $settings['label']),
+                'default_value' => $settings['colour'],
+                'allow_null' => 0,
+            ]));
+        }
 
         return $fields->build();
     }
