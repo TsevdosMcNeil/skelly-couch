@@ -338,10 +338,12 @@ add_filter('register_block_type_args', function (array $args, string $name) {
 |--------------------------------------------------------------------------
 |
 | "Find out more": the link gets the .more markup (drawn "+", line under the words: <a class="more"><span>…</span></a>).
+| "Project link":  the button's text is the project name; a second line "+ Find out more" is added (its words are a
+|                  theme setting), so the whole thing is one link.
 |
 */
 add_filter('render_block_core/button', function (string $html, array $block) {
-    if (! preg_match('/\bis-style-(more)\b/', $block['attrs']['className'] ?? '', $style)) {
+    if (! preg_match('/\bis-style-(more|project)\b/', $block['attrs']['className'] ?? '', $style)) {
         return $html;
     }
 
@@ -349,14 +351,185 @@ add_filter('render_block_core/button', function (string $html, array $block) {
     if (! $tags->next_tag(['class_name' => 'wp-block-button__link'])) {
         return $html;
     }
-    $tags->add_class('more');
+    if ($style[1] === 'more') {
+        $tags->add_class('more');
+    }
     $html = $tags->get_updated_html();
+
+    $wrap = $style[1] === 'more'
+        ? fn (string $text) => '<span>'.$text.'</span>'
+        : fn (string $text) => '<span class="caption">'.$text.'</span>'
+            .'<span class="more"><span>'.esc_html(setting('more_label')).'</span></span>';
 
     // The link's text, wrapped (the first link only: the button's own)
     return preg_replace_callback(
         '#(<(a|button)\b[^>]*\bwp-block-button__link\b[^>]*>)(.*?)(</\2>)#s',
-        fn ($m) => $m[1].'<span>'.$m[3].'</span>'.$m[4],
+        fn ($m) => $m[1].$wrap($m[3]).$m[4],
         $html,
         1
     );
 }, 10, 2);
+
+/*
+|--------------------------------------------------------------------------
+| core/cover: Reveal, "Home hero", and the menu icon colour
+|--------------------------------------------------------------------------
+|
+| Attributes and editor panel: resources/js/filters/cover.reveal.*.js (attribute `reveal`).
+| Here, the front-end markup:
+| - every Cover tells the fixed menu icon whether it is dark or light (data-surface, from core's is-light class);
+| - "Home hero" style: sits above the fixed header (data-covers-header) and prints the wordmark + menu icon on the
+|   image (partials/hero-head);
+| - Reveal on: the Cover's content moves into .reveal__layer, with the "before" image and the S, + and C in front
+|   of it (resources/js/components/reveal.js, pcss/blocks/reveal.pcss). Headings get data-reveal-lift.
+|
+*/
+
+/**
+ * A Cover's Reveal settings, or null when it is off or has no "before" image.
+ */
+function cover_reveal(array $attrs): ?array
+{
+    $reveal = $attrs['reveal'] ?? [];
+
+    if (empty($reveal['enabled']) || empty($reveal['id'])) {
+        return null;
+    }
+
+    $num = fn ($v, $default, $min, $max) => is_numeric($v) ? max($min, min($max, (float) $v)) : $default;
+    $trigger = in_array($reveal['trigger'] ?? '', ['load', 'inview'], true) ? $reveal['trigger'] : 'load';
+
+    return [
+        'id' => (int) $reveal['id'],
+        'x' => $num($reveal['x'] ?? null, 40, 0, 100),
+        'y' => $num($reveal['y'] ?? null, 40, 0, 100),
+        'size' => $num($reveal['size'] ?? null, 10, 1, 100),
+        'mark' => (bool) ($reveal['mark'] ?? true),
+        'trigger' => $trigger,
+        'intro' => $trigger === 'load' && ! empty($reveal['intro']),
+        'lift' => $num($reveal['lift'] ?? null, 4, 0, 20),
+    ];
+}
+
+add_filter('render_block_core/cover', function (string $html, array $block) {
+    $attrs = $block['attrs'] ?? [];
+    $isHero = (bool) preg_match('/\bis-style-home-hero\b/', $attrs['className'] ?? '');
+    $reveal = cover_reveal($attrs);
+    $focal = [
+        (float) ($attrs['focalPoint']['x'] ?? 0.5),
+        (float) ($attrs['focalPoint']['y'] ?? 0.5),
+    ];
+
+    $tags = new \WP_HTML_Tag_Processor($html);
+    if (! $tags->next_tag()) {
+        return $html;
+    }
+    if ($tags->get_attribute('data-surface') === null) {
+        $tags->set_attribute('data-surface', $tags->has_class('is-light') ? 'light' : 'dark');
+    }
+    if ($isHero) {
+        $tags->set_attribute('data-covers-header', true);
+    }
+    if ($reveal) {
+        $tags->add_class('reveal');
+        $tags->set_attribute('data-reveal', wp_json_encode([
+            'x' => $reveal['x'],
+            'y' => $reveal['y'],
+            'size' => $reveal['size'],
+            'focal' => $focal,
+            'mark' => $reveal['mark'],
+            'trigger' => $reveal['trigger'],
+            'intro' => $reveal['intro'],
+            'replay' => setting('intro_replay') === 'always' ? 'always' : 'visit',
+        ]));
+        if ($reveal['intro']) {
+            $tags->set_attribute('data-reveal-intro', true);
+        }
+        // Headings rise into place while the window grows
+        if ($reveal['lift'] > 0) {
+            while ($tags->next_tag()) {
+                if (preg_match('/^H[1-6]$/', $tags->get_tag())) {
+                    $tags->set_attribute('data-reveal-lift', (string) $reveal['lift']);
+                }
+            }
+        }
+    }
+    $html = $tags->get_updated_html();
+
+    if (! $isHero && ! $reveal) {
+        return $html;
+    }
+
+    // Split the Cover into its opening tag, its inside and its closing tag
+    if (! preg_match('#^\s*<(div|section|header|main|article|aside)\b[^>]*>#', $html, $open)
+        || ($end = strrpos($html, '</'.$open[1].'>')) === false) {
+        return $html;
+    }
+    $inner = substr($html, strlen($open[0]), $end - strlen($open[0]));
+    $close = substr($html, $end);
+
+    if ($isHero) {
+        $head = view('partials.hero-head')->render();
+        $at = strpos($inner, '<div class="wp-block-cover__inner-container');
+        $inner = $at === false ? $inner.$head : substr_replace($inner, $head, $at, 0);
+    }
+
+    if ($reveal) {
+        $base = wp_get_attachment_image($reveal['id'], 'full', false, [
+            'alt' => '',
+            'sizes' => '100vw',
+            'loading' => 'eager',
+            'decoding' => 'async',
+            'style' => sprintf('object-position: %s%% %s%%', $focal[0] * 100, $focal[1] * 100),
+        ]);
+        $frame = $reveal['mark']
+            ? '<div class="reveal__frame" aria-hidden="true">'.view('partials.reveal-mark')->render().'</div>'
+            : '';
+        $inner = '<div class="reveal__base" aria-hidden="true">'.$base.'</div>'.$frame
+            .'<div class="reveal__layer">'.$inner.'</div>';
+    }
+
+    return $open[0].$inner.$close;
+}, 10, 2);
+
+/**
+ * Does this page open with an intro reveal? (a Cover with Reveal + Intro on, at any depth)
+ */
+function has_intro_reveal(int $post_id): bool
+{
+    $find = function (array $blocks) use (&$find): bool {
+        foreach ($blocks as $block) {
+            if (($block['blockName'] ?? '') === 'core/cover' && ($reveal = cover_reveal($block['attrs'] ?? [])) && $reveal['intro']) {
+                return true;
+            }
+            if (! empty($block['innerBlocks']) && $find($block['innerBlocks'])) {
+                return true;
+            }
+        }
+
+        return false;
+    };
+
+    return $post_id > 0 && $find(parse_blocks((string) get_post_field('post_content', $post_id)));
+}
+
+/**
+ * Intro reveal: decide before the first paint whether it will play, and if so hide the page's final state
+ * (html.is-intro, see reveal.pcss and header.pcss). Same rules as components/reveal.js: not with reduced motion,
+ * and with "Once per visit" (Appearance → Theme settings) not again in the same browser session.
+ * Safety net: if the script never starts (JS error), the page is released after 10 s.
+ */
+add_action('wp_head', function () {
+    if (! is_singular() || ! has_intro_reveal((int) get_queried_object_id())) {
+        return;
+    }
+
+    $replay = setting('intro_replay') === 'always' ? 'always' : 'visit';
+
+    echo "<script>(function(){var d=document.documentElement,k='sc-intro:'+location.pathname;"
+        ."try{if('{$replay}'!=='always'&&sessionStorage.getItem(k))return;}catch(e){}"
+        ."if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
+        ."d.classList.add('is-intro');"
+        ."setTimeout(function(){if(!document.querySelector('.reveal[data-state]'))d.classList.remove('is-intro');},10000);"
+        ."})();</script>\n";
+}, 2);

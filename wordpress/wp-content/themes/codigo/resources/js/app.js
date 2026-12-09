@@ -12,10 +12,12 @@ import { initCountUps } from './components/count-up.js';
 import { initPhases } from './components/phases.js';
 import { initAperture } from './components/aperture.js';
 import { initComments } from './components/comments.js';
+import { initReveal } from './components/reveal.js';
 
 const ready = (fn) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn());
 
 ready(() => {
+  document.querySelectorAll('.reveal[data-reveal]').forEach(initReveal);   // first: the homepage intro starts at once
   initMenu(document);
   initHeaderSurface(document.querySelector('[data-site-header]'));
   document.querySelectorAll('[data-chapter-nav]').forEach(initChapterNav);

@@ -1,0 +1,37 @@
+/*
+ * Cover style "Home hero" (Figma: Homepage, top; resources/js/styles/cover.home-hero.style.js).
+ * One screen tall. The blue wordmark and menu icon are printed on the image (partials/hero-head) and scroll away
+ * with it; the block sits above the fixed header (data-covers-header, header.pcss).
+ * Inside: the headline (a Heading, Big Titles) from column 3, 20 from the top; a "Project link" button at the
+ * bottom of column 4. Text is blue unless the Cover is given another text colour.
+ *
+ * Imported WITHOUT a cascade layer: core's Cover CSS is unlayered.
+ */
+.wp-block-cover.is-style-home-hero {
+  min-height: max(620px, 100vh); padding: 0; align-items: flex-start; justify-content: flex-start;
+}
+.wp-block-cover.is-style-home-hero:not(.has-text-color) { color: var(--color-blue); }
+.wp-block-cover.is-style-home-hero .wp-block-cover__inner-container {
+  position: absolute; inset: 0; z-index: 2; width: auto; max-width: none; margin: 0; color: inherit;
+}
+.wp-block-cover.is-style-home-hero .wp-block-cover__inner-container > * { margin: 0; max-width: none; }
+
+.wp-block-cover.is-style-home-hero .wp-block-cover__inner-container > :is(h1, h2, h3, p) {
+  position: absolute; left: calc(var(--col) * 2); top: var(--gutter); right: var(--gutter); max-width: 9.5em;
+}
+.wp-block-cover.is-style-home-hero .wp-block-cover__inner-container > .wp-block-buttons {
+  position: absolute; left: calc(var(--col) * 3); bottom: calc(var(--gutter) * 1.5);
+}
+
+/* Wordmark + menu icon (the menu icon uses the header's .menu-btn position) */
+.hero-head { position: absolute; inset: 0 0 auto 0; z-index: 3; color: var(--color-blue); }
+.hero-head .logo { position: absolute; left: var(--gutter); top: calc(20 * var(--u)); }
+
+/* Editor: the block is as tall as the editor window, not the browser */
+.editor-styles-wrapper .wp-block-cover.is-style-home-hero { min-height: max(620px, 100vh); }
+
+@media (max-width: 820px) {
+  .wp-block-cover.is-style-home-hero .wp-block-cover__inner-container > :is(h1, h2, h3, p) { left: var(--gutter); top: auto; bottom: 22vh; }
+  .wp-block-cover.is-style-home-hero .wp-block-cover__inner-container > .wp-block-buttons { left: var(--gutter); bottom: calc(var(--gutter) * 2); }
+  .hero-head .logo { top: 12px; }
+}

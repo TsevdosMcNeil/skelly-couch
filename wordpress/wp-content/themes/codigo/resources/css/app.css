@@ -19,6 +19,8 @@
 @import "./pcss/blocks/project-hero.pcss";
 @import "./pcss/blocks/flow.pcss";
 @import "./pcss/blocks/links.pcss";
+@import "./pcss/blocks/reveal.pcss";
+@import "./pcss/blocks/home-hero.pcss";
 @import "./pcss/blocks/chapter.pcss";
 @import "./pcss/blocks/contents.pcss";
 @import "./pcss/blocks/carousel.pcss";

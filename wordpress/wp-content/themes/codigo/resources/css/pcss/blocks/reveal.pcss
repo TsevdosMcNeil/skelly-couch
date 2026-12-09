@@ -1,0 +1,39 @@
+/*
+ * Reveal: "window grows to cover" (core Cover → Reveal panel; resources/js/components/reveal.js).
+ *   .reveal > .reveal__base (the "before" image) + .reveal__frame (S, + and C, optional) + .reveal__layer (the Cover)
+ * The layer holds the Cover's own image, overlay and content, laid out exactly as the Cover lays them out (the flex
+ * settings and padding are inherited from the Cover).
+ * Without JS, with reduced motion, and once it has played, only the layer shows: a normal Cover.
+ *
+ * Imported WITHOUT a cascade layer: it sits inside core's Cover, whose CSS is unlayered.
+ */
+.wp-block-cover.reveal { overflow: hidden; }
+.reveal__base, .reveal__layer { position: absolute; inset: 0; }
+.reveal__base { z-index: 0; display: none; }
+.reveal__frame { z-index: 1; display: none; position: absolute; pointer-events: none; }   /* behind the revealed layer */
+.reveal__layer {
+  z-index: 2;
+  display: flex; flex-wrap: inherit; flex-direction: inherit; align-items: inherit; justify-content: inherit;
+  padding: inherit; box-sizing: border-box;
+}
+.reveal__base img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+
+/* While it plays */
+.reveal[data-state]:not([data-state="done"]) :is(.reveal__base, .reveal__frame) { display: block; }
+.reveal[data-state]:not([data-state="done"]) .reveal__layer { will-change: clip-path; }
+.reveal[data-state="idle"] .reveal__layer { clip-path: inset(50% 50% 50% 50%); }
+/* The intro, before the script has started: html.is-intro is set in <head> (app/blocks.php), so the final picture
+   never flashes before the "before" image */
+html.is-intro .reveal[data-reveal-intro]:not([data-state]) .reveal__base { display: block; }
+html.is-intro .reveal[data-reveal-intro]:not([data-state]) .reveal__layer { clip-path: inset(50% 50% 50% 50%); }
+
+/* The S, + and C (partials/reveal-mark); --rv-k = px per logo unit, scaled to the window (--rv-m, set by the JS) */
+.reveal__mark {
+  position: absolute; display: block; color: var(--color-white); opacity: 0; transition: opacity .3s ease; will-change: transform;
+  --rv-k: calc(var(--rv-m) * .01029);
+}
+.reveal__mark--s { width: calc(64.92 * var(--rv-k)); height: calc(88.61 * var(--rv-k)); left: calc(var(--rv-m) * -.34); top: calc(var(--rv-m) * -.5); }
+.reveal__mark--plus { width: calc(52.68 * var(--rv-k)); height: calc(54.67 * var(--rv-k)); left: calc(var(--rv-m) * -.3); bottom: calc(var(--rv-m) * -.34); }
+.reveal__mark--c { width: calc(77.1 * var(--rv-k)); height: calc(88.55 * var(--rv-k)); right: calc(var(--rv-m) * -.4); bottom: calc(var(--rv-m) * -.45); }
+.reveal:is([data-state="mark"], [data-state="open"]) .reveal__mark { opacity: 1; }
+.reveal.is-closing .reveal__mark { opacity: 0; transition-duration: .4s; }
