@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.2.1] - 2026-12-09
+
+### Changed
+- **"+ Find out more" button** (homepage prototype), measured from the Figma: the plus is drawn with strokes as
+  thick as the hover line (2.4px at 1920); on hover the text no longer moves, and the line appears about 5px
+  under the letters.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added

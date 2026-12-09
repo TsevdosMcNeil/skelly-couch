@@ -70,14 +70,19 @@
   .display{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--ls-display);font-weight:400}
   .lead{font-size:var(--fs-lead);line-height:var(--lh-lead);letter-spacing:var(--ls-lead)}
   .heading{font-size:var(--fs-heading);line-height:var(--lh-heading);letter-spacing:var(--ls-heading)}
-  /* "+ Find out more" (Figma: R1 Basic Button). Hover: the words lift and a line appears under them */
-  .more{display:inline-flex;gap:.6em;align-items:baseline;font-size:var(--fs-body);line-height:var(--lh-body)}
-  .more::before{content:"+";font-weight:500}
-  .more > span{position:relative;display:inline-block;transition:transform .3s var(--ease)}
-  .more > span::after{content:"";position:absolute;left:0;right:0;top:calc(100% + .3em);
-    height:max(1px, calc(2 * var(--u)));background:currentColor;opacity:0;transform:translateY(.15em);
+  /* "+ Find out more" (Figma: R1 Basic Button), measured from George's Figma screenshot at 1920:
+     - the plus is drawn, not typed: ~10px square, strokes as thick as the hover line (2.4px)
+     - hover: the text stays in place (no lift) and a 2.4px line appears ~9px under the baseline
+       (about 5px under the bottom of the letters), spanning the words only */
+  .more{--more-stroke:max(1.5px, calc(2.4 * var(--u)));
+    display:inline-flex;gap:.78em;align-items:baseline;font-size:var(--fs-body);line-height:var(--lh-body)}
+  .more::before{content:"";flex:none;position:relative;top:.06em;width:.55em;height:.55em;
+    background:linear-gradient(currentColor,currentColor) center/100% var(--more-stroke) no-repeat,
+               linear-gradient(currentColor,currentColor) center/var(--more-stroke) 100% no-repeat}
+  .more > span{position:relative;display:inline-block}
+  .more > span::after{content:"";position:absolute;left:0;right:0;top:calc(100% + .09em);
+    height:var(--more-stroke);background:currentColor;opacity:0;transform:translateY(.2em);
     transition:opacity .3s var(--ease),transform .3s var(--ease)}
-  a.more:hover > span, a:hover .more > span{transform:translateY(-.28em)}
   a.more:hover > span::after, a:hover .more > span::after{opacity:1;transform:none}
   .caption{font-size:var(--fs-body);line-height:var(--lh-body)}
 
