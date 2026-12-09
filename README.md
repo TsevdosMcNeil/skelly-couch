@@ -3,7 +3,7 @@ A clean slate Wordpress application for Skelly & Couch.
 Based in [sage](https://github.com/roots/sage?tab=readme-ov-file)
 
 
-[![version](https://img.shields.io/badge/version-0.1.12-red.svg)](https://semver.org)
+[![version](https://img.shields.io/badge/version-0.1.13-red.svg)](https://semver.org)
 
 
 ## Live version
@@ -87,22 +87,12 @@ The theme is based in Sage 11, which is a powerful WordPress starter theme that 
 
 ## Deploying 
 
+```bash
+python3 deploy.py --env staging --dry-run   # build + preview, the site isn't touched
+python3 deploy.py --env staging
+```
 
-1. **Build theme assets:**
-
-   ```bash
-   npm run build
-   ```
-
-2. **Install Composer dependencies (without dev packages):**
-
-   ```bash
-   composer install --no-dev --optimize-autoloader
-   ```
-
-3. **Upload your theme files:**
-
-   Upload all files and folders in your theme directory **except** the `node_modules` folder to your host.
+`deploy.py` builds the assets (`npm run build`) and `vendor` (`composer install --no-dev`) locally, and uploads only what the server runs: no sources, no `.md` files, no `node_modules`. It backs up the server first, then runs `wp acorn optimize` and flushes permalinks. `--push-uploads` and `--push-db` also move the content. See [DEPLOY.md](docs/DEPLOY.md).
 
 
 ### Optimisation

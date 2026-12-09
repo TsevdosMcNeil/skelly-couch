@@ -163,6 +163,9 @@ wordpress/wp-content/themes/codigo/scripts/seed-rhodes-house.php
 !safari-pinned-tab.svg
 !site.webmanifest
 
+# Deploy script (deploy.ini holds server settings and maybe passwords: never committed)
+!deploy.py
+
 # Docker
 !docker-compose.yml
 !docker-compose.remote.yml
@@ -204,6 +207,8 @@ wordpress/wp-content/themes/codigo/assets/css/*.map
 !wordpress/wp-content/themes/codigo/public/
 # Ignore everything inside public/build
 wordpress/wp-content/themes/codigo/public/build/
+# Vite dev-server marker: on a server it would load the assets from localhost
+wordpress/wp-content/themes/codigo/public/hot
 # Ignore everything inside public
 #wordpress/wp-content/themes/codigo/public/*
 # But track the Vite build output
