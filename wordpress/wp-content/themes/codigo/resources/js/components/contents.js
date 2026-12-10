@@ -6,7 +6,8 @@ import { scrollToElement } from '../utils/motion.js';
  * - Hover, keyboard focus or a tap on a chapter makes it active (black, ↓ arrow) and fades its highlight
  *   image in over the picture. The first chapter is active to start with; the last one hovered stays active.
  *   Style "Page top" (.contents--page-top, Figma: Services): none is active until one is hovered or focused, and
- *   leaving the list makes them all faded again.
+ *   leaving the list makes them all faded again. The block sticks once its photo reaches the top: --photo-top is
+ *   the photo's distance from the block's top (the band's height), kept up to date here.
  * - Click: scrolls to the chapter with the Figma "Scroll to" easing.
  *
  * The highlights wait in a <template data-contents-highlights> (not downloaded until used). They're placed
@@ -46,6 +47,13 @@ export function initContents(root) {
   });
 
   if (pageTop) {
+    const photo = root.querySelector('.contents__media .wp-block-image');
+    if (photo) {
+      const measure = () => root.style.setProperty('--photo-top', `${photo.getBoundingClientRect().top - root.getBoundingClientRect().top}px`);
+      new ResizeObserver(measure).observe(root);
+      addEventListener('resize', measure);
+      measure();
+    }
     nav.addEventListener('pointerleave', () => activate(null));
     nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) activate(null); });
   } else {

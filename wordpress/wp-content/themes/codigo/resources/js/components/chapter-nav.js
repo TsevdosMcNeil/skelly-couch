@@ -3,6 +3,8 @@ import { scrollToElement } from '../utils/motion.js';
 /**
  * Chapter bar "+" menu: opens a drop-down with the project's sections; links scroll there with the
  * Figma "Scroll to" easing. Esc, a click outside or choosing a link closes it.
+ * A click anywhere on the bar opens / closes it too (the whole bar turns plaster on hover: chapter.pcss);
+ * the "+" button stays the keyboard and screen-reader control.
  */
 export function initChapterNav(bar) {
   const toggle = bar.querySelector('.chapter-bar__toggle');
@@ -17,6 +19,9 @@ export function initChapterNav(bar) {
   const isOpen = () => bar.classList.contains('is-open');
 
   toggle.addEventListener('click', () => set(!isOpen()));
+  bar.querySelector('.chapter-bar__row')?.addEventListener('click', (e) => {
+    if (!toggle.contains(e.target)) set(!isOpen());
+  });
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && isOpen()) { set(false); toggle.focus(); }
   });

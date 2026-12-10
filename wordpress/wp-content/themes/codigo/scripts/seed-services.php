@@ -12,7 +12,7 @@
  *
  * The page ("Blocks only" template), top to bottom:
  * - Contents, style "Page top": the big title (H1), the chapter list at the bottom left, the intro Paragraph beside
- *   it, and the full-width photo (16:9) under the band;
+ *   it, and the full-width photo (Image style "Full screen") under the band;
  * - seven Chapters (white / off-white), "Show the page title on the left" off. Inside, one of three layouts as in the
  *   Figma: text, Columns (small image + caption | large image), "Plus on hover" link · text, Columns of two square
  *   images, link · text, Columns (empty | image), more text, link;
@@ -92,6 +92,15 @@ $img = function (string $ratio, string $caption = '') use ($placeholder): string
     return "<!-- wp:image {\"id\":{$id},\"aspectRatio\":\"{$ratio}\",\"scale\":\"cover\",\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"{$url}\" alt=\"{$alt}\" class=\"wp-image-{$id}\" style=\"aspect-ratio:{$ratio};object-fit:cover\"/>{$figcaption}</figure>\n<!-- /wp:image -->";
 };
 
+/** An Image in the style "Full screen" (one screen tall, cropped), full size, no link. */
+$fullScreen = function () use ($placeholder): string {
+    $id = $placeholder();
+    $url = esc_url(wp_get_attachment_image_url($id, 'full'));
+    $alt = esc_attr((string) get_post_meta($id, '_wp_attachment_image_alt', true));
+
+    return "<!-- wp:image {\"id\":{$id},\"sizeSlug\":\"full\",\"linkDestination\":\"none\",\"className\":\"is-style-full-screen\"} -->\n<figure class=\"wp-block-image size-full is-style-full-screen\"><img src=\"{$url}\" alt=\"{$alt}\" class=\"wp-image-{$id}\"/></figure>\n<!-- /wp:image -->";
+};
+
 /** Columns; each column is [width or '', inner markup]. */
 $columns = function (array $cols): string {
     $html = array_map(function ($col) {
@@ -166,7 +175,7 @@ $page_blocks[] = $acf('acf/contents',
     ['className' => 'is-style-page-top'],
     $blocks(implode("\n\n", [
         $p('We work on projects of any scale, and will tailor our teams and approach depending on your needs and budget. Discover more about our professional services below.', 'lead'),
-        $img('16/9'),
+        $fullScreen(),
     ])),
 );
 

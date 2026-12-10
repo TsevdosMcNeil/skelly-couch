@@ -73,19 +73,22 @@
 }
 
 /* ---------- Style "Page top" (Figma: Services, top) ----------
- * A band 1080 tall at 1920 (List background, plaster): the Heading as the page's H1 at Big Titles (1267 wide, at the
+ * A band at least one screen tall (List background, plaster; taller when its content needs it): the Heading as the page's H1 at Big Titles (1267 wide, at the
  * page margin, on the S+C mark's line), the chapter list at the bottom left (30 above the photo). The block's own
  * blocks: a Paragraph beside the list (from 970, 613 wide, bottom-aligned with it) and the Image, full width under
- * the band. .contents__media and its container are display: contents, so those blocks sit in the block's grid.
- * Not sticky; no chapter is active until hovered (components/contents.js). */
+ * the band (Image style "Full screen": one screen tall). .contents__media and its container are display: contents,
+ * so those blocks sit in the block's grid. No chapter is active until hovered (components/contents.js).
+ * Sticky like "Beside the image", but once the photo reaches the top: the block sticks at minus the photo's offset
+ * in it (--photo-top, measured by components/contents.js), so the band scrolls away and the chapters scroll up over
+ * the photo (Figma: Services prototype). */
 .contents.contents--page-top {
   grid-template-columns: var(--half) minmax(0, 1fr);
   grid-template-rows: auto auto;
-  position: relative; top: auto; height: auto;
+  position: sticky; top: calc(var(--top) - var(--photo-top, 100svh)); height: auto;
 }
 .contents--page-top .contents__panel {
   grid-column: 1 / -1; grid-row: 1;
-  min-height: calc(1080 * var(--u));
+  min-height: calc(100svh - var(--top));
   padding: calc(17 * var(--u)) var(--margin) calc(30 * var(--u));
 }
 .contents--page-top .contents__heading {
@@ -114,7 +117,7 @@
 
   /* "Page top": title (under the S+C mark: its lines are shorter than the mark), list, then the text on the same
      band, then the photo */
-  .contents.contents--page-top { grid-template-columns: 1fr; }
+  .contents.contents--page-top { grid-template-columns: 1fr; position: relative; top: auto; }   /* not sticky, as Rhodes House */
   .contents--page-top .contents__panel { min-height: 0; padding: 76px var(--margin) 30px; }
   .contents--page-top .contents__media > .acf-innerblocks-container > p {
     grid-column: 1; grid-row: 2; max-width: none; margin: 0; padding: 0 var(--margin) 40px;
@@ -125,6 +128,6 @@
 
 /* ---------- Editor: no sticking (the canvas scrolls differently), Figma height ---------- */
 .editor-styles-wrapper .contents { position: relative; height: auto; grid-template-rows: auto; min-height: calc(1080 * var(--u)); }
-.editor-styles-wrapper .contents.contents--page-top { grid-template-rows: auto auto; min-height: 0; }
+.editor-styles-wrapper .contents.contents--page-top { grid-template-rows: auto auto; min-height: 0; position: relative; top: auto; }
 .contents__thumb { display: inline-block; width: 24px; height: 24px; margin-right: 8px; vertical-align: middle; object-fit: cover; outline: 1px solid rgb(0 0 0 / .15); }
 .contents__empty { font-size: 13px; opacity: .7; }

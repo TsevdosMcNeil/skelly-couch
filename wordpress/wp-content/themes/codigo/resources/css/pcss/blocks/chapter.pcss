@@ -29,9 +29,11 @@
 }
 .chapter-bar__toggle .plus-icon { transition: transform .45s var(--ease-scroll); }
 
-/* Hover on the "+" or open: the bar turns plaster (Figma: Menu 2 hover) */
-.chapter-bar:has(.chapter-bar__toggle:hover) .chapter-bar__row,
-.chapter-bar.is-open .chapter-bar__row { background: var(--color-plaster); }
+/* Hover anywhere on the bar, or open: the bar turns plaster (Figma: Menu 2 hover); a click on it opens the menu
+   (components/chapter-nav.js). Only on the front end ([data-chapter-nav]), not in the editor's preview */
+.chapter-bar[data-chapter-nav] .chapter-bar__row { cursor: pointer; }
+.chapter-bar[data-chapter-nav] .chapter-bar__row:hover,
+.chapter-bar.is-open .chapter-bar__row { background: var(--color-plaster); color: var(--color-black); }   /* black also on blue / slate chapters */
 .chapter-bar.is-open .chapter-bar__toggle .plus-icon { transform: rotate(45deg); }
 
 /* Drop-down: plaster panel under the bar, list in the second half */

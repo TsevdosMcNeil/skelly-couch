@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.6.4] - 2026-12-10
+
+### Changed
+- Contents "Page top" (Services): the band is one screen tall (taller when its content needs it), and the photo
+  under it stays at the top of the screen while the chapters scroll up over it, as in the Figma prototype
+  (on phones it scrolls normally, as Rhodes House's Contents does). The seed's photo uses the Image style "Full
+  screen" (one screen tall).
+- Chapter bar: the whole bar turns plaster on hover (was: only over the "+"), and a click anywhere on it opens the
+  menu. Text on blue / slate chapters turns black while the bar is plaster. Rhodes House too.
+
 ## [0.6.3] - 2026-12-10
 
 ### Fixed
