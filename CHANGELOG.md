@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.6.3] - 2026-12-10
+
+### Fixed
+- Chapter bar: a faint line between the bar and its open "+" menu (the bar is a fraction of a pixel tall at most
+  window widths); the menu now starts 1px under the bar.
+- Phones: the Services title (Contents "Page top") ran into the S+C mark from its second line; it now starts under
+  the mark.
+
 ## [0.6.2] - 2026-12-10
 
 ### Added

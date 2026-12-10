@@ -36,8 +36,9 @@
 
 /* Drop-down: plaster panel under the bar, list in the second half */
 .chapter-bar__menu {
-  position: absolute; left: 0; right: 0; top: 100%;
-  padding: calc(4 * var(--u)) var(--margin) var(--sp-30) var(--half);
+  /* 1px under the bar: the bar is a fraction of a pixel tall at most widths, which left a hairline between them */
+  position: absolute; left: 0; right: 0; top: calc(100% - 1px);
+  padding: calc(4 * var(--u) + 1px) var(--margin) var(--sp-30) var(--half);
   background: var(--color-plaster);
   font-size: var(--text-body); line-height: var(--lh-body);
   clip-path: inset(0 0 100% 0); visibility: hidden;

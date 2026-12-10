@@ -112,10 +112,10 @@
   .contents__arrow { display: none; }
   :is(.contents__media, .contents__media > .acf-innerblocks-container) > .wp-block-image:only-child :is(.figure__media, img) { height: auto; }
 
-  /* "Page top": title (its first line beside the S+C mark), list, then the text on the same band, then the photo */
+  /* "Page top": title (under the S+C mark: its lines are shorter than the mark), list, then the text on the same
+     band, then the photo */
   .contents.contents--page-top { grid-template-columns: 1fr; }
-  .contents--page-top .contents__panel { min-height: 0; padding: 12px var(--margin) 30px; }
-  .contents--page-top .contents__heading { text-indent: 60px; }
+  .contents--page-top .contents__panel { min-height: 0; padding: 76px var(--margin) 30px; }
   .contents--page-top .contents__media > .acf-innerblocks-container > p {
     grid-column: 1; grid-row: 2; max-width: none; margin: 0; padding: 0 var(--margin) 40px;
     background: var(--contents-panel, var(--color-plaster));
