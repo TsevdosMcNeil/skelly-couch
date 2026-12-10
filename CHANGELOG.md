@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.6.0] - 2026-12-10
+
+### Added
+- **Heading style "Page title"** (Figma: Contact, "Get in touch"): the page's title (H1) at Large Body, on the same
+  line as the S+C mark and the menu icon. First in a Section at the top of a "Blocks only" page; that Section is then
+  at least 250 tall at 1920, like the News page's Filter band. For the static pages (Contact first).
+- **Paragraph style "Contact"** (Figma: Contact Hover): links in the paragraph (emails, phone numbers, an address
+  linked to a map) look like the text, without an underline, and turn bright blue on hover. One blank line between
+  two "Contact" paragraphs in a row.
+- Seed `scripts/seed-contact.php`: fills the page /contact/ (creates it if missing) with the Figma's Contact layout
+  ("Blocks only" template): "Get in touch", the emails band, London and Bristol. Images from
+  `uploads/prototype/contact/` (map.png, london.jpg, bristol.jpg) when there, otherwise seed-home's.
+### Changed
+- Columns "Grid split": Body text in the left column keeps the text column's width (460 at 1920) instead of filling
+  the column (larger text is unchanged); a Heading straight above a Grid split has 120 under it (40 on phones), as in Figma's Contact page.
+
 ## [0.5.2] - 2026-12-10
 
 ### Changed

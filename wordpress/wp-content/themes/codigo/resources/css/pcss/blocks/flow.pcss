@@ -104,6 +104,12 @@
 }
 .wp-block-columns.is-style-grid-split > .wp-block-column { margin: 0; min-width: 0; }
 .wp-block-columns.is-style-grid-split > .wp-block-column > * + * { margin-top: 1.15em; }
+/* Body text in the left column keeps the text column's width (455 at 1920, Figma: Contact, office notes); larger
+   sizes (e.g. "Impact" at Large Body) still fill the column */
+.wp-block-columns.is-style-grid-split > .wp-block-column:first-child > :is(p, ul, ol):not([class*="-font-size"]),
+.wp-block-columns.is-style-grid-split > .wp-block-column:first-child > p.has-body-font-size { max-width: var(--text-width); }
+/* A heading straight above a Grid split: 120 between them (Figma: Contact, "London" above the address) */
+:is(.flow, .flow > .acf-innerblocks-container) > :is(h1, h2, h3, h4, h5, h6) + .wp-block-columns.is-style-grid-split { margin-top: var(--sp-120); }
 
 /* Table → "Facts": two columns, labels faded, no borders (Architect / Client / …) */
 .wp-block-table.is-style-facts { margin: 0; }
@@ -121,9 +127,23 @@
 .wp-block-button.is-style-plus .wp-block-button__link { transition: color .3s var(--ease); }
 .wp-block-button.is-style-plus .wp-block-button__link:hover { color: var(--sc-blue-bright); }
 
+/* Heading → "Page title" (Figma: Contact, "Get in touch"): Large Body (unless another size is chosen), on the line of
+   the S+C mark and the menu icon; its Section, when the title comes first, is at least 250 tall (as the News Filter) */
+.wp-block-heading.is-style-page-title:not([class*="-font-size"]) { font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead); }
+.wp-block-heading.is-style-page-title { font-weight: 400; }
+.section:has(> .acf-innerblocks-container > .is-style-page-title:first-child) { min-height: calc(250 * var(--u)); padding-top: calc(17 * var(--u)); }
+
+/* Paragraph → "Contact" (Figma: Contact Hover): links look like the text and turn bright blue on hover; one blank
+   line between two Contact paragraphs (also inside Grid split columns) */
+.flow p.is-style-contact a { color: inherit; text-decoration: none; transition: color var(--t-hover) var(--ease-hover); }
+.flow p.is-style-contact a:is(:hover, :focus-visible) { color: var(--sc-blue-bright); }
+:is(.flow, .flow *) > p.is-style-contact + p.is-style-contact { margin-top: 1lh; }
+
 @media (max-width: 820px) {
   .section, .chapter__body { padding-bottom: 60px; }
   :is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video):not(.alignfull) { margin-left: var(--margin); }
   :is(.flow, .flow > .acf-innerblocks-container) > * + * { margin-top: 40px; }
   .wp-block-columns.is-style-grid-split { grid-template-columns: 1fr; gap: 30px; }
+  :is(.flow, .flow > .acf-innerblocks-container) > :is(h1, h2, h3, h4, h5, h6) + .wp-block-columns.is-style-grid-split { margin-top: 40px; }
+  .section:has(> .acf-innerblocks-container > .is-style-page-title:first-child) { min-height: 110px; padding-top: 12px; }
 }
