@@ -253,3 +253,17 @@ add_action('template_redirect', function () {
         exit;
     }
 });
+
+/*
+|--------------------------------------------------------------------------
+| "Pages" + page numbers: left out when there is only one page (e.g. a filter with few posts)
+|--------------------------------------------------------------------------
+| core Query Pagination prints nothing with a single page; the group around it ("Pages") goes with it.
+*/
+add_filter('render_block_core/group', function (string $html, array $block) {
+    if (! preg_match('/\bnews-pages\b/', $block['attrs']['className'] ?? '')) {
+        return $html;
+    }
+
+    return str_contains($html, 'wp-block-query-pagination') ? $html : '';
+}, 10, 2);
