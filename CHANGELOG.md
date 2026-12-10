@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.6.1] - 2026-12-10
+
+### Fixed
+- Phones: the "Page title" heading (Contact, "Get in touch") and the News page's "Filter" were under the S+C mark;
+  they now start just right of it, on the same line.
+
 ## [0.6.0] - 2026-12-10
 
 ### Added

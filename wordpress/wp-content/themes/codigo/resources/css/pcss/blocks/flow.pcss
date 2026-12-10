@@ -146,4 +146,6 @@
   .wp-block-columns.is-style-grid-split { grid-template-columns: 1fr; gap: 30px; }
   :is(.flow, .flow > .acf-innerblocks-container) > :is(h1, h2, h3, h4, h5, h6) + .wp-block-columns.is-style-grid-split { margin-top: 40px; }
   .section:has(> .acf-innerblocks-container > .is-style-page-title:first-child) { min-height: 110px; padding-top: 12px; }
+  /* right of the S+C mark (16 + 44 wide + 16), on its line, instead of under it */
+  :is(.flow, .flow > .acf-innerblocks-container) > .wp-block-heading.is-style-page-title { margin-left: 76px; }
 }
