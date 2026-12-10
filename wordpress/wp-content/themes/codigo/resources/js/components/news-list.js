@@ -7,8 +7,11 @@ import { reducedMotion } from '../utils/motion.js';
  * address can be shared and Back / Forward work. The server renders the same HTML either way, so the cards have one
  * template only.
  *
- * - Filter: "Filter" opens the list on touch screens (hover does it with a mouse); once a category is chosen the list
- *   stays open (server: .has-active; here: .is-open while it is in use).
+ * - Filter (George): the list shows on hover and stays visible once a category is chosen (server: .has-active).
+ *   Pablo: clicking "Filter" holds it open (.is-open) or hides it (.is-closed), so it can be hidden with categories
+ *   chosen, and opened on touch screens. The click looks at whether the list is held open, never at the hover (the
+ *   hover shows it just before every click). Hidden with no category chosen, hovering shows it again once the
+ *   pointer has left; hidden with categories chosen, it stays hidden until "Filter" is clicked again.
  * - Page numbers: the grid scrolls into view.
  * - A failed request falls back to a normal page load.
  */
@@ -20,6 +23,9 @@ export function initNewsList(doc = document) {
   if (!doc.querySelector(`${FILTER}, ${GRID}`)) return null;
 
   let controller = null;
+  // The Filter's list is held open (hover aside): opened with "Filter", or a category is chosen, and not hidden
+  const isHeld = (filter) => !filter.classList.contains('is-closed')
+    && (filter.classList.contains('is-open') || filter.classList.contains('has-active'));
   const samePage = (url) => url.origin === location.origin && url.pathname === location.pathname;
 
   function swap(next) {
@@ -27,9 +33,12 @@ export function initNewsList(doc = document) {
       const now = doc.querySelector(selector);
       const fresh = next.querySelector(selector);
       if (!now || !fresh) return;
-      if (selector === FILTER && (now.matches(':hover, :focus-within') || now.classList.contains('is-open'))) {
-        fresh.classList.add('is-open');
-        fresh.querySelector('.news-filter__toggle')?.setAttribute('aria-expanded', 'true');
+      if (selector === FILTER) {
+        // Keep the list as it was: held open (also after removing the last chosen category), or hidden
+        const held = isHeld(now);
+        fresh.classList.toggle('is-open', held);
+        fresh.classList.toggle('is-closed', now.classList.contains('is-closed'));
+        fresh.querySelector('.news-filter__toggle')?.setAttribute('aria-expanded', String(held));
       }
       now.replaceWith(fresh);
     });
@@ -58,13 +67,14 @@ export function initNewsList(doc = document) {
   doc.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-    // "Filter" on touch screens
+    // "Filter": show or hide the list
     const toggle = event.target.closest(`${FILTER} .news-filter__toggle`);
     if (toggle) {
       const filter = toggle.closest(FILTER);
-      const open = !filter.classList.contains('is-open');
-      filter.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', String(open || filter.classList.contains('has-active')));
+      const held = isHeld(filter);
+      filter.classList.toggle('is-closed', held);
+      filter.classList.toggle('is-open', !held);
+      toggle.setAttribute('aria-expanded', String(!held));
       return;
     }
 
@@ -80,6 +90,14 @@ export function initNewsList(doc = document) {
     } else if (link.closest(`${GRID} .wp-block-query-pagination`)) {
       event.preventDefault();
       go(url.href, { scrollTo: GRID });
+    }
+  });
+
+  // Hidden with no category chosen: hovering shows the list again once the pointer has left the Filter
+  doc.addEventListener('pointerout', (event) => {
+    const filter = event.target.closest?.(FILTER);
+    if (filter && !filter.contains(event.relatedTarget) && !filter.classList.contains('has-active')) {
+      filter.classList.remove('is-closed');
     }
   });
 

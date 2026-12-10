@@ -14,13 +14,14 @@
 .news-filter .wp-block-categories,
 .wp-block-categories.is-style-filter { display: grid; gap: calc(7 * var(--u)); margin: calc(18 * var(--u)) 0 0; padding: 0; list-style: none; }
 .news-filter .wp-block-categories { opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
-/* Shown on hover (or "Filter" tapped), and kept open once a category is chosen */
-.news-filter:is(:hover, :focus-within, .is-open, .has-active) .wp-block-categories { opacity: 1; visibility: visible; }
+/* Shown on hover (George), held open by clicking "Filter" or while a category is chosen; hidden by clicking
+   "Filter" (.is-open / .is-closed, components/news-list.js) */
+.news-filter:is(:hover, .is-open, .has-active):not(.is-closed) .wp-block-categories { opacity: 1; visibility: visible; }
+.news-filter__toggle:hover { opacity: .6; }
 :is(.news-filter, .wp-block-categories.is-style-filter) li::before { content: none; }   /* no "+" bullets (flow.pcss) */
 :is(.news-filter, .wp-block-categories.is-style-filter) li a { color: inherit; text-decoration: none; opacity: .4; transition: opacity .25s; }
 :is(.news-filter, .wp-block-categories.is-style-filter) li:is(.is-active, :hover) a,
 .news-filter li a:focus-visible { opacity: 1; }
-@media (hover: none) { .news-filter .wp-block-categories { opacity: 1; visibility: visible; } }
 
 /* While the next page loads */
 .is-news-loading :is([data-news-region], [data-news-filter]) { opacity: .5; transition: opacity .2s; }

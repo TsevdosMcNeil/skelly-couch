@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.5.1] - 2026-12-10
+
+### Changed
+- News page Filter: as George's brief, the list shows on hover and stays visible once a category is chosen
+  (chosen ones solid, the others faded). New: clicking "Filter" hides it, also with categories chosen (they still
+  apply), and clicking again shows it; on touch screens "Filter" opens and closes it. Hidden with categories
+  chosen, it stays hidden until "Filter" is clicked; with none chosen, hovering shows it again after the pointer
+  has left. The click no longer looks at the hover (it hid the list the hover had just shown).
+
 ## [0.5.0] - 2026-12-09
 
 ### Added
