@@ -4,6 +4,7 @@
  *   "Call to action"  (is-style-cta)     Headings size, a "+" slides in and the text turns blue on hover
  *   "Project link"    (is-style-project) the project name, then "+ Find out more" (the words: Appearance → Codigo Theme settings)
  *   "Plus link"       (is-style-plus)    see flow.pcss
+ *   "Plus on hover"   (is-style-plus-hover) Large Body, a "+" appears in the margin and the text turns blue on hover
  *
  * Imported WITHOUT a cascade layer: core's button CSS (.wp-element-button…) is unlayered.
  */
@@ -47,4 +48,26 @@
 /* editor: the button's text is the project name; show the second line as it will be */
 .editor-styles-wrapper .wp-block-button.is-style-project .wp-block-button__link::after {
   content: "+  Find out more"; display: block; white-space: pre;
+}
+
+/* "Plus on hover" (Figma: Services More): Large Body, bright blue on hover, a "+" appears in the margin to its left
+   (the text doesn't move). Inside a Section or Chapter it starts at 970 and wraps at 490 (Figma: 488). */
+.wp-block-button.is-style-plus-hover .wp-block-button__link {
+  position: relative; display: inline-block; padding: 0; border: 0; border-radius: 0;
+  background: none; color: inherit; text-align: left; transition: color var(--t-hover) var(--ease-hover);
+}
+.wp-block-button.is-style-plus-hover .wp-block-button__link:not([class*="-font-size"]) {
+  font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead);
+}
+.wp-block-button.is-style-plus-hover .wp-block-button__link::before {
+  content: "+"; position: absolute; right: 100%; top: 0; margin-right: .55em; font-weight: 500;
+  opacity: 0; transition: opacity var(--t-hover) var(--ease-hover);
+}
+.wp-block-button.is-style-plus-hover .wp-block-button__link:is(:hover, :focus-visible) { color: var(--sc-blue-bright); }
+.wp-block-button.is-style-plus-hover .wp-block-button__link:is(:hover, :focus-visible)::before { opacity: 1; }
+:is(.flow, .flow > .acf-innerblocks-container) > .wp-block-buttons:has(.is-style-plus-hover) { max-width: calc(490 * var(--u)); }
+@media (max-width: 820px) {
+  /* no margin to show the "+" in: only the colour changes */
+  .wp-block-button.is-style-plus-hover .wp-block-button__link::before { content: none; }
+  :is(.flow, .flow > .acf-innerblocks-container) > .wp-block-buttons:has(.is-style-plus-hover) { max-width: none; }
 }

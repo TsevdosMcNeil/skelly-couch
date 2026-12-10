@@ -9,6 +9,11 @@ use Log1x\AcfComposer\Builder;
  * Contents: the list of the page's chapters (left) next to any blocks, normally an Image (right).
  * Hovering a chapter shows its highlight image over the Image; clicking scrolls to the chapter.
  * Highlights come from each Chapter's "Highlight in Contents" field; this block can replace them.
+ *
+ * Styles: "Beside the image" (default, Rhodes House: list panel left, Image right, sticky) and "Page top" (Figma:
+ * Services, top): a band with the Heading as the page's H1 (Big Titles) and the list at the bottom left; inside the
+ * block, a Paragraph (bottom right, beside the list) and the Image (full width under the band). Not sticky; no chapter
+ * is active until one is hovered. CSS: pcss/blocks/contents.pcss; behaviour: components/contents.js.
  */
 class Contents extends Block
 {
@@ -27,6 +32,12 @@ class Contents extends Block
     public $apiVersion = 3;
 
     public $multiple = false;
+
+    /** "Beside the image" (Rhodes House) and "Page top" (Services): see the comment above. */
+    public $styles = [
+        ['name' => 'default', 'label' => 'Beside the image', 'isDefault' => true],
+        ['name' => 'page-top', 'label' => 'Page top'],
+    ];
 
     public $supports = [
         'align' => false,
@@ -66,8 +77,12 @@ class Contents extends Block
             return $chapter;
         }, \App\chapters($post_id));
 
+        $style = $this->getStyle() === 'page-top' ? 'page-top' : 'default';
+
         return [
-            'heading' => get_field('heading') ?: __('Contents', 'sage'),
+            // "Page top": the heading is the page's title (H1); empty = the page's own title
+            'heading' => get_field('heading') ?: ($style === 'page-top' ? get_the_title($post_id) : __('Contents', 'sage')),
+            'style' => $style,
             'items' => $items,
             'theme' => $theme,
             'surface' => \App\theme_surface($theme),
@@ -108,7 +123,7 @@ class Contents extends Block
             ->addText('heading', [
                 'label' => 'Heading',
                 'placeholder' => 'Contents',
-                'instructions' => 'The list below it is built from the page’s Chapter blocks (their short title, or title). Colours: Styles → Color (Text, Background for the image side, List background).',
+                'instructions' => 'The list below it is built from the page’s Chapter blocks (their short title, or title). Colours: Styles → Color (Text, Background for the image side, List background). Style “Page top”: this is the page’s big title (empty = the page title); put a Paragraph before the Image for the text beside the list.',
             ])
             ->addRepeater('highlights', [
                 'label' => 'Replace a highlight',

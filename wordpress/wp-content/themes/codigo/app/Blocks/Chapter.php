@@ -8,6 +8,8 @@ use Log1x\AcfComposer\Builder;
 /**
  * Chapter: a sticky bar (project name · chapter title · "+") over any blocks.
  * Each bar is sticky inside its own chapter, so the next chapter's bar pushes it off the top.
+ * "Show the page title on the left" (on by default, e.g. the project name on Rhodes House; off on Services): the
+ * page's own title, so renamed or copied projects stay right.
  */
 class Chapter extends Block
 {
@@ -39,6 +41,8 @@ class Chapter extends Block
     public function with(): array
     {
         $title = get_field('title') ?: __('Chapter title', 'sage');
+        // Not saved yet (chapters made before 0.6.2) = on
+        $showPage = get_field('show_page_title');
         $theme = \App\block_theme($this->block, 'white');
 
         return [
@@ -46,7 +50,7 @@ class Chapter extends Block
             'id' => \App\chapter_id($this->block->anchor ?? '', get_field('short_title') ?: $title),
             'theme' => $theme,
             'surface' => \App\theme_surface($theme),
-            'project' => get_the_title($this->post_id),
+            'project' => ($showPage === null || $showPage) ? get_the_title($this->post_id) : '',
             'nav' => \App\section_nav($this->post_id),
         ];
     }
@@ -63,6 +67,12 @@ class Chapter extends Block
             ->addText('short_title', [
                 'label' => 'Short title',
                 'instructions' => 'Optional. Used in the “+” menu and the Contents list.',
+            ])
+            ->addTrueFalse('show_page_title', [
+                'label' => 'Show the page title on the left',
+                'instructions' => 'The page’s own title at the left of the bar (e.g. the project name). Turn it off to leave that side empty.',
+                'default_value' => 1,
+                'ui' => 1,
             ])
             ->addImage('highlight', [
                 'label' => 'Highlight in Contents',

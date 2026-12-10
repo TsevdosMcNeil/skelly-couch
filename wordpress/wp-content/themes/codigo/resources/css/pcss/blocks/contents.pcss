@@ -4,6 +4,7 @@
  * "Contents" at the top on the page margin; the list at the bottom, one chapter every 37,
  * the active one black with the ↓ arrow 35 to its left, the others faded.
  * The highlight images sit over the picture (same box, same object-fit) and crossfade on hover.
+ * Style "Page top" (Services): the band above the photo, see below.
  *
  * Imported WITHOUT a cascade layer: it overrides WordPress's core Image CSS (margins, sizes).
  */
@@ -71,6 +72,37 @@
   .contents__highlight, .contents__item a, .contents__arrow { transition: none; }
 }
 
+/* ---------- Style "Page top" (Figma: Services, top) ----------
+ * A band 1080 tall at 1920 (List background, plaster): the Heading as the page's H1 at Big Titles (1267 wide, at the
+ * page margin, on the S+C mark's line), the chapter list at the bottom left (30 above the photo). The block's own
+ * blocks: a Paragraph beside the list (from 970, 613 wide, bottom-aligned with it) and the Image, full width under
+ * the band. .contents__media and its container are display: contents, so those blocks sit in the block's grid.
+ * Not sticky; no chapter is active until hovered (components/contents.js). */
+.contents.contents--page-top {
+  grid-template-columns: var(--half) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  position: relative; top: auto; height: auto;
+}
+.contents--page-top .contents__panel {
+  grid-column: 1 / -1; grid-row: 1;
+  min-height: calc(1080 * var(--u));
+  padding: calc(17 * var(--u)) var(--margin) calc(30 * var(--u));
+}
+.contents--page-top .contents__heading {
+  max-width: calc(1267 * var(--u));
+  font-size: var(--text-display); line-height: var(--lh-display); letter-spacing: var(--ls-display);
+}
+.contents--page-top :is(.contents__media, .contents__media > .acf-innerblocks-container) { display: contents; }
+/* the text beside the list */
+.contents--page-top .contents__media > .acf-innerblocks-container > p {
+  grid-column: 2; grid-row: 1; align-self: end; position: relative; z-index: 1;
+  max-width: calc(613 * var(--u)); margin: 0 var(--margin) calc(30 * var(--u)) 0;
+  color: var(--contents-text, var(--contents-panel-text, var(--color-black)));
+}
+/* the photo under the band, full width (its shape: the Image's aspect ratio, e.g. 16:9 = 1920 × 1080) */
+.contents--page-top .contents__media > .acf-innerblocks-container > .wp-block-image { grid-column: 1 / -1; grid-row: 2; margin: 0; height: auto; }
+.contents--page-top .contents__media > .acf-innerblocks-container > .wp-block-image :is(.figure__media, img) { display: block; width: 100%; height: auto; }
+
 /* ---------- Phones: list on top, image below; a tap scrolls to the chapter ---------- */
 @media (max-width: 820px) {
   .contents { grid-template-columns: 1fr; grid-template-rows: auto; position: relative; height: auto; }
@@ -79,9 +111,20 @@
   .contents__item a { opacity: 1; }
   .contents__arrow { display: none; }
   :is(.contents__media, .contents__media > .acf-innerblocks-container) > .wp-block-image:only-child :is(.figure__media, img) { height: auto; }
+
+  /* "Page top": title (its first line beside the S+C mark), list, then the text on the same band, then the photo */
+  .contents.contents--page-top { grid-template-columns: 1fr; }
+  .contents--page-top .contents__panel { min-height: 0; padding: 12px var(--margin) 30px; }
+  .contents--page-top .contents__heading { text-indent: 60px; }
+  .contents--page-top .contents__media > .acf-innerblocks-container > p {
+    grid-column: 1; grid-row: 2; max-width: none; margin: 0; padding: 0 var(--margin) 40px;
+    background: var(--contents-panel, var(--color-plaster));
+  }
+  .contents--page-top .contents__media > .acf-innerblocks-container > .wp-block-image { grid-row: 3; }
 }
 
 /* ---------- Editor: no sticking (the canvas scrolls differently), Figma height ---------- */
 .editor-styles-wrapper .contents { position: relative; height: auto; grid-template-rows: auto; min-height: calc(1080 * var(--u)); }
+.editor-styles-wrapper .contents.contents--page-top { grid-template-rows: auto auto; min-height: 0; }
 .contents__thumb { display: inline-block; width: 24px; height: 24px; margin-right: 8px; vertical-align: middle; object-fit: cover; outline: 1px solid rgb(0 0 0 / .15); }
 .contents__empty { font-size: 13px; opacity: .7; }

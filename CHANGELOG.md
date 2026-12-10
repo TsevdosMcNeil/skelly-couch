@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.6.2] - 2026-12-10
+
+### Added
+- **Contents block style "Page top"** (Figma: Services, top). A plaster band 1080 tall at 1920 (List background):
+  - the block's Heading as the page's title (H1, Big Titles, on the S+C mark's line; empty = the page title);
+  - the chapter list at the bottom left, faded until hovered (black with the ↓ arrow); a click scrolls to the
+    chapter;
+  - the block's own blocks: a Paragraph beside the list (from 970) and the Image, full width under the band.
+  Not sticky. No chapter is active until one is hovered. Highlight images work as on Rhodes House when a chapter has
+  one. The usual layout is now the style "Beside the image" (default, unchanged).
+- **Chapter → "Show the page title on the left"** (on by default): the page's own title at the left of the bar, as
+  on Rhodes House. Turn it off to leave that side empty (Services). Chapters made before keep the title.
+- **Button style "Plus on hover"** (Figma: "Services More"): Large Body text link; on hover it turns bright blue and a
+  "+" appears in the margin to its left. Wraps at 490 at 1920 in Sections and Chapters. E.g. "Find out how our M&E
+  expertise helped to transform Rhodes House", "View projects".
+- Seed `scripts/seed-services.php`: fills the page /services/ (creates it if missing) with the Figma's layout,
+  lorem ipsum and seed-home's images as placeholders.
+### Changed
+- Section with its content centred (toolbar): 40 above and below (was 120) at 1920, so short bands keep their
+  height (Services "View projects", 160). The homepage's closing call to action looks the same.
+
 ## [0.6.1] - 2026-12-10
 
 ### Fixed

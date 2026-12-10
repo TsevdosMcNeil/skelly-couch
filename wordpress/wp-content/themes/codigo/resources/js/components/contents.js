@@ -5,6 +5,8 @@ import { scrollToElement } from '../utils/motion.js';
  *
  * - Hover, keyboard focus or a tap on a chapter makes it active (black, ↓ arrow) and fades its highlight
  *   image in over the picture. The first chapter is active to start with; the last one hovered stays active.
+ *   Style "Page top" (.contents--page-top, Figma: Services): none is active until one is hovered or focused, and
+ *   leaving the list makes them all faded again.
  * - Click: scrolls to the chapter with the Figma "Scroll to" easing.
  *
  * The highlights wait in a <template data-contents-highlights> (not downloaded until used). They're placed
@@ -17,6 +19,9 @@ export function initContents(root) {
   const highlights = new Map();
   const media = placeHighlights(root);
   media?.querySelectorAll('.contents__highlight').forEach((img) => highlights.set(img.dataset.chapter, img));
+
+  const pageTop = root.classList.contains('contents--page-top');
+  const nav = root.querySelector('.contents__nav');
 
   let active = null;
   function activate(id) {
@@ -40,7 +45,12 @@ export function initContents(root) {
     });
   });
 
-  activate(links[0].dataset.chapter);
+  if (pageTop) {
+    nav.addEventListener('pointerleave', () => activate(null));
+    nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) activate(null); });
+  } else {
+    activate(links[0].dataset.chapter);
+  }
 
   return { activate };
 }
