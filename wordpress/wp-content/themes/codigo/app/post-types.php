@@ -49,12 +49,78 @@ add_action('init', function () {
         'supports' => ['title', 'editor', 'thumbnail', 'page-attributes'], // photo = featured image; menu order = order on the People page
         'show_in_rest' => true,
     ]);
+
+    // Awards: listed on projects (Awards block) and, later, on the Practice page. No page of their own on the site.
+    // Fields: app/Fields/Award.php. Order within a year = the order set by dragging in the admin list (menu order).
+    register_post_type('award', [
+        'labels' => [
+            'name' => __('Awards', 'sage'),
+            'singular_name' => __('Award', 'sage'),
+            'add_new_item' => __('Add New Award', 'sage'),
+            'edit_item' => __('Edit Award', 'sage'),
+            'all_items' => __('All Awards', 'sage'),
+            'search_items' => __('Search Awards', 'sage'),
+            'not_found' => __('No awards found', 'sage'),
+        ],
+        'public' => false,
+        'show_ui' => true,
+        'show_in_menu' => true,
+        'show_in_rest' => false,         // a title and a few fields: the classic edit screen is enough
+        'menu_icon' => 'dashicons-awards',
+        'menu_position' => 22,
+        'supports' => ['title', 'page-attributes'],
+    ]);
 });
 
 /**
  * "Full name" placeholder for team members.
  */
-add_filter('enter_title_here', fn ($text, $post) => $post->post_type === 'member' ? __('Full name', 'sage') : $text, 10, 2);
+add_filter('enter_title_here', fn ($text, $post) => match ($post->post_type) {
+    'member' => __('Full name', 'sage'),
+    'award' => __('Award, e.g. RIBA South Award', 'sage'),
+    default => $text,
+}, 10, 2);
+
+/**
+ * Awards admin list: Year, Result and Project columns; sortable by year.
+ */
+add_filter('manage_award_posts_columns', function (array $columns) {
+    $date = $columns['date'] ?? null;
+    unset($columns['date']);
+    $columns['award_year'] = __('Year', 'sage');
+    $columns['award_result'] = __('Result', 'sage');
+    $columns['award_project'] = __('Project', 'sage');
+
+    return $columns + ($date ? ['date' => $date] : []);
+});
+
+add_action('manage_award_posts_custom_column', function (string $column, int $post_id) {
+    match ($column) {
+        'award_year' => print(esc_html((string) get_post_meta($post_id, 'year', true))),
+        'award_result' => print(esc_html((string) get_post_meta($post_id, 'result', true))),
+        'award_project' => print(esc_html(award_project_name($post_id))),
+        default => null,
+    };
+}, 10, 2);
+
+add_filter('manage_edit-award_sortable_columns', fn (array $columns) => $columns + ['award_year' => 'award_year']);
+
+add_action('pre_get_posts', function (\WP_Query $query) {
+    if (is_admin() && $query->is_main_query() && $query->get('orderby') === 'award_year') {
+        $query->set('meta_key', 'year');
+        $query->set('orderby', 'meta_value_num');
+    }
+});
+
+/**
+ * An award's project name: the linked project's title, or the "Project name" field for projects without a page.
+ */
+function award_project_name(int $award_id): string
+{
+    $project = (int) get_post_meta($award_id, 'project', true);
+
+    return $project ? get_the_title($project) : (string) get_post_meta($award_id, 'project_name', true);
+}
 
 /**
  * Flush rewrite rules once when the post types (or their slugs) change.

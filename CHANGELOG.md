@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.7.1] - 2026-12-11
+
+### Added
+- Awards in the admin menu (post type "Award", no page of its own on the site): the award as the title, Year,
+  Result (Winner, Shortlisted, Project of the Year…), Project (the project's page), Project name (only for projects
+  without a page) and Archive (for the Practice page). The list shows Year, Result and Project columns and sorts by
+  year; editors set the order within a year by dragging.
+- Awards block (Figma: Project Page Type A, "Awards" band): the awards linked to the project, newest year first, in
+  the dragged order. Year at the page margin on the first row of its year, award at 338 (771 wide), result at 1293,
+  all Large Body, rows 15 apart; heading "Awards" (editable) 120 above the list. Put it in a Section (blue in the
+  Figma), which gives the band and its padding. Shows nothing on the page when the project has no awards. Phones:
+  year, then each award with its result under it. The Practice page layout will be a second style of this block.
+
 ## [0.7.0] - 2026-12-11
 
 ### Added

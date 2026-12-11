@@ -1,0 +1,40 @@
+/*
+ * Awards block, project layout (Figma: Project Page Type A, "Awards" band; app/Blocks/Awards.php).
+ * In a Section (which gives the band: 40 above, 120 below). At 1920: heading at 338, list 120 under it; year at the
+ * page margin (180) on the first row of its year; award at 338 in a 771 column; result at 1293; all Large Body
+ * 34/38; rows 15 apart. Text colour comes from the Section (white on blue).
+ * Phones: year, then each award with its result under it.
+ *
+ * Imported WITHOUT a cascade layer (like the other block CSS): it overrides flow.pcss and core table styles.
+ */
+.awards {
+  --awards-year: calc(158 * var(--u));     /* 180 → 338 */
+  --awards-award: calc(955 * var(--u));    /* 338 → 1293: the 771 column + 184 */
+  --awards-gap: calc(184 * var(--u));
+  padding-inline: var(--margin);
+  font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead);
+}
+.awards__heading {
+  margin: 0 0 var(--sp-120) var(--awards-year);
+  font: inherit; letter-spacing: inherit;
+}
+.awards__table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0; font: inherit; }
+.awards__col-year { width: var(--awards-year); }
+.awards__col-award { width: var(--awards-award); }
+.awards__table :is(th, td) { padding: 0; border: 0; text-align: left; vertical-align: top; font: inherit; letter-spacing: inherit; }
+.awards__award { padding-right: var(--awards-gap) !important; }
+.awards__table tr + tr > *,
+.awards__table tbody + tbody tr > * { padding-top: calc(15 * var(--u)); }
+.awards__empty { margin: 0 0 0 var(--awards-year); font-size: var(--text-body); line-height: var(--lh-body); opacity: .7; }
+
+@media (max-width: 820px) {
+  .awards { font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: normal; }
+  .awards__heading { margin: 0 0 30px; font-size: var(--text-lead); line-height: var(--lh-lead); }
+  .awards__table, .awards__table :is(tbody, tr, th, td) { display: block; }
+  .awards__table tbody + tbody { margin-top: 24px; }
+  .awards__year { margin-bottom: 8px; }
+  .awards__table tr + tr > *, .awards__table tbody + tbody tr > * { padding-top: 0; }
+  .awards__table tr + tr { margin-top: 12px; }
+  .awards__award { padding-right: 0 !important; }
+  .awards__result { opacity: .7; }
+}
