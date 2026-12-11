@@ -11,8 +11,9 @@ use Log1x\AcfComposer\Builder;
  * Year on the left (only on its first row) · award at 338 (771 wide) · result at 1293; all Large Body.
  * The heading is a link (default: the Practice page's awards, /practice/#awards); on hover it slides right and a
  * drawn "+" fades in where it started, like the "Plus on hover" button (Figma: AwardsTitle prototype).
- * Put it in a Section (blue in the Figma): the Section gives the band and its padding. Nothing shows on the page
- * when the project has no awards. The Practice page layout ("Selected Awards", by year, "See more", Archive) will be a
+ * The block is its own coloured band (like a Section: 40 above, 120 below): Color panel → Background (default blue)
+ * and Text (default white on dark backgrounds, black on light ones). Nothing shows on the page when the project has
+ * no awards. The Practice page layout ("Selected Awards", by year, "See more", Archive) will be a
  * second style of this block.
  * CSS: resources/css/pcss/blocks/awards.pcss.
  */
@@ -40,6 +41,7 @@ class Awards extends Block
         'align' => false,
         'anchor' => true,
         'mode' => false,
+        'color' => ['background' => true, 'text' => true, 'gradients' => false, 'link' => false],
     ];
 
     public $mode = 'preview';
@@ -47,8 +49,11 @@ class Awards extends Block
     public function with(): array
     {
         $post_id = (int) ($this->post_id ?: \App\editing_post_id());
+        $theme = \App\block_theme($this->block, 'blue');
 
         return [
+            'theme' => $theme,
+            'surface' => \App\theme_surface($theme),
             'heading' => get_field('heading') ?: __('Awards', 'sage'),
             'link' => $this->link(),
             'years' => $post_id ? $this->byYear($post_id) : [],

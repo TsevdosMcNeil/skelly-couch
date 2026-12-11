@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.7.3] - 2026-12-11
+
+### Changed
+- Awards block: it is now its own coloured band (as a Section: 40 above, 120 below, full width), so it no longer
+  needs a Section around it. Color panel: Background (default blue) and Text (default white on dark backgrounds,
+  black on light ones). An Awards block still inside a Section keeps working (the Section's padding is used).
+
 ## [0.7.2] - 2026-12-11
 
 ### Changed

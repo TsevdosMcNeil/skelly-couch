@@ -1,10 +1,11 @@
 {{--
-  Awards — this project's awards by year (app/Blocks/Awards.php). The heading links to the Practice page's awards.
+  Awards — this project's awards by year (app/Blocks/Awards.php), in its own coloured band (Color panel; default
+  blue, text white on dark colours). The heading links to the Practice page's awards.
   A table: the year heads its rows (rowspan), then
   award and result. Nothing on the page when there are none; a note in the editor.
 --}}
 @if ($years || $block->preview)
-  <div {{ $attributes->class(['awards']) }}>
+  <section {{ $attributes->class(['awards', 'theme-'.$theme]) }} data-surface="{{ $surface }}">
     <h2 class="awards__heading">
       <a class="awards__link" href="{{ $link['url'] }}" @if ($link['target']) target="{{ $link['target'] }}" rel="noopener" @endif>{{ $heading }}</a>
     </h2>
@@ -32,5 +33,5 @@
     @else
       <p class="awards__empty">{{ __('No awards are linked to this project yet. Add them under Awards in the admin menu (choose this project in “Project”).', 'sage') }}</p>
     @endif
-  </div>
+  </section>
 @endif

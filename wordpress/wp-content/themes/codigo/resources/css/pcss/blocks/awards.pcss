@@ -1,8 +1,9 @@
 /*
  * Awards block, project layout (Figma: Project Page Type A, "Awards" band; app/Blocks/Awards.php).
- * In a Section (which gives the band: 40 above, 120 below). At 1920: heading at 338, list 120 under it; year at the
+ * Its own band (Color panel: background default blue, text white on dark / black on light, like a Section),
+ * 40 above, 120 below. At 1920: heading at 338, list 120 under it; year at the
  * page margin (180) on the first row of its year; award at 338 in a 771 column; result at 1293; all Large Body
- * 34/38; rows 15 apart. Text colour comes from the Section (white on blue).
+ * 34/38; rows 15 apart.
  * Heading = a link (Figma: AwardsTitle prototype): on hover it slides right 40 (at Large Body) while the site's drawn
  * "+" (bars a quarter of its size) fades in where it started, as the "Plus on hover" button (links.pcss), but it
  * keeps its colour (white on blue). Phones and reduced motion: no slide, no "+".
@@ -14,7 +15,7 @@
   --awards-year: calc(158 * var(--u));     /* 180 → 338 */
   --awards-award: calc(955 * var(--u));    /* 338 → 1293: the 771 column + 184 */
   --awards-gap: calc(184 * var(--u));
-  padding-inline: var(--margin);
+  padding: calc(40 * var(--u)) var(--margin) var(--sp-120);
   font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead);
 }
 .awards__heading {
@@ -54,8 +55,12 @@
 .awards__table tbody + tbody tr > * { padding-top: calc(15 * var(--u)); }
 .awards__empty { margin: 0 0 0 var(--awards-year); font-size: var(--text-body); line-height: var(--lh-body); opacity: .7; }
 
+/* Placed inside a Section (as before 0.7.3): the Section already gives the padding */
+.section .awards { padding-block: 0; }
+
 @media (max-width: 820px) {
-  .awards { font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: normal; }
+  .awards { padding-bottom: 60px; font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: normal; }   /* as a Section on phones */
+  .section .awards { padding-bottom: 0; }
   .awards__heading { margin: 0 0 30px; font-size: var(--text-lead); line-height: var(--lh-lead); }
   .awards__link:is(:hover, :focus-visible) { transform: none; }
   .awards__link::before { content: none; }
