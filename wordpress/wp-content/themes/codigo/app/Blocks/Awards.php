@@ -92,7 +92,8 @@ class Awards extends Block
         $years = [];
         foreach ($awards as $award) {
             $years[(string) get_post_meta($award->ID, 'year', true)][] = [
-                'award' => get_the_title($award),
+                // get_the_title() returns HTML (& → &#038;, curly quotes); decode it, Blade escapes it again
+                'award' => html_entity_decode(get_the_title($award), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                 'result' => (string) get_post_meta($award->ID, 'result', true),
             ];
         }

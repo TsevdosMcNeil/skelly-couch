@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.7.4] - 2026-12-11
+
+### Fixed
+- Awards block: an "&" in an award's name showed as "&#038;" (the title was escaped twice); it now shows "&", and
+  WordPress's curly quotes and dashes show as characters too.
+
 ## [0.7.3] - 2026-12-11
 
 ### Changed
