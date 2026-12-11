@@ -124,7 +124,7 @@ wordpress/wp-content/themes/*
 
 
 ## Ignore seed files
-wordpress/wp-content/themes/codigo/scripts/seed-rhodes-house.php
+wordpress/wp-content/themes/codigo/scripts/*.php
 
 # -------------------------
 # BEGIN Whitelisted Files
