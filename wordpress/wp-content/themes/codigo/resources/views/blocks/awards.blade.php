@@ -7,7 +7,7 @@
 @if ($years || $block->preview)
   <section {{ $attributes->class(['awards', 'theme-'.$theme]) }} data-surface="{{ $surface }}">
     <h2 class="awards__heading">
-      <a class="awards__link" href="{{ $link['url'] }}" @if ($link['target']) target="{{ $link['target'] }}" rel="noopener" @endif>{{ $heading }}</a>
+      <a class="plus-title-link" href="{{ $link['url'] }}" @if ($link['target']) target="{{ $link['target'] }}" rel="noopener" @endif>{{ $heading }}</a>
     </h2>
 
     @if ($years)

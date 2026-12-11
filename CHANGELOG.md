@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.7.5] - 2026-12-11
+
+### Added
+- Team block (Figma: Project Page Type A, "R1 Team"): the team members (Team in the admin menu) whose "Key projects"
+  include the project, in the order dragged in the Team list. Name at 338, role at 970, Large Body, rows 10 apart.
+  The first row is active (full colour), the others faded; the hovered or focused row becomes active and stays, a
+  drawn "+" fades in before its role and the role slides right 36. Each row links to the Practice page's team with
+  the member chosen (/practice/?member=<name>#team; the Practice page will open the member). Heading "Team"
+  (editable) links to /practice/#team with the same "+" hover as Awards. Its own colour band (Color panel:
+  background default plaster, text default black on light / white on dark; 40 above, 120 below). Nothing on the
+  page when nobody has the project. Phones: name with the role under it.
+
+### Changed
+- Admin menu: Team has its own icon (a person with a tie); it used the Users icon.
+- The "+" hover of band titles (Awards, Team) is one shared class, `.plus-title-link` (links.pcss).
+
 ## [0.7.4] - 2026-12-11
 
 ### Fixed

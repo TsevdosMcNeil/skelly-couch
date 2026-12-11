@@ -44,7 +44,7 @@ add_action('init', function () {
         'public' => true,
         'has_archive' => false,
         'rewrite' => ['slug' => 'people', 'with_front' => false],
-        'menu_icon' => 'dashicons-groups',
+        'menu_icon' => 'dashicons-businessperson',   // not dashicons-groups: that is the Users icon
         'menu_position' => 21,
         'supports' => ['title', 'editor', 'thumbnail', 'page-attributes'], // photo = featured image; menu order = order on the People page
         'show_in_rest' => true,
