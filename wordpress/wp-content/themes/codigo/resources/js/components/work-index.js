@@ -4,9 +4,15 @@ import { fetchPage } from '../utils/fetch-page.js';
 /**
  * Work page (app/work.php): the Index bar, the Project grid and the Project list without page reloads.
  *
- * - Index bar (views/blocks/index-bar.blade.php): hovering it opens View, Sort and Filter together (.is-expanded);
- *   leaving it closes them. Clicking a word opens them and keeps them open, or closes them (Figma recording: a click
- *   on "Filter" closes); on touch screens only the click works. Keyboard: tabbing in opens, Esc closes.
+ * - Index bar (views/blocks/index-bar.blade.php): hovering one of the words (View, Sort, Filter) opens the three
+ *   lists together (.is-expanded); the pointer can then move anywhere over the words and their lists
+ *   (.index-bar__menus, as tall as the longest list) and they stay open; a moment after it leaves that area they close.
+ *   Choosing something in them (a sort, a sector, a sub-sector, Clear) keeps them open until a word is clicked, Esc is
+ *   pressed or the page is clicked elsewhere (Pablo: "when it clicks on any of them they stay"); choosing a view
+ *   closes them. Clicking a word opens them and keeps them open, or closes them (Figma recording: a click on
+ *   "Filter" closes); on touch screens only clicks work. Keyboard: tabbing in opens, Esc closes.
+ *   (0.8.1: before, the whole white strip opened them, and as they closed the projects moved back under the pointer,
+ *   which could open them again.)
  *   The open lists push the projects down so they stay visible (George): at the top of the page the projects move
  *   only as far as the lists need (they start 250 from the top, Figma); with the bar stuck to the top they move by
  *   the whole height the lists add. CSS does the movement (margin under the bar, --index-gap).
@@ -21,6 +27,9 @@ import { fetchPage } from '../utils/fetch-page.js';
 const BAR = '[data-index-bar]';
 const REGION = '[data-work-region]';
 const ROW = '[data-work-region="list"] .wp-block-post';
+const AREA = '.index-bar__menus';     // the words and their lists
+const TITLE = '.index-bar__label';    // a word: View, Sort, Filter
+const CLOSE_DELAY = 250;              // ms after the pointer leaves the area
 
 export function initWorkIndex(doc = document) {
   if (!doc.querySelector(`${BAR}, ${REGION}`)) return null;
@@ -28,7 +37,8 @@ export function initWorkIndex(doc = document) {
   const root = doc.documentElement;
   const bar = () => doc.querySelector(BAR);
   let controller = null;
-  let held = null;   // 'open': opened by a click, stays open · 'closed': closed by a click while hovered
+  let held = null;   // 'open': opened by a click or a choice, stays open · 'closed': closed by a click while hovered
+  let closeTimer = 0;
 
   // Marks the bar's place in the page, to tell whether the bar is stuck to the top
   let marker = null;
@@ -71,21 +81,44 @@ export function initWorkIndex(doc = document) {
     b.style.setProperty('--index-gap', `${Math.max(0, stuck ? area - closed : area - open)}px`);
   }
 
-  const isHovered = (b) => b.matches(':hover');
+  // Over the words and their lists (a little margin, so a list's edge doesn't close them)
+  function inArea(b, x, y) {
+    const r = b.querySelector(AREA)?.getBoundingClientRect();
+    return !!r && x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12;
+  }
+  const isHovered = (b) => !!b.querySelector(AREA)?.matches(':hover');
 
-  doc.addEventListener('pointerover', (event) => {
-    if (event.pointerType === 'touch') return;
-    const b = event.target.closest?.(BAR);
-    if (!b || b.contains(event.relatedTarget)) return;
-    if (held !== 'closed' && !b.classList.contains('is-expanded')) setOpen(true);
-  });
+  function cancelClose() {
+    clearTimeout(closeTimer);
+    closeTimer = 0;
+  }
 
-  doc.addEventListener('pointerout', (event) => {
+  function closeSoon() {
+    if (closeTimer) return;
+    closeTimer = setTimeout(() => {
+      closeTimer = 0;
+      const b = bar();
+      if (b && held !== 'open' && !b.querySelector(':focus-visible')) setOpen(false);
+    }, CLOSE_DELAY);
+  }
+
+  // Positions, not enter / leave events: the bar is replaced after every choice and grows while it opens
+  doc.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch') return;
-    const b = event.target.closest?.(BAR);
-    if (!b || b.contains(event.relatedTarget)) return;
-    if (held === 'closed') held = null;
-    if (held !== 'open' && !b.querySelector(':focus-visible')) setOpen(false);
+    const b = bar();
+    if (!b) return;
+    const inside = inArea(b, event.clientX, event.clientY);
+    if (!inside && held === 'closed') held = null;   // clicked shut: a word opens them again once the pointer has left
+    if (b.classList.contains('is-expanded')) {
+      if (inside || held === 'open') cancelClose();
+      else closeSoon();
+    } else if (held !== 'closed' && event.target.closest?.(`${BAR} ${TITLE}`)) {
+      setOpen(true);
+    }
+  }, { passive: true });
+
+  root.addEventListener('pointerleave', () => {
+    if (bar()?.classList.contains('is-expanded') && held !== 'open') closeSoon();
   });
 
   doc.addEventListener('focusin', (event) => {
@@ -102,6 +135,7 @@ export function initWorkIndex(doc = document) {
     const b = event.key === 'Escape' ? bar() : null;
     if (!b || !b.classList.contains('is-expanded')) return;
     held = isHovered(b) ? 'closed' : null;
+    cancelClose();
     setOpen(false);
     if (b.contains(event.target)) {
       (event.target.closest('.index-bar__menu')?.querySelector('.index-bar__label') || b.querySelector('.index-bar__label'))?.focus();
@@ -189,8 +223,15 @@ export function initWorkIndex(doc = document) {
     if (label) {
       const open = bar().classList.contains('is-expanded');
       held = open ? 'closed' : 'open';
+      cancelClose();
       setOpen(!open);
       return;
+    }
+
+    // Anywhere else on the page: kept-open lists close
+    if (!event.target.closest(BAR) && held === 'open') {
+      held = null;
+      setOpen(false);
     }
 
     const more = event.target.closest('[data-work-region="grid"] .wp-block-query-pagination-next');
@@ -206,12 +247,16 @@ export function initWorkIndex(doc = document) {
     if (url.origin !== location.origin || url.pathname !== location.pathname) return;
     event.preventDefault();
 
-    // Choosing a view closes the lists (Figma); other choices keep them as they are
+    // Choosing a view closes the lists (Figma); any other choice in them keeps them open
+    const inBar = link.closest(BAR);
     if (link.hasAttribute('data-work-view') || link.closest('.work-view-switch')) {
       held = null;
+      cancelClose();
       setOpen(false);
+    } else if (inBar) {
+      held = 'open';
+      cancelClose();
     }
-    const inBar = link.closest(BAR);
     const focusIndex = inBar && doc.activeElement === link ? [...inBar.querySelectorAll('a[data-work-link]')].indexOf(link) : -1;
     go(url.href, { focusIndex });
   });

@@ -1,10 +1,12 @@
 {{--
   Index bar — View · Sort · Filter for the Work page (app/Blocks/IndexBar.php, menus from App\work_menus()).
-  Each word is a button that opens the lists (they also open on hover: components/work-index.js); each choice is a
-  link to the Work page with that state in the address. The Filter's fourth column ("Clear" and the chosen sector's
-  sub-sectors) shows once a sector is chosen. In the editor the lists are always open and the bar doesn't stick.
+  Each word is a button that opens the lists (hovering a word opens them too: components/work-index.js); each choice
+  is a link to the Work page with that state in the address. .index-bar__menus is the area that keeps them open.
+  The Filter's fourth column ("Clear" and the chosen sector's sub-sectors) shows once a sector is chosen. In the
+  editor the lists are always open and the bar doesn't stick.
 --}}
 <nav {{ $attributes->class(['index-bar', 'is-preview' => $block->preview]) }} data-surface="light" aria-label="{{ __('Projects: view, sort and filter', 'sage') }}" @unless ($block->preview) data-index-bar @endunless>
+  <div class="index-bar__menus">
   @foreach ($menus as $menu)
     <div class="index-bar__menu index-bar__menu--{{ $menu['key'] }}">
       @if ($menu['key'] === 'sub')
@@ -30,4 +32,5 @@
       </div>
     </div>
   @endforeach
+  </div>
 </nav>

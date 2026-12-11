@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.8.1] - 2026-12-11
+
+### Fixed
+- Work page, Index bar: the lists open only when a word (View, Sort, Filter) is hovered, no longer anywhere along the
+  white strip. Once open, the pointer can move over the words and all the lists without closing them; they close a
+  moment after it leaves. As they closed, the projects moved back under the pointer and could open them again: that
+  flicker is gone.
+- Choosing a sort, a sector, a sub-sector or Clear keeps the lists open (to choose more) until a word is clicked, Esc
+  is pressed or the page is clicked elsewhere. Choosing a view still closes them.
+
 ## [0.8.0] - 2026-12-11
 
 ### Added
