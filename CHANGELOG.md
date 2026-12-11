@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.7.2] - 2026-12-11
+
+### Changed
+- Awards block: the heading is now a link, by default to the Practice page's awards (/practice/#awards); a "Heading
+  link" field can point it elsewhere. On hover it slides right 40 at 1920 and the site's drawn "+" fades in where it
+  started (as the "Plus on hover" button, Figma AwardsTitle prototype), keeping its white colour on the blue band.
+  Phones and reduced motion: no slide, no "+".
+
 ## [0.7.1] - 2026-12-11
 
 ### Added

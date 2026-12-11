@@ -9,6 +9,8 @@ use Log1x\AcfComposer\Builder;
  * Awards (Figma: Project Page Type A, the blue "Awards" band): the awards linked to this project (post type `award`,
  * field "Project"), newest year first and, within a year, in the order set by dragging in the admin list.
  * Year on the left (only on its first row) · award at 338 (771 wide) · result at 1293; all Large Body.
+ * The heading is a link (default: the Practice page's awards, /practice/#awards); on hover it slides right and a
+ * drawn "+" fades in where it started, like the "Plus on hover" button (Figma: AwardsTitle prototype).
  * Put it in a Section (blue in the Figma): the Section gives the band and its padding. Nothing shows on the page
  * when the project has no awards. The Practice page layout ("Selected Awards", by year, "See more", Archive) will be a
  * second style of this block.
@@ -48,7 +50,21 @@ class Awards extends Block
 
         return [
             'heading' => get_field('heading') ?: __('Awards', 'sage'),
+            'link' => $this->link(),
             'years' => $post_id ? $this->byYear($post_id) : [],
+        ];
+    }
+
+    /**
+     * The heading's link: the "Heading link" field, or the Practice page's awards.
+     */
+    private function link(): array
+    {
+        $link = get_field('heading_link');
+
+        return [
+            'url' => is_array($link) && ! empty($link['url']) ? $link['url'] : home_url('/practice/#awards'),
+            'target' => is_array($link) ? ($link['target'] ?? '') : '',
         ];
     }
 
@@ -88,6 +104,11 @@ class Awards extends Block
                 'label' => 'Heading',
                 'placeholder' => 'Awards',
                 'instructions' => 'Empty = “Awards”. The awards come from Awards in the admin menu (field “Project”).',
+            ])
+            ->addLink('heading_link', [
+                'label' => 'Heading link',
+                'instructions' => 'Where the heading goes. Empty = the Practice page’s awards (/practice/#awards).',
+                'return_format' => 'array',
             ]);
 
         return $fields->build();

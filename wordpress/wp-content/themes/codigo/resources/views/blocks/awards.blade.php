@@ -1,10 +1,13 @@
 {{--
-  Awards — this project's awards by year (app/Blocks/Awards.php). A table: the year heads its rows (rowspan), then
+  Awards — this project's awards by year (app/Blocks/Awards.php). The heading links to the Practice page's awards.
+  A table: the year heads its rows (rowspan), then
   award and result. Nothing on the page when there are none; a note in the editor.
 --}}
 @if ($years || $block->preview)
   <div {{ $attributes->class(['awards']) }}>
-    <h2 class="awards__heading">{{ $heading }}</h2>
+    <h2 class="awards__heading">
+      <a class="awards__link" href="{{ $link['url'] }}" @if ($link['target']) target="{{ $link['target'] }}" rel="noopener" @endif>{{ $heading }}</a>
+    </h2>
 
     @if ($years)
       <table class="awards__table">
