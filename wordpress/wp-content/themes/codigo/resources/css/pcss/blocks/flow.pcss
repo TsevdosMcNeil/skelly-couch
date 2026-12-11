@@ -64,6 +64,10 @@
 /* Images fill their space (unless the editor gave them a width); so do videos and embeds (16:9 etc. from core's
    responsive-embeds wrapper) */
 .flow .wp-block-image:not(.is-resized) img { width: 100%; }
+/* Every Image block, in or out of the flow: a linked picture sits on the bottom of its line like an unlinked one
+   (core makes the link inline-block on the baseline, which left a descender gap above the caption). Unlayered,
+   like core's rule. */
+figure.wp-block-image a:has(> img) { vertical-align: bottom; }
 .flow .wp-block-video video, .flow .wp-block-embed__wrapper iframe { width: 100%; }
 .flow .wp-block-embed { max-width: none; }
 

@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.6.6] - 2026-12-11
+
+### Fixed
+- Image blocks with a link (everywhere): the caption sat lower than under an unlinked image (a gap under the
+  picture, about 7 at 1920). The link now sits on the bottom of its line like the picture does, so the caption is
+  the same distance from the picture in all cases.
+
 ## [0.6.5] - 2026-12-11
 
 ### Changed
