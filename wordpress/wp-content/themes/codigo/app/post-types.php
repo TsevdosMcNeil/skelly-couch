@@ -8,6 +8,8 @@
 
 namespace App;
 
+// Priority 0: before ACF builds its field groups (acf/init runs at init 5), so the Codigo Theme settings can list
+// these post types (Related → "Post types with Related").
 add_action('init', function () {
     register_post_type('project', [
         'labels' => [
@@ -70,7 +72,7 @@ add_action('init', function () {
         'menu_position' => 22,
         'supports' => ['title', 'page-attributes'],
     ]);
-});
+}, 0);
 
 /**
  * "Full name" placeholder for team members.

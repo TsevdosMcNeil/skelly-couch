@@ -24,6 +24,9 @@ class Related extends Field
         foreach (\App\related_post_types() as $type) {
             $location = $location ? $location->or('post_type', '==', $type) : $fields->setLocation('post_type', '==', $type);
         }
+        if (! $location) {
+            $fields->setLocation('post_type', '==', 'sc_none');   // no type ticked in the settings: the panel shows nowhere
+        }
 
         $labels = implode(' or ', array_column(\App\related_types(), 'label'));
 
@@ -36,7 +39,7 @@ class Related extends Field
             ])
             ->addRepeater('related_items', [
                 'label' => 'Cards',
-                'instructions' => 'Empty: two cards are chosen for you (News: the latest posts in the same categories; projects: the latest projects). One or two cards sit side by side; three or more become a carousel. Drag the rows to reorder them.',
+                'instructions' => 'Empty: two cards are chosen for you (News: the latest posts in the same categories; other types: the latest of the same kind; pages: none, so nothing shows). One or two cards sit side by side; three or more become a carousel. Drag the rows to reorder them.',
                 'button_label' => 'Add a card',
                 'layout' => 'table',
             ])

@@ -9,7 +9,8 @@
  *
  * - Cards picked by hand: one or two sit side by side (Figma), three or more become a carousel (components/carousel).
  * - None picked: automatic, two cards. News: the latest posts sharing a category (topped up with the latest posts);
- *   projects: the latest projects. A new type takes the latest of its own kind unless it says otherwise.
+ *   projects and other types: the latest of their own kind; pages: none (no section without picked cards).
+ * - Which post types have Related: ticked in the settings (related_types()).
  * - "Show the Related section" (on by default) hides it on one post.
  * - Settings per post type (Appearance → Codigo Theme settings → Related, one box per type; related_settings()): the
  *   title, the band colour and the title colour of the section at the end of that type's pages, and the colour of
@@ -23,21 +24,90 @@
 namespace App;
 
 /**
- * Post types that have Related cards, and how they look and fill themselves. Add a line for a new type and it gets
- * its own box in the settings and the Related panel on its pages:
- * - label: above the card title; plural: the settings box ("Related on Projects");
- * - colour: default card top; band / title_colour: default band and "Related" colours on its pages (palette slugs;
- *   Figma: News Single Page slate + white, Project Page Type B off-white + black);
- * - auto: the automatic cards, 'terms' (with a taxonomy) or 'latest'.
+ * Post types that have Related: the ones ticked in Codigo Theme settings → Related → "Post types with Related"
+ * (News posts and Projects until that is saved), each with its defaults (related_type_defaults()). A ticked type gets
+ * the Related section at the end of its pages, the Related panel in its editor, its own settings box, and its posts
+ * can be picked as cards.
  *
  * @return array<string, array{label: string, plural: string, colour: string, band: string, title_colour: string, auto: string, taxonomy?: string}>
  */
 function related_types(): array
 {
-    return apply_filters('sc/related_types', [
+    $types = [];
+    foreach (related_enabled() as $type) {
+        $types[$type] = related_type_defaults($type);
+    }
+
+    return apply_filters('sc/related_types', $types);
+}
+
+/**
+ * The ticked post types. Read straight from the option (ACF stores it as options_related_types), because the field
+ * groups ask for it while ACF is still building them. Never saved: News posts and Projects.
+ *
+ * @return string[]
+ */
+function related_enabled(): array
+{
+    $saved = get_option('options_related_types', false);
+    $types = $saved === false ? ['post', 'project'] : (array) maybe_unserialize($saved);
+
+    return array_values(array_filter(array_map('strval', $types), 'post_type_exists'));
+}
+
+/**
+ * Post types that can have Related (the choices in the settings): every public type but media.
+ *
+ * @return array<string, string> type => plural name
+ */
+function related_available_types(): array
+{
+    $types = [];
+    foreach (get_post_types(['public' => true], 'objects') as $type => $object) {
+        if ($type !== 'attachment') {
+            $types[$type] = $type === 'post' ? __('News posts', 'sage') : $object->labels->name;
+        }
+    }
+
+    return $types;
+}
+
+/**
+ * A post type's Related defaults:
+ * - label: above the card title; plural: its settings box;
+ * - colour: default card top; band / title_colour: default band and title colours on its pages (palette slugs;
+ *   Figma: News Single Page slate + white, Project Page Type B off-white + black; other types slate + white);
+ * - auto: the automatic cards when none are picked: 'terms' (posts sharing a term of `taxonomy`, topped up with the
+ *   latest), 'latest', or 'none' (pages: Related shows only with cards picked by hand).
+ *
+ * @return array{label: string, plural: string, colour: string, band: string, title_colour: string, auto: string, taxonomy?: string}
+ */
+function related_type_defaults(string $type): array
+{
+    $known = [
         'post' => ['label' => __('News', 'sage'), 'plural' => __('News posts', 'sage'), 'colour' => 'slate', 'band' => 'slate', 'title_colour' => 'white', 'auto' => 'terms', 'taxonomy' => 'category'],
         'project' => ['label' => __('Project', 'sage'), 'plural' => __('Projects', 'sage'), 'colour' => 'blue', 'band' => 'off-white', 'title_colour' => 'black', 'auto' => 'latest'],
-    ]);
+        'page' => ['label' => __('Page', 'sage'), 'plural' => __('Pages', 'sage'), 'colour' => 'plaster', 'band' => 'slate', 'title_colour' => 'white', 'auto' => 'none'],
+    ];
+    if (isset($known[$type])) {
+        return $known[$type];
+    }
+
+    $object = get_post_type_object($type);
+    $defaults = [
+        'label' => $object ? $object->labels->singular_name : ucfirst($type),
+        'plural' => $object ? $object->labels->name : ucfirst($type),
+        'colour' => 'blue',
+        'band' => 'slate',
+        'title_colour' => 'white',
+        'auto' => 'latest',
+    ];
+    if (is_object_in_taxonomy($type, 'category')) {
+        $defaults['auto'] = 'terms';
+        $defaults['taxonomy'] = 'category';
+    }
+
+    return $defaults;
 }
 
 /**
@@ -51,7 +121,7 @@ function related_settings(string $type): array
     static $cache = [];
 
     if (! isset($cache[$type])) {
-        $defaults = related_types()[$type] ?? ['colour' => 'blue', 'band' => 'slate', 'title_colour' => 'white'];
+        $defaults = related_types()[$type] ?? related_type_defaults($type);
         $saved = function_exists('get_field') ? (array) get_field("related_{$type}", 'option') : [];
         $pick = fn (string $key, string $default) => ! empty($saved[$key]) ? (string) $saved[$key] : $default;
 
@@ -219,6 +289,10 @@ function related(int $post_id): ?array
  */
 function related_auto(int $post_id, string $type, array $settings): array
 {
+    if (($settings['auto'] ?? '') === 'none') {
+        return [];
+    }
+
     $base = [
         'post_type' => $type,
         'post_status' => 'publish',

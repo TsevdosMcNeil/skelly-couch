@@ -87,22 +87,31 @@ class ThemeSettings extends Field
                 'step' => 1,
             ])
 
-            // Related (app/related.php): one box per post type listed in related_types(). Each post can still change
-            // the band, title colour and card colours in its own Related panel.
+            // Related (app/related.php): the post types that have it, then one box per ticked type (each box shows
+            // when its type is ticked). Each post can still change the band, title colour and card colours in its own
+            // Related panel.
             ->addTab('related', ['label' => 'Related'])
-            ->addMessage('related_intro', 'The “Related” section at the end of each page type, and the colour of each type’s cards wherever they show. Each page can change these in its own Related panel.', [
-                'label' => '',
+            ->addCheckbox('related_types', [
+                'label' => 'Post types with Related',
+                'instructions' => 'Ticked types get the “Related” section at the end of their pages and the Related panel in their editor, and their posts can be picked as cards. Save to update the editors. Pages: the section shows only where cards are picked.',
+                'choices' => \App\related_available_types(),
+                'default_value' => ['post', 'project'],
+                'layout' => 'horizontal',
+                'return_format' => 'value',
             ]);
 
-        foreach (\App\related_types() as $type => $settings) {
+        foreach (\App\related_available_types() as $type => $plural) {
+            $settings = \App\related_type_defaults($type);
             $fields
                 ->addGroup("related_{$type}", [
-                    'label' => sprintf('%s', $settings['plural']),
+                    'label' => sprintf('Related on %s', $plural),
+                    'instructions' => 'The section at the end of these pages, and the colour of their cards wherever they show.',
                     'layout' => 'block',
                 ])
+                    ->conditional('related_types', '==', $type)
                     ->addText('title', [
                         'label' => 'Title',
-                        'instructions' => sprintf('Shown beside the cards at the end of %s.', strtolower($settings['plural'])),
+                        'instructions' => 'Shown beside the cards.',
                         'default_value' => 'Related',
                         'placeholder' => 'Related',
                     ])

@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.7.8] - 2026-12-11
+
+### Added
+- Codigo Theme settings → Related → "Post types with Related": tick the post types that have Related (every public
+  type: News posts, Pages, Projects, Team, and any new custom post type). A ticked type gets the section at the end of
+  its pages, the Related panel in its editor and its own settings box (the box shows as soon as the type is ticked),
+  and its posts can be picked as cards. Default: News posts and Projects. Pages show the section only where cards
+  are picked; other new types pick the latest of their kind (or the same categories, if they use categories).
+
+### Changed
+- Custom post types are registered first on `init` (priority 0), so ACF can list them when it builds the settings.
+
 ## [0.7.7] - 2026-12-11
 
 ### Changed
