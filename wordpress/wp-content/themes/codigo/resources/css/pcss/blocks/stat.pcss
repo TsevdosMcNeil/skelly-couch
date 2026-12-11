@@ -33,3 +33,37 @@
   .wp-block-column.is-style-title-top { padding: 30px 0; }
   .wp-block-column.is-style-title-top > :first-child { position: static; margin-bottom: 30px; }
 }
+
+/*
+ * "Stat (label box)" and "Stats row" (Figma: Project Page Type B "Impact", Careers — Engineering "32 Employees").
+ * Stat (label box) = core Group (stack): the number (Headings 56/58, Count up style) and, 24 under it, its label
+ * (Body 18/22) in a box as wide as its text, padding 15 / 20 at 1920. The box is the label paragraph's background
+ * (Color panel), so the same block is a blue box on a white page or a white box on a blue panel; a padding set in
+ * the label's Dimensions panel still wins (inline).
+ * Stats row = core Group (Row, wrapping): stats side by side, each as wide as its content, 105 apart (149 inside a
+ * "Side panel"); in a Chapter or Section it starts at 970 like the text. Phones: two per row.
+ */
+.wp-block-group.is-stat-box { display: flex; flex-direction: column; align-items: flex-start; gap: calc(24 * var(--u)); }
+.wp-block-group.is-stat-box > * { margin: 0; }
+.wp-block-group.is-stat-box > p:not(.is-style-count-up) {
+  padding: calc(15 * var(--u)) calc(20 * var(--u));
+  font-size: var(--text-body); line-height: var(--lh-body);
+}
+
+.wp-block-group.is-stats-row {
+  display: flex; flex-wrap: wrap; align-items: flex-start;
+  gap: calc(40 * var(--u)) calc(105 * var(--u));
+}
+.wp-block-group.is-stats-row > * { margin: 0; }
+:is(.flow, .flow > .acf-innerblocks-container) > .wp-block-group.is-stats-row {
+  margin-left: var(--half); margin-right: var(--margin);
+}
+.wp-block-group.is-style-side-panel .wp-block-group.is-stats-row { column-gap: calc(149 * var(--u)); }
+
+@media (max-width: 820px) {
+  .wp-block-group.is-stat-box { gap: 12px; }
+  .wp-block-group.is-stat-box > p:not(.is-style-count-up) { padding: 10px 14px; }
+  .wp-block-group.is-stats-row,
+  .wp-block-group.is-style-side-panel .wp-block-group.is-stats-row { gap: 24px 16px; }
+  .wp-block-group.is-stats-row > * { flex: 0 0 calc(50% - 8px); }
+}

@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.7.0] - 2026-12-11
+
+### Added
+- Group variation "Stat (label box)" (Figma: Project Page Type B "Impact", Careers "32 Employees"): a number that
+  counts up (Headings size, "Count up" style) with its label 24 under it in a coloured box (Body, padding 15 / 20 at
+  1920, as wide as its text). The number's colour and the box's background and text colours are picked in the Color
+  panel: blue box with white text on white pages, white box with blue text on a blue panel.
+- Group variation "Stats row": "Stat (label box)" items side by side, each as wide as its content, 105 apart (149
+  inside a "Side panel"); in a Chapter or Section it starts at 970 like the text. Phones: two per row.
+- Group style "Side panel": a coloured panel (Color panel) from 809 at 1920 to the right edge of the screen, its
+  content at 970, 27 from the top and 78 from the bottom, blocks 83 apart. Full width on phones.
+- Heading style "Plus title": the site's drawn "+" before the heading ("+ Impact"), 18 wide and 20 from the text at
+  Large Body; scales with the heading.
+
 ## [0.6.6] - 2026-12-11
 
 ### Fixed

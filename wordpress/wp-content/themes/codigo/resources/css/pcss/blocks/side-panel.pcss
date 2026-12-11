@@ -1,0 +1,41 @@
+/*
+ * Group "Side panel" and Heading "Plus title" (Figma: Project Page Type B, the blue "+ Impact" panel).
+ *
+ * Side panel: a core Group with a background colour (Color panel) running from 809 at 1920 to the right edge of the
+ * screen. Its content starts at 970 like the text, 27 below the panel's top and 78 above its bottom; the blocks inside
+ * are 83 apart (title → Stats row). A padding set in the Group's Dimensions panel still wins (inline).
+ * Plus title: the site's drawn "+" (bars a quarter of its size, as "Plus on hover") before the heading, 18 wide and
+ * 20 from the text at Large Body (.54em / .59em, so it scales with the heading), centred on its first line.
+ *
+ * Imported WITHOUT a cascade layer: it overrides core Group CSS (e.g. the padding WordPress gives Groups with a
+ * background) and flow.pcss.
+ */
+.wp-block-group.is-style-side-panel {
+  padding: calc(27 * var(--u)) calc(97 * var(--u)) calc(78 * var(--u)) calc(161 * var(--u));
+}
+:is(.flow, .flow > .acf-innerblocks-container) > .wp-block-group.is-style-side-panel {
+  margin-left: calc(809 * var(--u)); margin-right: 0; max-width: none;
+}
+.wp-block-group.is-style-side-panel > * { margin-block: 0; max-width: none; }
+.wp-block-group.is-style-side-panel > * + * { margin-top: calc(83 * var(--u)); }
+
+.wp-block-heading.is-style-plus-title {
+  --plus-size: .54em;
+  --plus-gap: .59em;
+  --plus-stroke: calc(var(--plus-size) / 4);
+  position: relative;
+  padding-left: calc(var(--plus-size) + var(--plus-gap));
+}
+.wp-block-heading.is-style-plus-title::before {
+  content: ""; position: absolute; left: 0; top: calc((1lh - var(--plus-size)) / 2);
+  width: var(--plus-size); height: var(--plus-size);
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% var(--plus-stroke) no-repeat,
+    linear-gradient(currentColor, currentColor) center / var(--plus-stroke) 100% no-repeat;
+}
+
+@media (max-width: 820px) {
+  .wp-block-group.is-style-side-panel { padding: 30px var(--gutter) 40px; }
+  :is(.flow, .flow > .acf-innerblocks-container) > .wp-block-group.is-style-side-panel { margin-left: 0; }
+  .wp-block-group.is-style-side-panel > * + * { margin-top: 30px; }
+}
