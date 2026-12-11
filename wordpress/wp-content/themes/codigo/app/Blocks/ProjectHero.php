@@ -6,8 +6,9 @@ use Log1x\AcfComposer\Block;
 use Log1x\AcfComposer\Builder;
 
 /**
- * Project hero: blue band with the S+C mark, project name (the post title) and subtitle,
- * then the full-width hero image.
+ * Project hero: a band with the S+C mark, project name (the post title) and subtitle, then the full-width hero image.
+ * The band's colours are in the Color panel: Background (default blue, Figma Project Page Type A; white for Type B)
+ * and Text (default white on dark backgrounds, black on light ones). The subtitle is the text colour at 40%.
  */
 class ProjectHero extends Block
 {
@@ -39,11 +40,16 @@ class ProjectHero extends Block
         'multiple' => false,
         'reusable' => false,
         'jsx' => false,
+        'color' => ['background' => true, 'text' => true, 'gradients' => false, 'link' => false],
     ];
 
     public function with(): array
     {
+        $theme = \App\block_theme($this->block, 'blue');
+
         return [
+            'theme' => $theme,
+            'surface' => \App\theme_surface($theme),
             'title' => get_the_title($this->post_id),
             'subtitle' => get_field('subtitle'),
             'image' => (int) get_field('hero_image'),

@@ -29,7 +29,6 @@
   :root {
     --u: calc(100vw / 1920);
 
-    --sc-blue-soft: #7f91b5;   /* subtitle on blue (not a Figma variable) */
     --sc-blue-bright: #1e4db2; /* CTA hover */
 
     --lh-body: 1.2222;

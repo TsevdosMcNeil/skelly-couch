@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.7.6] - 2026-12-11
+
+### Added
+- Project Hero: Color panel (background and text), so a project can open on white (Figma: Project Page — Type B).
+  Blue stays the default. The subtitle is now the text colour at 40%: the same soft blue on blue, grey on white.
+- Section: Dimensions → Padding (top and bottom), replacing the usual 40 above / 120 below. Values in vw scale with
+  the design (120 at 1920 = 6.25vw; 0 = flush), e.g. no padding under the Type B "+ Impact" panel so the photo below
+  touches it.
+- Image (and Embed, Video): "Align center" = centred, 1243 wide at 1920 (Figma Type B staircase). Phones: between
+  the margins, like the other widths.
+
+### Changed
+- Awards: an award can belong to several projects ("Project" now takes more than one; usually one, more when a
+  project has several pages, e.g. two versions). Older awards with a single project keep working. The Awards admin
+  list shows every linked project.
+
 ## [0.7.5] - 2026-12-11
 
 ### Added

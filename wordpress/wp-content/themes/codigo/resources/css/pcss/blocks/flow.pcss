@@ -3,7 +3,7 @@
  *
  * Text blocks (Paragraph, Heading, List, Buttons, plain Table) sit in the right half of the grid, 460 wide at 1920.
  * An Image, Embed (YouTube, Vimeo…) or Video on its own: no alignment = right half (770) · Wide = between the page
- * margins (1560) · Full = edge to edge.
+ * margins (1560) · Full = edge to edge · Align center = centred, 1243 wide (Figma: Project Page Type B, staircase).
  * Columns and Grids sit between the page margins with the 20px gutter; whatever is inside fills its column.
  *
  * The inner blocks are children of .flow > .acf-innerblocks-container (ACF adds it on the front end and in the
@@ -12,7 +12,8 @@
  * This file is imported WITHOUT a cascade layer: it overrides WordPress's core block CSS (Columns, Table,
  * Button…), which is unlayered and would otherwise win over anything in a layer.
  *
- * Rhythm (at 1920): 80 between blocks, 1.45em between paragraphs, 120 at the end.
+ * Rhythm (at 1920): 80 between blocks, 1.45em between paragraphs, 120 at the end. A Section's Dimensions → Padding
+ * (top / bottom, inline) replaces its 40 / 120.
  */
 .section { padding: calc(40 * var(--u)) 0 var(--sp-120); }
 .chapter__body { padding: var(--sp-80) 0 var(--sp-120); }
@@ -60,6 +61,7 @@
 }
 :is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video).alignwide { margin-left: var(--margin); margin-right: var(--margin); max-width: none; width: auto; }
 :is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video).alignfull { margin-left: 0; margin-right: 0; max-width: none; width: auto; }
+:is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video).aligncenter { margin-left: auto; margin-right: auto; max-width: none; width: calc(1243 * var(--u)); display: block; text-align: left; }
 
 /* Images fill their space (unless the editor gave them a width); so do videos and embeds (16:9 etc. from core's
    responsive-embeds wrapper) */
@@ -147,6 +149,7 @@ figure.wp-block-image a:has(> img) { vertical-align: bottom; }
   .section, .chapter__body { padding-bottom: 60px; }
   .section.is-position-center { padding-block: 30px; }
   :is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video):not(.alignfull) { margin-left: var(--margin); }
+  :is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video).aligncenter { margin-right: var(--margin); width: auto; }
   :is(.flow, .flow > .acf-innerblocks-container) > * + * { margin-top: 40px; }
   .wp-block-columns.is-style-grid-split { grid-template-columns: 1fr; gap: 30px; }
   :is(.flow, .flow > .acf-innerblocks-container) > :is(h1, h2, h3, h4, h5, h6) + .wp-block-columns.is-style-grid-split { margin-top: 40px; }

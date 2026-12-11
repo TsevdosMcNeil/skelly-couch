@@ -9,7 +9,8 @@ use Log1x\AcfComposer\Field;
  * Award data (post type `award`, app/post-types.php). The award itself is the title ("RIBA South Award",
  * "World Architecture Festival, Completed Buildings: Retrofit").
  *
- * Shown by the Awards block (app/Blocks/Awards.php) on the linked project, newest year first, in the order set by
+ * Shown by the Awards block (app/Blocks/Awards.php) on the linked project (or projects: usually one, more when a
+ * project has several pages, e.g. two versions), newest year first, in the order set by
  * dragging in the admin list. "Archive" is for the Practice page (George: "a list of old awards they want to
  * mention, presented in one large list"); projects list every award, archived or not.
  */
@@ -41,11 +42,14 @@ class Award extends Field
                 'required' => 1,
                 'wrapper' => ['width' => 75],
             ])
+            // Saved as a list of ids; awards saved before 0.7.6 hold a single id (both are read: Awards block,
+            // award_project_name())
             ->addPostObject('project', [
                 'label' => 'Project',
-                'instructions' => 'The project’s page. The award shows in that project’s Awards block.',
+                'instructions' => 'The project’s page. The award shows in that project’s Awards block. Usually one; add more when the project has several pages.',
                 'post_type' => ['project'],
                 'allow_null' => 1,
+                'multiple' => 1,
                 'return_format' => 'id',
                 'ui' => 1,
                 'wrapper' => ['width' => 50],

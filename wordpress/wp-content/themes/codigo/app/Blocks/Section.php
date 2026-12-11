@@ -32,6 +32,10 @@ class Section extends Block
         'color' => ['background' => true, 'text' => false, 'gradients' => false, 'link' => false],
         // Dimensions → Minimum height (e.g. 75vh for the homepage introduction and closing call to action)
         'dimensions' => ['minHeight' => true],
+        // Dimensions → Padding, top and bottom only (the sides belong to the grid): replaces the usual 40 above /
+        // 120 below, e.g. 0 below so a Side panel touches the image under it (Figma: Project Page Type B, "+ Impact").
+        // Values in vw scale like the design: 120 at 1920 = 6.25vw.
+        'spacing' => ['padding' => ['top', 'bottom']],
         // Toolbar: content at the top (default), centre or bottom of the section, useful with a minimum height.
         // ACF Composer adds the class is-position-{top|center|bottom} (flow.pcss)
         'alignContent' => true,

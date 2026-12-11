@@ -113,13 +113,32 @@ add_action('pre_get_posts', function (\WP_Query $query) {
 });
 
 /**
- * An award's project name: the linked project's title, or the "Project name" field for projects without a page.
+ * An award's project name: the linked projects' titles (comma-separated when there are several), or the "Project
+ * name" field for projects without a page. Plain text (titles decoded), ready to escape.
  */
 function award_project_name(int $award_id): string
 {
-    $project = (int) get_post_meta($award_id, 'project', true);
+    $projects = award_projects($award_id);
+    if (! $projects) {
+        return (string) get_post_meta($award_id, 'project_name', true);
+    }
 
-    return $project ? get_the_title($project) : (string) get_post_meta($award_id, 'project_name', true);
+    return implode(', ', array_map(
+        fn ($id) => html_entity_decode(get_the_title($id), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+        $projects,
+    ));
+}
+
+/**
+ * An award's linked project ids. The "Project" field holds a list (0.7.6) or, for older awards, one id.
+ *
+ * @return int[]
+ */
+function award_projects(int $award_id): array
+{
+    $value = get_post_meta($award_id, 'project', true);
+
+    return array_values(array_filter(array_map('intval', (array) maybe_unserialize($value))));
 }
 
 /**

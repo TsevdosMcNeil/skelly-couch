@@ -7,7 +7,7 @@ use Log1x\AcfComposer\Builder;
 
 /**
  * Awards (Figma: Project Page Type A, the blue "Awards" band): the awards linked to this project (post type `award`,
- * field "Project"), newest year first and, within a year, in the order set by dragging in the admin list.
+ * field "Project", which can hold several projects), newest year first and, within a year, in the order set by dragging in the admin list.
  * Year on the left (only on its first row) · award at 338 (771 wide) · result at 1293; all Large Body.
  * The heading is a link (default: the Practice page's awards, /practice/#awards); on hover it slides right and a
  * drawn "+" fades in where it started, like the "Plus on hover" button (Figma: AwardsTitle prototype).
@@ -82,7 +82,12 @@ class Awards extends Block
             'post_type' => 'award',
             'post_status' => 'publish',
             'numberposts' => -1,
-            'meta_query' => [['key' => 'project', 'value' => $project]],
+            // "Project" holds a list of ids (serialized: "123" in quotes), or one id for awards saved before 0.7.6
+            'meta_query' => [
+                'relation' => 'OR',
+                ['key' => 'project', 'value' => '"'.$project.'"', 'compare' => 'LIKE'],
+                ['key' => 'project', 'value' => (string) $project],
+            ],
             'meta_key' => 'year',
             'orderby' => ['meta_value_num' => 'DESC', 'menu_order' => 'ASC', 'title' => 'ASC'],
             // Our order exactly (the ordering plugin only sets menu_order, which is used here)
