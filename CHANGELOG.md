@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.7.7] - 2026-12-11
+
+### Changed
+- Codigo Theme settings → Related: one box per post type with Related (News posts, Projects; a new type gets its own
+  box when it is added to `related_types()`). Each box sets the title, background colour and title colour of the
+  section at the end of that type's pages, and the colour of that type's cards wherever they show. Defaults from
+  Figma: News posts slate + white, Projects off-white + black (Project Page Type B); cards News slate, Project blue.
+  A page can still change them in its own Related panel. The old single title / background / title colour settings
+  are no longer read: check the new boxes once after updating.
+- A card on its type's default colour that matches the band turns off-white, or plaster on an off-white band.
+
 ## [0.7.6] - 2026-12-11
 
 ### Added

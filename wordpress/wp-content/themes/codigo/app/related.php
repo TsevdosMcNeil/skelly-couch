@@ -11,25 +11,59 @@
  * - None picked: automatic, two cards. News: the latest posts sharing a category (topped up with the latest posts);
  *   projects: the latest projects. A new type takes the latest of its own kind unless it says otherwise.
  * - "Show the Related section" (on by default) hides it on one post.
- * - Colours are palette swatches (ACF button groups, swatches()): the band, the "Related" title, and each card's top
- *   (default per post type). The card's text turns white or black to suit its colour. A card left on its type's
- *   default that is the band's own colour (News on the slate band) turns off-white, as in the Figma.
+ * - Settings per post type (Appearance → Codigo Theme settings → Related, one box per type; related_settings()): the
+ *   title, the band colour and the title colour of the section at the end of that type's pages, and the colour of
+ *   that type's cards wherever they show. A post can change the band, title colour and card colours in its own
+ *   Related panel.
+ * - Colours are palette swatches (ACF button groups, swatches()). The card's text turns white or black to suit its
+ *   colour. A card left on its type's default that is the band's own colour (News on the slate band) turns
+ *   off-white, as in the Figma (plaster on an off-white band).
  */
 
 namespace App;
 
 /**
- * Post types that have Related cards, and how their cards look and fill themselves. Add a line for a new type:
- * label (above the card title), colour (default card top, a palette slug), auto ('terms' with a taxonomy, or 'latest').
+ * Post types that have Related cards, and how they look and fill themselves. Add a line for a new type and it gets
+ * its own box in the settings and the Related panel on its pages:
+ * - label: above the card title; plural: the settings box ("Related on Projects");
+ * - colour: default card top; band / title_colour: default band and "Related" colours on its pages (palette slugs;
+ *   Figma: News Single Page slate + white, Project Page Type B off-white + black);
+ * - auto: the automatic cards, 'terms' (with a taxonomy) or 'latest'.
  *
- * @return array<string, array{label: string, colour: string, auto: string, taxonomy?: string}>
+ * @return array<string, array{label: string, plural: string, colour: string, band: string, title_colour: string, auto: string, taxonomy?: string}>
  */
 function related_types(): array
 {
     return apply_filters('sc/related_types', [
-        'post' => ['label' => __('News', 'sage'), 'colour' => 'slate', 'auto' => 'terms', 'taxonomy' => 'category'],
-        'project' => ['label' => __('Project', 'sage'), 'colour' => 'blue', 'auto' => 'latest'],
+        'post' => ['label' => __('News', 'sage'), 'plural' => __('News posts', 'sage'), 'colour' => 'slate', 'band' => 'slate', 'title_colour' => 'white', 'auto' => 'terms', 'taxonomy' => 'category'],
+        'project' => ['label' => __('Project', 'sage'), 'plural' => __('Projects', 'sage'), 'colour' => 'blue', 'band' => 'off-white', 'title_colour' => 'black', 'auto' => 'latest'],
     ]);
+}
+
+/**
+ * A post type's Related settings (its box in Codigo Theme settings → Related), each falling back to the type's
+ * defaults in related_types(): title, band, title_colour, card (palette slugs).
+ *
+ * @return array{title: string, band: string, title_colour: string, card: string}
+ */
+function related_settings(string $type): array
+{
+    static $cache = [];
+
+    if (! isset($cache[$type])) {
+        $defaults = related_types()[$type] ?? ['colour' => 'blue', 'band' => 'slate', 'title_colour' => 'white'];
+        $saved = function_exists('get_field') ? (array) get_field("related_{$type}", 'option') : [];
+        $pick = fn (string $key, string $default) => ! empty($saved[$key]) ? (string) $saved[$key] : $default;
+
+        $cache[$type] = [
+            'title' => $pick('title', __('Related', 'sage')),
+            'band' => $pick('band', $defaults['band']),
+            'title_colour' => $pick('title_colour', $defaults['title_colour']),
+            'card' => $pick('card', $defaults['colour']),
+        ];
+    }
+
+    return $cache[$type];
 }
 
 /** @return string[] */
@@ -142,25 +176,28 @@ function related(int $post_id): ?array
         return null;
     }
 
-    // The band, and its title: the post's colours, else the settings'. A post that changes only the band gets black or
-    // white text to suit it (the default title colour is chosen for the default band).
+    // The band, and its title: the post's colours, else its post type's settings. A post that changes only the band
+    // gets black or white text to suit it (the default title colour is chosen for the default band).
+    $settings = related_settings($type);
     $ownBackground = get_field('related_background', $post_id);
-    $background = palette_hex($ownBackground ?: setting('related_background')) ?? '#626c77';
-    $color = palette_hex(get_field('related_title_colour', $post_id) ?: ($ownBackground ? null : setting('related_title_colour')))
+    $background = palette_hex($ownBackground ?: $settings['band']) ?? '#626c77';
+    $color = palette_hex(get_field('related_title_colour', $post_id) ?: ($ownBackground ? null : $settings['title_colour']))
         ?? contrast_text($background);
 
     return [
-        'title' => (string) setting('related_title'),
+        'title' => $settings['title'],
         'background' => $background,
         'color' => $color,
         'surface' => contrast_text($background) === '#ffffff' ? 'dark' : 'light',
         'carousel' => count($cards) > 2,
         'cards' => array_map(function ($card) use ($types, $background) {
             $type = get_post_type($card['id']);
-            $top = palette_hex($card['colour'] ?: setting("related_card_{$type}") ?: $types[$type]['colour']) ?? '#233f7c';
-            // A default colour that matches the band would make the card's top disappear: off-white instead
+            $top = palette_hex($card['colour'] ?: related_settings($type)['card']) ?? '#233f7c';
+            // A default colour that matches the band would make the card's top disappear: off-white instead (plaster
+            // on an off-white band)
             if (! $card['colour'] && strcasecmp($top, $background) === 0) {
-                $top = palette_hex('off-white') ?? '#f7f7f2';
+                $offWhite = palette_hex('off-white') ?? '#f7f7f2';
+                $top = strcasecmp($background, $offWhite) === 0 ? (palette_hex('plaster') ?? '#d6d6c7') : $offWhite;
             }
 
             return [

@@ -124,7 +124,7 @@ wordpress/wp-content/themes/*
 
 
 ## Ignore seed files
-wordpress/wp-content/themes/codigo/scripts/*.php
+wordpress/wp-content/themes/codigo/scripts/
 
 # -------------------------
 # BEGIN Whitelisted Files

@@ -7,7 +7,7 @@ use Log1x\AcfComposer\Field;
 
 /**
  * "Related" panel under the content of every post type listed in App\related_types() (posts and projects for now):
- * the cards at the end of the page (app/related.php, partials/related). Empty fields use the defaults in
+ * the cards at the end of the page (app/related.php, partials/related). Empty fields use this post type's defaults in
  * Appearance → Codigo Theme settings → Related.
  */
 class Related extends Field
@@ -52,17 +52,17 @@ class Related extends Field
                 ])
                 ->addButtonGroup('related_colour', \App\swatches([
                     'label' => 'Card colour',
-                    'instructions' => 'Empty: the default for its type (settings).',
+                    'instructions' => 'Empty: the default for its type (Codigo Theme settings → Related).',
                 ]))
             ->endRepeater()
             ->addButtonGroup('related_background', \App\swatches([
                 'label' => 'Background colour',
-                'instructions' => 'Empty: the default (settings; Slate).',
+                'instructions' => 'Empty: the default for this page type (Codigo Theme settings → Related).',
             ]))
             ->conditional('related_show', '==', '1')
             ->addButtonGroup('related_title_colour', \App\swatches([
                 'label' => 'Title colour',
-                'instructions' => 'The colour of “Related”. Empty: the default (settings; White).',
+                'instructions' => 'The colour of the title. Empty: the default for this page type (Codigo Theme settings → Related).',
             ]))
             ->conditional('related_show', '==', '1');
 

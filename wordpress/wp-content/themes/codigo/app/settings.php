@@ -14,9 +14,7 @@ const SETTINGS = [
     'default_image' => 0,
     'news_page' => 0,
     'news_featured' => 3,
-    'related_title' => 'Related',
-    'related_background' => 'slate',
-    'related_title_colour' => 'white',
+    // Related: one box per post type, read with related_settings() (app/related.php), defaults in related_types()
 ];
 
 /**

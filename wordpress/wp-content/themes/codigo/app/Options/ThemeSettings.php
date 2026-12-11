@@ -87,35 +87,43 @@ class ThemeSettings extends Field
                 'step' => 1,
             ])
 
-            // Defaults of the Related cards at the end of posts and projects (app/related.php); each post can change them
+            // Related (app/related.php): one box per post type listed in related_types(). Each post can still change
+            // the band, title colour and card colours in its own Related panel.
             ->addTab('related', ['label' => 'Related'])
-            ->addText('related_title', [
-                'label' => 'Title',
-                'instructions' => 'Shown beside the cards.',
-                'default_value' => 'Related',
-                'placeholder' => 'Related',
-            ])
-            ->addButtonGroup('related_background', \App\swatches([
-                'label' => 'Background colour',
-                'instructions' => 'Default: Slate.',
-                'default_value' => 'slate',
-                'allow_null' => 0,
-            ]))
-            ->addButtonGroup('related_title_colour', \App\swatches([
-                'label' => 'Title colour',
-                'instructions' => 'The colour of “Related”. Default: White.',
-                'default_value' => 'white',
-                'allow_null' => 0,
-            ]));
+            ->addMessage('related_intro', 'The “Related” section at the end of each page type, and the colour of each type’s cards wherever they show. Each page can change these in its own Related panel.', [
+                'label' => '',
+            ]);
 
-        // One default card colour per post type with Related cards
         foreach (\App\related_types() as $type => $settings) {
-            $fields->addButtonGroup("related_card_{$type}", \App\swatches([
-                'label' => sprintf('Card colour: %s', $settings['label']),
-                'instructions' => sprintf('The top of every “%s” card, unless the card has its own. The text turns white or black to suit it.', $settings['label']),
-                'default_value' => $settings['colour'],
-                'allow_null' => 0,
-            ]));
+            $fields
+                ->addGroup("related_{$type}", [
+                    'label' => sprintf('%s', $settings['plural']),
+                    'layout' => 'block',
+                ])
+                    ->addText('title', [
+                        'label' => 'Title',
+                        'instructions' => sprintf('Shown beside the cards at the end of %s.', strtolower($settings['plural'])),
+                        'default_value' => 'Related',
+                        'placeholder' => 'Related',
+                    ])
+                    ->addButtonGroup('band', \App\swatches([
+                        'label' => 'Background colour',
+                        'default_value' => $settings['band'],
+                        'allow_null' => 0,
+                    ]))
+                    ->addButtonGroup('title_colour', \App\swatches([
+                        'label' => 'Title colour',
+                        'instructions' => 'The colour of the title.',
+                        'default_value' => $settings['title_colour'],
+                        'allow_null' => 0,
+                    ]))
+                    ->addButtonGroup('card', \App\swatches([
+                        'label' => sprintf('Card colour: %s', $settings['label']),
+                        'instructions' => sprintf('The top of every “%s” card, on any page, unless the card has its own colour. The text turns white or black to suit it.', $settings['label']),
+                        'default_value' => $settings['colour'],
+                        'allow_null' => 0,
+                    ]))
+                ->endGroup();
         }
 
         return $fields->build();
