@@ -1,4 +1,5 @@
 import { reducedMotion } from '../utils/motion.js';
+import { fetchPage } from '../utils/fetch-page.js';
 
 /**
  * News page without page reloads (app/news.php): the Filter's categories and the grid's page numbers are ordinary
@@ -50,9 +51,7 @@ export function initNewsList(doc = document) {
     controller = new AbortController();
     doc.documentElement.classList.add('is-news-loading');
     try {
-      const response = await fetch(href, { signal: controller.signal, credentials: 'same-origin' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const next = await fetchPage(href, controller.signal);
       swap(next);
       if (push) history.pushState({ news: true }, '', href);
       if (scrollTo) doc.querySelector(scrollTo)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });

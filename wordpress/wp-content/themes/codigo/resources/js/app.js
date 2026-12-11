@@ -14,6 +14,7 @@ import { initAperture } from './components/aperture.js';
 import { initComments } from './components/comments.js';
 import { initReveal } from './components/reveal.js';
 import { initNewsList } from './components/news-list.js';
+import { initWorkIndex } from './components/work-index.js';
 import { initTeam } from './components/team.js';
 
 const ready = (fn) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn());
@@ -31,6 +32,7 @@ ready(() => {
   // Related: three or more cards scroll sideways (partials/related)
   document.querySelectorAll('[data-related-carousel]').forEach(initCarousel);
   initNewsList(document);   // News page: Filter and page numbers without reloads
+  initWorkIndex(document);  // Work page: Index bar, Project grid and Project list without reloads
   initCountUps(document.querySelectorAll('.is-style-count-up'));
   document.querySelectorAll('[data-phases]').forEach(initPhases);
   document.querySelectorAll('[data-team]').forEach(initTeam);

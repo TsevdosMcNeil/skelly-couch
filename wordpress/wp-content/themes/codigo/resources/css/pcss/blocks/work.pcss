@@ -1,0 +1,216 @@
+/*
+ * Work page (Figma: Project Page — Grid / List; app/work.php): Index bar (ACF block), Project grid and Project list
+ * (core Query Loop variations), the image that follows the cursor over the list (components/work-index.js).
+ * Sizes at 1920.
+ *
+ * Imported WITHOUT a cascade layer: core's Query, Post Template and Pagination CSS is unlayered.
+ */
+
+/* ---------- Index bar: View · Sort · Filter at 970 / 1128 / 1287, sticky ---------- */
+
+/* Registered, so components/work-index.js can read them in px */
+@property --index-area { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --index-height { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+.index-bar {
+  --index-area: calc(250 * var(--u));     /* the projects start 250 from the top (Figma) */
+  --index-height: calc(126 * var(--u));   /* the white strip: as tall as the menu's bar, so it covers the S+C mark */
+  --index-ease: cubic-bezier(.65, 0, .35, 1);
+  --index-time: .45s;
+  position: sticky; top: var(--wp-admin--admin-bar--height, 0px); z-index: 40;
+  display: flex; align-items: flex-start;
+  min-height: var(--index-height);
+  /* the space under it; while the lists are open, components/work-index.js sets --index-gap so the projects are
+     pushed down only as far as needed (George: "Filter pushes the images of the projects down") */
+  margin: 0 0 var(--index-gap, calc(var(--index-area) - var(--index-height)));
+  padding: calc(17 * var(--u)) 0 0 var(--half);
+  background: var(--color-white); color: var(--color-black);
+  transition: margin-bottom var(--index-time) var(--index-ease);
+}
+.index-bar__marker { display: block; height: 0; }
+
+.index-bar__menu { flex: 0 0 auto; margin: 0; }
+.index-bar__menu--view,
+.index-bar__menu--sort { width: calc(159 * var(--u)); }
+.index-bar__menu--filter { width: calc(238 * var(--u)); }    /* its sub-sectors at 1525 */
+
+/* The words: Large Body, on the S+C mark's line (as the Page title) */
+.index-bar__head { margin: 0; font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead); white-space: nowrap; }
+.index-bar__label { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+/* "Clear": Body, on the words' baseline */
+.index-bar__clear { font-size: var(--text-body); letter-spacing: 0; color: inherit; text-decoration: none; opacity: .4; transition: opacity .25s; }
+.index-bar__clear:is(:hover, :focus-visible) { opacity: 1; }
+
+/* The lists: closed, they take no room; opening, they unroll downwards and the bar grows with them */
+.index-bar__drop { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--index-time) var(--index-ease); }
+.index-bar__clip { min-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear var(--index-time); }
+.index-bar__menu--sub .index-bar__head { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear var(--index-time); }
+
+.index-bar__list,
+.index-bar__empty {
+  margin: 0; padding: calc(26 * var(--u)) var(--gutter) calc(22 * var(--u)) 0; list-style: none;
+  font-size: var(--text-body); line-height: calc(22.6 * var(--u)); letter-spacing: 0;
+}
+.index-bar__list li { margin: 0; }
+.index-bar__list li::before { content: none; }
+.index-bar__list a { color: inherit; text-decoration: none; transition: opacity .25s; }
+/* The one in use black, the others faded; nothing chosen in Filter: all black. Sub-sectors are faded until chosen. */
+.index-bar__list.has-choice a { opacity: .4; }
+.index-bar__list a:is(:hover, :focus-visible),
+.index-bar__list li.is-current a { opacity: 1; }
+.index-bar__menu--filter li.is-current a::after { content: " +"; }
+
+/* Open: hovered or clicked (components/work-index.js: .is-expanded), always in the editor, on hover without JS */
+:is(.index-bar.is-expanded, .index-bar.is-preview, .index-bar:not(.is-ready):is(:hover, :focus-within)) .index-bar__drop { grid-template-rows: 1fr; }
+:is(.index-bar.is-expanded, .index-bar.is-preview, .index-bar:not(.is-ready):is(:hover, :focus-within)) :is(.index-bar__clip, .index-bar__menu--sub .index-bar__head) {
+  opacity: 1; visibility: visible; transition: opacity .3s ease .05s, visibility 0s;
+}
+
+/* Editor: in the page's flow, not stuck */
+.index-bar.is-preview { position: relative; top: auto; }
+
+/* While the next state loads */
+.is-work-loading [data-work-region] { opacity: .5; transition: opacity .2s; }
+.is-work-loading-more .is-work-grid .wp-block-query-pagination { opacity: .5; }
+
+/* ---------- Project grid: 950 | 455 | 475 · 475 | 930 | 475 · 475 | 455 | 950 · 475 | 930 | 475, edge to edge ---------- */
+
+.wp-block-query.is-work-grid { margin: 0; }
+.wp-block-query.is-work-grid:not(:has(.wp-block-query-pagination)) { padding-bottom: var(--sp-120); }
+
+/* Four columns, the outer ones 20 wider so the side tiles reach the screen's edge (George); the big tile takes two */
+.is-work-grid .wp-block-post-template {
+  display: grid; grid-template-columns: 475fr 455fr 455fr 475fr; align-items: start;
+  gap: calc(32 * var(--u)) var(--gutter); margin: 0; padding: 0; list-style: none;
+}
+.is-work-grid .wp-block-post { --h: 455; position: relative; min-width: 0; margin: 0; }
+.is-work-grid .wp-block-post:is(:nth-child(12n + 1), :nth-child(12n + 5), :nth-child(12n + 9), :nth-child(12n + 11)) { --h: 930; grid-column: span 2; }
+
+.is-work-grid .wp-block-post > * { margin: 0; }
+.is-work-grid .wp-block-post-featured-image { height: calc(var(--h) * var(--u)); overflow: hidden; }
+.is-work-grid .wp-block-post-featured-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.is-work-grid .wp-block-post:is(:hover, :focus-within) .wp-block-post-featured-image img { transform: scale(1.03); }
+/* No image at all: a plaster block keeps the tile */
+.is-work-grid .wp-block-post:not(:has(> .wp-block-post-featured-image))::before { content: ""; display: block; height: calc(var(--h) * var(--u)); background: var(--color-plaster); }
+
+.is-work-grid .wp-block-post-title { margin-top: calc(13 * var(--u)); font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: 0; font-weight: 400; }
+/* Tiles at the left edge: the name starts at the gutter */
+.is-work-grid .wp-block-post:nth-child(3n + 1) .wp-block-post-title { padding-left: var(--gutter); }
+.is-work-grid .wp-block-post-title a { color: inherit; text-decoration: none; }
+.is-work-grid .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; }   /* the whole tile */
+
+/* "View more work": an off-white band 174 tall, the words at 970, Large Body; on hover as "Plus on hover"
+   (links.pcss): the words slide right and turn bright blue while a drawn "+" fades in where they started */
+.is-work-grid .wp-block-query-pagination {
+  display: flex; align-items: center; min-height: calc(174 * var(--u)); margin: calc(69 * var(--u)) 0 0;
+  padding: 0 var(--margin) 0 var(--half); background: var(--color-off-white);
+  font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead);
+}
+.is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next {
+  --plus-size: .55em; --plus-gap: .62em; --plus-stroke: calc(var(--plus-size) / 4);
+  position: relative; display: inline-block; margin: 0; color: inherit; text-decoration: none;
+  transition: color .35s ease, transform .35s ease;
+}
+.is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next::before {
+  content: ""; position: absolute; right: 100%; top: .3em; margin-right: var(--plus-gap);
+  width: var(--plus-size); height: var(--plus-size);
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% var(--plus-stroke) no-repeat,
+    linear-gradient(currentColor, currentColor) center / var(--plus-stroke) 100% no-repeat;
+  opacity: 0; transition: opacity .35s ease;
+}
+.is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next:is(:hover, :focus-visible) {
+  color: var(--sc-blue-bright); transform: translateX(calc(var(--plus-size) + var(--plus-gap)));
+}
+.is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next:is(:hover, :focus-visible)::before { opacity: 1; }
+
+/* ---------- Project list: Project 180 · Year 495 · Location 654 · Sector 970 · Lead Architect 1287 ---------- */
+
+.wp-block-query.is-work-list {
+  --work-cols: calc(315 * var(--u)) calc(159 * var(--u)) calc(316 * var(--u)) calc(317 * var(--u)) minmax(0, 1fr);
+  --work-row: var(--color-blue);   /* the hovered row (the recording's blue looks more violet: to confirm with George) */
+  margin: 0; padding: calc(20 * var(--u)) 0 calc(63 * var(--u));
+}
+
+/* Column titles: faded; the sorted one blue with ↓ / ↑ */
+.work-list-head { display: grid; grid-template-columns: var(--work-cols); margin: 0 0 calc(40 * var(--u)); padding: 0 var(--margin); }
+.work-list-head > p { margin: 0; padding-right: var(--gutter); font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: 0; }
+.work-list-head a { color: rgb(0 0 0 / .3); text-decoration: none; transition: color .25s; }
+.work-list-head a:is(:hover, :focus-visible) { color: var(--color-black); }
+.work-list-head .is-sorted a { color: var(--color-blue); }
+
+.is-work-list .wp-block-post-template { margin: 0; padding: 0; list-style: none; }
+/* A row: 42 tall, edge to edge; hovered, it turns blue at once and fades back slowly (a trail behind the cursor) */
+.is-work-list .wp-block-post {
+  position: relative; display: grid; grid-template-columns: var(--work-cols); align-items: baseline;
+  margin: 0; padding: calc(10 * var(--u)) var(--margin);
+  font-size: var(--text-body); line-height: var(--lh-body);
+  transition: background-color .35s ease-out, color .35s ease-out;
+}
+.is-work-list .wp-block-post > * {
+  min-width: 0; margin: 0; padding-right: var(--gutter);
+  font-size: inherit; line-height: inherit; letter-spacing: 0; font-weight: 400;
+  transition: color .35s ease-out;
+}
+.is-work-list .wp-block-post-title a { color: inherit; text-decoration: none; }
+.is-work-list .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; }   /* the whole row */
+
+/* The sorted column's cells: blue */
+.is-work-list[data-sorted="title"] .work-col-title,
+.is-work-list[data-sorted="year"] .work-col-year,
+.is-work-list[data-sorted="location"] .work-col-location,
+.is-work-list[data-sorted="sector"] .work-col-sector,
+.is-work-list[data-sorted="architect"] .work-col-architect { color: var(--color-blue); }
+
+.is-work-list .wp-block-post:is(:hover, :focus-within) { background-color: var(--work-row); color: var(--color-white); transition-duration: .1s; }
+.is-work-list .wp-block-post:is(:hover, :focus-within) > * { color: inherit; transition-duration: .1s; }
+
+/* "View project grid": at 970, Large Body (Button "Plus on hover") */
+.is-work-list .work-view-switch { margin: calc(110 * var(--u)) var(--margin) 0 var(--half); }
+
+/* Nothing in the chosen sector */
+:is(.is-work-grid, .is-work-list) .wp-block-query-no-results { margin: 0; padding: var(--sp-60) var(--margin) var(--sp-120) var(--half); }
+:is(.is-work-grid, .is-work-list) .wp-block-query-no-results p { margin: 0; font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead); }
+
+/* ---------- The image that follows the cursor over the list (components/work-index.js) ---------- */
+.work-thumb { position: fixed; left: 0; top: 0; z-index: 45; pointer-events: none; opacity: 0; transition: opacity .2s ease; will-change: transform; }
+.work-thumb.is-shown { opacity: 1; }
+.work-thumb img { display: block; width: auto; height: auto; max-width: calc(300 * var(--u)); max-height: calc(300 * var(--u)); }
+
+/* ---------- Editor ---------- */
+.editor-styles-wrapper .is-work-list .wp-block-post-title a::after,
+.editor-styles-wrapper .is-work-grid .wp-block-post-title a::after { content: none; }
+
+/* ---------- Phones (no design): the bar beside the S+C mark; two tiles a row; Project + Year ---------- */
+@media (max-width: 820px) {
+  .index-bar { --index-area: 110px; --index-height: 76px; flex-wrap: wrap; padding: 12px var(--gutter) 0 76px; }
+  .index-bar__menu--view,
+  .index-bar__menu--sort,
+  .index-bar__menu--filter { width: auto; margin-right: 22px; }
+  .index-bar__menu--sub { flex-basis: 100%; }
+  .index-bar__menu--sub .index-bar__head { line-height: 1; }
+  .index-bar__list, .index-bar__empty { padding: 12px 0 16px; line-height: 1.5; }
+
+  .is-work-grid .wp-block-post-template { grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 30px var(--gutter); }
+  .is-work-grid .wp-block-post-featured-image,
+  .is-work-grid .wp-block-post:not(:has(> .wp-block-post-featured-image))::before { height: auto; aspect-ratio: 1; }
+  .is-work-grid .wp-block-post-title { margin-top: 8px; }
+  .is-work-grid .wp-block-post:nth-child(3n + 1) .wp-block-post-title { padding-left: 0; }
+  .is-work-grid .wp-block-post:is(:nth-child(12n + 1), :nth-child(12n + 5), :nth-child(12n + 9), :nth-child(12n + 11)) .wp-block-post-title { padding: 0 var(--gutter); }
+  .is-work-grid .wp-block-query-pagination { min-height: 110px; margin-top: 40px; padding: 0 var(--gutter); }
+  .is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next:is(:hover, :focus-visible) { transform: none; }
+  .is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next::before { content: none; }
+
+  .wp-block-query.is-work-list { --work-cols: minmax(0, 1fr) auto; padding: 0 0 60px; }
+  .work-list-head { margin-bottom: 16px; }
+  :is(.work-list-head > .work-sort-location, .work-list-head > .work-sort-sector, .work-list-head > .work-sort-architect),
+  .is-work-list :is(.work-col-location, .work-col-sector, .work-col-architect) { display: none; }
+  .work-list-head > .work-sort-year, .is-work-list .work-col-year { padding-right: 0; }
+  .is-work-list .work-view-switch { margin: 40px var(--gutter) 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .index-bar, .index-bar__drop { transition: none; }
+  .is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next { transition: color .35s ease; }
+  .is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next:is(:hover, :focus-visible) { transform: none; }
+  .is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next::before { display: none; }
+}

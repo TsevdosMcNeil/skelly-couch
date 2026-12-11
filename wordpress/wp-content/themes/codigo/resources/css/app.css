@@ -26,6 +26,7 @@
 @import "./pcss/blocks/statements.pcss";
 @import "./pcss/blocks/news.pcss";
 @import "./pcss/blocks/news-list.pcss";
+@import "./pcss/blocks/work.pcss";
 @import "./pcss/blocks/home-page.pcss";
 @import "./pcss/blocks/chapter.pcss";
 @import "./pcss/blocks/contents.pcss";

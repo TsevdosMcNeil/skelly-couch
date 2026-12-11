@@ -1,0 +1,634 @@
+<?php
+
+/**
+ * The Work page (Figma: Project Page — Grid / List): a normal Page built from blocks, at /work/ (template
+ * "Blocks only"). The projects' own pages stay at /work/<project>/ (post type `project`, app/post-types.php).
+ *
+ * - Index bar (ACF block, app/Blocks/IndexBar.php): "View · Sort · Filter", sticky at the top. Hovering it opens the
+ *   three lists together and pushes the projects down so they stay visible (George). Filter = one sector, refined by
+ *   any number of its sub-sectors.
+ * - Project grid (core Query Loop variation, query.scWork = 'grid'): 12 at a time, one big and two small tiles a
+ *   row, the big one moving left → middle → right → middle; "View more work" adds the next 12.
+ * - Project list (core Query Loop variation, query.scWork = 'list'): every project, one row each (Project, Year,
+ *   Location, Sector, Lead Architect); the column titles sort; the hovered row turns blue and the project's image
+ *   follows the cursor (components/work-index.js).
+ * - Everything is in the address, so it can be linked to and works without JavaScript:
+ *   /work/?view=list&sort=year-desc&sector=arts-culture&sub=museum,gallery. Only the view in use is rendered.
+ *   components/work-index.js follows the links without reloading the page.
+ *
+ * Project data: taxonomies Sector (hierarchical: the Filter's sectors, their children are the sub-sectors) and
+ * Architect (Lead Architect); fields Year and Location ("Project details", app/Fields/ProjectDetails.php, post meta
+ * `year`, `location`); "Featured" = the order set by dragging in the Projects list (menu order).
+ * Look: pcss/blocks/work.pcss.
+ */
+
+namespace App;
+
+/** The views the Index bar can offer (Sites and Collaborations come later). */
+const WORK_VIEWS = ['grid' => 'Grid', 'list' => 'List'];
+
+/** The Sort menu (Figma). "title" / "year" are also the list's Project / Year columns. */
+const WORK_SORTS = ['featured' => 'Featured', 'title' => 'A–Z', 'title-desc' => 'Z–A', 'year-desc' => 'Newest–Oldest', 'year' => 'Oldest–Newest'];
+
+/** The list's columns: what each sorts by, and its title. */
+const WORK_COLUMNS = ['title' => 'Project', 'year' => 'Year', 'location' => 'Location', 'sector' => 'Sector', 'architect' => 'Lead Architect'];
+
+/*
+|--------------------------------------------------------------------------
+| Data: taxonomies, fields in the REST API (block bindings), "Featured" order, the grid image
+|--------------------------------------------------------------------------
+| Not in the address bar on their own (query_var / rewrite off): /work/?sector=… is the Work page's filter, not a
+| term archive. They are "publicly queryable" only because the Post Terms block prints nothing for other taxonomies;
+| a term's own address (?taxonomy=sector&term=…) goes to the filtered Work page (below).
+*/
+add_action('init', function () {
+    $common = [
+        'public' => true,
+        'publicly_queryable' => true,
+        'query_var' => false,
+        'rewrite' => false,
+        'show_in_rest' => true,
+        'show_admin_column' => true,
+        'show_in_nav_menus' => false,
+        'show_tagcloud' => false,
+    ];
+
+    register_taxonomy('sector', ['project'], $common + [
+        'hierarchical' => true,
+        'labels' => [
+            'name' => __('Sectors', 'sage'),
+            'singular_name' => __('Sector', 'sage'),
+            'all_items' => __('All Sectors', 'sage'),
+            'parent_item' => __('Sector (leave empty for a sector; choose one for a sub-sector)', 'sage'),
+            'parent_item_colon' => __('Sector:', 'sage'),
+            'add_new_item' => __('Add New Sector', 'sage'),
+            'edit_item' => __('Edit Sector', 'sage'),
+            'search_items' => __('Search Sectors', 'sage'),
+            'not_found' => __('No sectors found', 'sage'),
+            'menu_name' => __('Sectors', 'sage'),
+        ],
+        'description' => __('The Work page’s Filter: the sectors, and under each its sub-sectors (e.g. Arts + Culture → Museum, Gallery, Theatre).', 'sage'),
+    ]);
+
+    register_taxonomy('architect', ['project'], $common + [
+        'hierarchical' => false,
+        'labels' => [
+            'name' => __('Architects', 'sage'),
+            'singular_name' => __('Architect', 'sage'),
+            'all_items' => __('All Architects', 'sage'),
+            'add_new_item' => __('Add New Architect', 'sage'),
+            'new_item_name' => __('New Architect name', 'sage'),
+            'edit_item' => __('Edit Architect', 'sage'),
+            'search_items' => __('Search Architects', 'sage'),
+            'separate_items_with_commas' => __('Separate architects with commas', 'sage'),
+            'choose_from_most_used' => __('Choose from the architects used most', 'sage'),
+            'not_found' => __('No architects found', 'sage'),
+            'menu_name' => __('Architects', 'sage'),
+        ],
+        'description' => __('The lead architect, shown in the Work page’s list.', 'sage'),
+    ]);
+
+    // Year and Location for the list's cells (core/post-meta block bindings need them in the REST API)
+    foreach (['year', 'location'] as $key) {
+        register_post_meta('project', $key, ['type' => 'string', 'single' => true, 'show_in_rest' => true]);
+    }
+
+    // "Featured" = the order set by dragging in the Projects list; the Order box lets it be typed too
+    add_post_type_support('project', 'page-attributes');
+}, 0);
+
+/**
+ * A project without a featured image shows its Project Hero image (saved as post meta), then the default image
+ * from the theme settings (app/settings.php, priority 10). Front end only, like the default image.
+ */
+add_filter('post_thumbnail_id', function ($id, $post) {
+    if ($id || is_admin() || (function_exists('wp_is_serving_rest_request') && wp_is_serving_rest_request())) {
+        return $id;
+    }
+
+    $post = get_post($post);
+    if (! $post || $post->post_type !== 'project') {
+        return $id;
+    }
+
+    $hero = (int) get_post_meta($post->ID, 'hero_image', true);
+
+    return $hero && wp_attachment_is_image($hero) ? $hero : $id;
+}, 5, 2);
+
+/*
+|--------------------------------------------------------------------------
+| The state in the address: view, sort, sector, sub-sectors
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * What the Work page shows, from the address. Unknown values are ignored.
+ *
+ * @return array{view: string, sort: string, sector: string, sub: string[]}
+ */
+function work_state(): array
+{
+    static $state = null;
+
+    if ($state !== null) {
+        return $state;
+    }
+
+    $get = fn (string $key) => isset($_GET[$key]) ? sanitize_text_field(wp_unslash((string) $_GET[$key])) : '';
+
+    $view = $get('view');
+    $view = isset(WORK_VIEWS[$view]) ? $view : 'grid';
+
+    $sort = $get('sort');
+    $sort = work_sort_valid($sort) ? $sort : '';
+
+    $sector = '';
+    $sub = [];
+    $term = $get('sector') !== '' ? get_term_by('slug', sanitize_title($get('sector')), 'sector') : null;
+    if ($term instanceof \WP_Term && ! $term->parent) {
+        $sector = $term->slug;
+        $children = wp_list_pluck(work_subsectors($term->term_id), 'slug');
+        $sub = array_values(array_intersect($children, array_map('sanitize_title', explode(',', $get('sub')))));
+    }
+
+    return $state = ['view' => $view, 'sort' => $sort, 'sector' => $sector, 'sub' => $sub];
+}
+
+/** Is this a sort the page knows? ("featured", or a column, optionally "-desc") */
+function work_sort_valid(string $sort): bool
+{
+    return $sort === 'featured' || isset(WORK_COLUMNS[preg_replace('/-desc$/', '', $sort)]);
+}
+
+/** Each view's own order when the address names none (Figma: the grid in its featured order, the list by year). */
+function work_default_sort(string $view): string
+{
+    return $view === 'list' ? 'year-desc' : 'featured';
+}
+
+/** The order in use. */
+function work_sort(): string
+{
+    $state = work_state();
+
+    return $state['sort'] ?: work_default_sort($state['view']);
+}
+
+/**
+ * A sort as [what, direction], e.g. 'year-desc' → ['year', 'desc'].
+ *
+ * @return array{0: string, 1: string}
+ */
+function work_sort_parts(string $sort): array
+{
+    return str_ends_with($sort, '-desc') ? [substr($sort, 0, -5), 'desc'] : [$sort, 'asc'];
+}
+
+/** The page the projects are listed on: this page, or /work/. */
+function work_base_url(): string
+{
+    $id = is_page() ? (int) get_queried_object_id() : 0;
+
+    return $id ? (string) get_permalink($id) : home_url('/work/');
+}
+
+/**
+ * The Work page's address for the current state with some of it changed, e.g. work_url(['view' => 'list']).
+ * Defaults are left out; the grid's page number always starts again.
+ */
+function work_url(array $changes = []): string
+{
+    $state = array_merge(work_state(), $changes);
+    $args = [];
+
+    if ($state['view'] !== 'grid') {
+        $args['view'] = $state['view'];
+    }
+    if ($state['sort'] !== '' && $state['sort'] !== work_default_sort($state['view'])) {
+        $args['sort'] = $state['sort'];
+    }
+    if ($state['sector'] !== '') {
+        $args['sector'] = $state['sector'];
+        if ($state['sub']) {
+            $args['sub'] = implode(',', $state['sub']);
+        }
+    }
+
+    return add_query_arg($args, work_base_url());
+}
+
+/*
+|--------------------------------------------------------------------------
+| Sectors and projects
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * The Filter's sectors: top-level Sector terms that have published projects (theirs or their sub-sectors').
+ * In the order of get_terms() (by name, or the ordering plugin's order if it orders Sectors).
+ *
+ * @return \WP_Term[]
+ */
+function work_sectors(): array
+{
+    $terms = get_terms(['taxonomy' => 'sector', 'hide_empty' => false, 'pad_counts' => true]);
+    if (is_wp_error($terms)) {
+        return [];
+    }
+
+    return array_values(array_filter($terms, fn ($term) => ! $term->parent && $term->count > 0));
+}
+
+/**
+ * A sector's sub-sectors that have published projects.
+ *
+ * @return \WP_Term[]
+ */
+function work_subsectors(int $sector_id): array
+{
+    $terms = get_terms(['taxonomy' => 'sector', 'parent' => $sector_id, 'hide_empty' => true]);
+
+    return is_wp_error($terms) ? [] : array_values($terms);
+}
+
+/**
+ * A project's sectors as shown in the list: the top-level sectors (a project in "Museum" shows "Arts + Culture").
+ *
+ * @return string[]
+ */
+function work_sector_names(int $post_id): array
+{
+    $terms = get_the_terms($post_id, 'sector');
+    if (! is_array($terms)) {
+        return [];
+    }
+
+    $names = [];
+    foreach ($terms as $term) {
+        $ancestors = get_ancestors($term->term_id, 'sector', 'taxonomy');
+        $top = $ancestors ? get_term((int) end($ancestors), 'sector') : $term;
+        if ($top instanceof \WP_Term) {
+            $names[$top->term_id] = html_entity_decode($top->name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+    }
+
+    return array_values($names);
+}
+
+/**
+ * A project's terms of a taxonomy, as plain text names.
+ *
+ * @return string[]
+ */
+function work_term_names(int $post_id, string $taxonomy): array
+{
+    $terms = get_the_terms($post_id, $taxonomy);
+
+    return is_array($terms) ? array_map(fn ($t) => html_entity_decode($t->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $terms) : [];
+}
+
+/**
+ * The projects the page shows (filter applied), in the order in use.
+ *
+ * @return int[]
+ */
+function work_ids(): array
+{
+    static $ids = null;
+
+    if ($ids !== null) {
+        return $ids;
+    }
+
+    $state = work_state();
+    $args = [
+        'post_type' => 'project',
+        'post_status' => 'publish',
+        'numberposts' => -1,
+        'fields' => 'ids',
+        'orderby' => ['menu_order' => 'ASC', 'title' => 'ASC'],
+        // Our order exactly (the ordering plugin only sets menu_order, which is used here)
+        'suppress_filters' => true,
+    ];
+    if ($state['sector'] !== '') {
+        $args['tax_query'] = [[
+            'taxonomy' => 'sector',
+            'field' => 'slug',
+            'terms' => $state['sub'] ?: [$state['sector']],
+            'include_children' => true,
+        ]];
+    }
+
+    return $ids = work_sort_ids(array_map('intval', get_posts($args)), work_sort());
+}
+
+/**
+ * Projects in the given order. "featured" keeps the menu order; the others sort by the column, projects without a
+ * value last; equal values by title.
+ *
+ * @param int[] $ids
+ * @return int[]
+ */
+function work_sort_ids(array $ids, string $sort): array
+{
+    [$key, $dir] = work_sort_parts($sort);
+    if ($key === 'featured' || count($ids) < 2) {
+        return $ids;
+    }
+
+    _prime_post_caches($ids, false, true);
+    update_object_term_cache($ids, 'project');
+
+    $plain = fn (string $text) => remove_accents(html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    $rows = array_map(fn ($id) => [
+        'id' => $id,
+        'title' => $plain(get_the_title($id)),
+        'value' => match ($key) {
+            'title' => $plain(get_the_title($id)),
+            'year' => (string) get_post_meta($id, 'year', true),
+            'location' => $plain((string) get_post_meta($id, 'location', true)),
+            'sector' => $plain(implode(', ', work_sector_names($id))),
+            'architect' => $plain(implode(', ', work_term_names($id, 'architect'))),
+            default => '',
+        },
+    ], $ids);
+
+    usort($rows, function ($a, $b) use ($key, $dir) {
+        $emptyA = trim($a['value']) === '';
+        $emptyB = trim($b['value']) === '';
+        if ($emptyA !== $emptyB) {
+            return $emptyA ? 1 : -1;   // no value: last, whichever the direction
+        }
+        $order = $key === 'year' ? ((int) $a['value'] <=> (int) $b['value']) : strnatcasecmp($a['value'], $b['value']);
+        if ($dir === 'desc') {
+            $order = -$order;
+        }
+
+        return $order ?: strnatcasecmp($a['title'], $b['title']);
+    });
+
+    return array_column($rows, 'id');
+}
+
+/*
+|--------------------------------------------------------------------------
+| The Index bar's menus (app/Blocks/IndexBar.php, views/blocks/index-bar.blade.php)
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * The menus as [key, label, items, has_choice], items as [label, url, current]. The Filter's sub-sector column
+ * ("Clear" and the chosen sector's sub-sectors) is 'sub', or null while no sector is chosen.
+ *
+ * @param string[] $views Views to offer (keys of WORK_VIEWS)
+ * @param string[] $sorts Sorts to offer (keys of WORK_SORTS)
+ */
+function work_menus(array $views, array $sorts): array
+{
+    $state = work_state();
+    $sort = work_sort();
+    $menu = fn (string $key, string $label, array $items, ?bool $choice = null) => [
+        'key' => $key,
+        'label' => $label,
+        'items' => $items,
+        'has_choice' => $choice ?? (bool) array_filter(array_column($items, 'current')),
+    ];
+
+    $viewItems = [];
+    foreach (array_intersect(array_keys(WORK_VIEWS), $views) as $view) {
+        // Changing the view keeps the filter; the order goes back to the new view's own unless one was chosen
+        $viewItems[] = ['label' => __(WORK_VIEWS[$view], 'sage'), 'url' => work_url(['view' => $view]), 'current' => $state['view'] === $view, 'view' => true];
+    }
+
+    $sortItems = [];
+    foreach (array_intersect(array_keys(WORK_SORTS), $sorts) as $key) {
+        $sortItems[] = ['label' => __(WORK_SORTS[$key], 'sage'), 'url' => work_url(['sort' => $key]), 'current' => $sort === $key];
+    }
+
+    $sectorItems = [];
+    $chosen = null;
+    foreach (work_sectors() as $term) {
+        $on = $term->slug === $state['sector'];
+        if ($on) {
+            $chosen = $term;
+        }
+        $sectorItems[] = [
+            'label' => html_entity_decode($term->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            // A sector: show it (its sub-sectors start unchosen); the chosen one again: show everything
+            'url' => work_url(['sector' => $on ? '' : $term->slug, 'sub' => []]),
+            'current' => $on,
+        ];
+    }
+
+    $sub = null;
+    if ($chosen) {
+        $items = [];
+        foreach (work_subsectors($chosen->term_id) as $term) {
+            $on = in_array($term->slug, $state['sub'], true);
+            $next = $on ? array_values(array_diff($state['sub'], [$term->slug])) : array_merge($state['sub'], [$term->slug]);
+            $items[] = [
+                'label' => html_entity_decode($term->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'url' => work_url(['sub' => $next]),
+                'current' => $on,
+            ];
+        }
+        // Sub-sectors are faded until chosen (Figma), even while none is
+        $sub = $menu('sub', __('Clear', 'sage'), $items, true) + ['clear' => work_url(['sector' => '', 'sub' => []])];
+    }
+
+    return array_values(array_filter([
+        $viewItems ? $menu('view', __('View', 'sage'), $viewItems) : null,
+        $sortItems ? $menu('sort', __('Sort', 'sage'), $sortItems) : null,
+        $menu('filter', __('Filter', 'sage'), $sectorItems),
+        $sub,
+    ]));
+}
+
+/*
+|--------------------------------------------------------------------------
+| The two Query Loops: which one renders, their projects, their regions
+|--------------------------------------------------------------------------
+*/
+
+/** Which Work loop a block belongs to ('grid', 'list' or ''), from the Query Loop's query (context or attribute). */
+function work_role(array $query): string
+{
+    $role = $query['scWork'] ?? '';
+
+    return isset(WORK_VIEWS[$role]) ? $role : '';
+}
+
+// Only the view in use is rendered (and queried); the other leaves an empty region for the page swap to fill
+add_filter('pre_render_block', function ($html, array $block) {
+    if (($block['blockName'] ?? '') !== 'core/query') {
+        return $html;
+    }
+    $role = work_role($block['attrs']['query'] ?? []);
+
+    return $role && $role !== work_state()['view'] ? sprintf('<div data-work-region="%s" hidden></div>', esc_attr($role)) : $html;
+}, 10, 2);
+
+// After the "Choose posts" filter in app/blocks.php (priority 10), which these loops don't use
+add_filter('query_loop_block_query_vars', function (array $query, $block) {
+    $role = $block instanceof \WP_Block ? work_role($block->context['query'] ?? []) : '';
+    if (! $role) {
+        return $query;
+    }
+
+    $ids = work_ids();
+    unset($query['post__not_in'], $query['tax_query'], $query['meta_key']);
+    $query = array_merge($query, [
+        'post_type' => 'project',
+        'post__in' => $ids ?: [0],
+        'orderby' => 'post__in',
+        'ignore_sticky_posts' => true,
+    ]);
+
+    // The list: every project on one page
+    if ($role === 'list') {
+        $query = array_merge($query, ['posts_per_page' => max(1, count($ids)), 'offset' => 0, 'paged' => 1]);
+    }
+
+    return $query;
+}, 20, 2);
+
+add_filter('render_block_core/query', function (string $html, array $block) {
+    $role = work_role($block['attrs']['query'] ?? []);
+    if (! $role) {
+        return $html;
+    }
+
+    $tags = new \WP_HTML_Tag_Processor($html);
+    if (! $tags->next_tag()) {
+        return $html;
+    }
+    $tags->set_attribute('data-work-region', $role);
+    $tags->set_attribute('data-surface', 'light');
+    if ($role === 'list') {
+        $tags->set_attribute('data-sorted', work_sort_parts(work_sort())[0]);
+    }
+
+    return $tags->get_updated_html();
+}, 10, 2);
+
+/*
+|--------------------------------------------------------------------------
+| The list: column titles that sort, its cells, the image that follows the cursor, "View project grid"
+|--------------------------------------------------------------------------
+*/
+
+// Column titles (Paragraphs with the class work-sort-<column>): a link that sorts by the column; the sorted one is
+// blue with ↓ / ↑. A second click reverses it. Year starts newest first, the others A–Z.
+add_filter('render_block_core/paragraph', function (string $html, array $block) {
+    if (! preg_match('/\bwork-sort-(title|year|location|sector|architect)\b/', $block['attrs']['className'] ?? '', $m)) {
+        return $html;
+    }
+
+    $column = $m[1];
+    [$key, $dir] = work_sort_parts(work_sort());
+    $on = $key === $column;
+    $next = $on ? ($dir === 'desc' ? 'asc' : 'desc') : ($column === 'year' ? 'desc' : 'asc');
+    $url = work_url(['sort' => $next === 'desc' ? $column.'-desc' : $column]);
+    $arrow = $on ? sprintf(
+        ' <span class="work-sort-arrow" aria-hidden="true">%s</span><span class="sr-only">%s</span>',
+        $dir === 'desc' ? '↓' : '↑',
+        esc_html($dir === 'desc' ? __('(sorted, descending)', 'sage') : __('(sorted, ascending)', 'sage'))
+    ) : '';
+
+    $html = preg_replace_callback('#^(\s*<p\b[^>]*>)(.*)(</p>\s*)$#s', fn ($p) => sprintf(
+        '%s<a href="%s" data-work-link>%s%s</a>%s',
+        $on ? preg_replace('/\bclass="/', 'class="is-sorted ', $p[1], 1) : $p[1],
+        esc_url($url),
+        $p[2],
+        $arrow,
+        $p[3]
+    ), $html, 1);
+
+    return (string) $html;
+}, 10, 2);
+
+// Sector and Lead Architect cells: plain names (top-level sectors only), no links (the row is the link)
+add_filter('render_block_core/post-terms', function (string $html, array $block, $instance = null) {
+    if (! $instance instanceof \WP_Block || work_role($instance->context['query'] ?? []) !== 'list') {
+        return $html;
+    }
+
+    $taxonomy = $block['attrs']['term'] ?? '';
+    $post_id = (int) ($instance->context['postId'] ?? 0);
+    $names = match ($taxonomy) {
+        'sector' => work_sector_names($post_id),
+        'architect' => work_term_names($post_id, 'architect'),
+        default => null,
+    };
+    if ($names === null) {
+        return $html;
+    }
+
+    return sprintf(
+        '<div class="%s">%s</div>',
+        esc_attr(trim('wp-block-post-terms taxonomy-'.$taxonomy.' '.($block['attrs']['className'] ?? ''))),
+        esc_html(implode(', ', $names))
+    );
+}, 10, 3);
+
+// The project's image for the thumbnail that follows the cursor (components/work-index.js)
+add_filter('render_block_core/post-title', function (string $html, array $block, $instance = null) {
+    if (! $instance instanceof \WP_Block || work_role($instance->context['query'] ?? []) !== 'list') {
+        return $html;
+    }
+
+    $image = (int) get_post_thumbnail_id((int) ($instance->context['postId'] ?? 0));
+    $url = $image ? wp_get_attachment_image_url($image, 'medium_large') : '';
+    if (! $url) {
+        return $html;
+    }
+
+    $tags = new \WP_HTML_Tag_Processor($html);
+    if ($tags->next_tag()) {
+        $tags->set_attribute('data-thumb', $url);
+    }
+
+    return $tags->get_updated_html();
+}, 10, 3);
+
+// "View project grid" (Buttons with the class work-view-switch): back to the grid, with the same filter and order
+// (as View → Grid)
+add_filter('render_block_core/buttons', function (string $html, array $block) {
+    if (! preg_match('/\bwork-view-switch\b/', $block['attrs']['className'] ?? '')) {
+        return $html;
+    }
+
+    $tags = new \WP_HTML_Tag_Processor($html);
+    while ($tags->next_tag('a')) {
+        $tags->set_attribute('href', work_url(['view' => 'grid']));
+        $tags->set_attribute('data-work-link', true);
+    }
+
+    return $tags->get_updated_html();
+}, 10, 2);
+
+/*
+|--------------------------------------------------------------------------
+| A sector's or architect's own address goes to the Work page (filtered by the sector)
+|--------------------------------------------------------------------------
+*/
+add_action('template_redirect', function () {
+    if (! is_tax(['sector', 'architect']) || ! (($term = get_queried_object()) instanceof \WP_Term)) {
+        return;
+    }
+
+    $args = [];
+    if ($term->taxonomy === 'sector') {
+        $ancestors = get_ancestors($term->term_id, 'sector', 'taxonomy');
+        $top = $ancestors ? get_term((int) end($ancestors), 'sector') : $term;
+        $args['sector'] = $top->slug;
+        if ($top->term_id !== $term->term_id) {
+            $args['sub'] = $term->slug;
+        }
+    }
+    $page = get_page_by_path('work');
+
+    wp_safe_redirect(add_query_arg($args, $page ? get_permalink($page) : home_url('/work/')), 301);
+    exit;
+});

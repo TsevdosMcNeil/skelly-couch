@@ -8,6 +8,32 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.8.0] - 2026-12-11
+
+### Added
+- Work page (/work/, Figma: Project Page — Grid / List): a page "Work" with the template "Blocks only" and three
+  blocks (`seed-work.php` fills it):
+  - **Index bar** (new block): "View · Sort · Filter" at the top, sticky. Hovering it opens the three lists together;
+    clicking a word keeps them open or closes them. The open lists push the projects down so they stay visible
+    (George). Filter: one sector, then any number of its sub-sectors; "Clear" shows everything again.
+  - **Project grid** (Query Loop variation): 12 projects at a time, one big and two small tiles a row, the big one
+    moving left → middle → right → middle; the side tiles reach the screen's edge (George); images zoom a little on
+    hover. "View more work" adds the next 12 without reloading.
+  - **Project list** (Query Loop variation): Project, Year, Location, Sector, Lead Architect. The column titles sort
+    (a second click reverses); the sorted column is blue. The hovered row turns blue edge to edge and fades back
+    slowly; the project's image follows the cursor (George, as on Snøhetta's homepage).
+  - Every choice is in the address (e.g. /work/?view=list&sector=arts-culture&sub=museum), so it can be linked to;
+    choices don't reload the page, and Back / Forward work.
+- Projects: **Sectors** (with sub-sectors) and **Architects** boxes, a **Project details** box (Year, Location) and an
+  Order box in the editor's sidebar. "Featured" = the order set by dragging in the Projects list. A sector's own
+  address goes to the Work page filtered by it.
+- A project without a featured image shows its Project Hero image (then the default image) wherever its picture is
+  used (Work grid and list, Related cards).
+
+### Changed
+- News page: loading a filter or a page in the background now uses a helper shared with the Work page. Nothing
+  changes on the page.
+
 ## [0.7.8] - 2026-12-11
 
 ### Added
