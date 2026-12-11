@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.6.5] - 2026-12-11
+
+### Changed
+- Button style "Plus on hover" (Figma onHoverButton prototype): on hover the link now slides right by 40 at 1920
+  (both lines together, line breaks unchanged) while it turns bright blue, and the "+" fades in where the text
+  started (.35s). The "+" is the site's drawn one (as "Find out more", heavier than the font's), 19 wide. Phones and
+  "reduce motion": only the colour changes.
+
 ## [0.6.4] - 2026-12-10
 
 ### Changed
