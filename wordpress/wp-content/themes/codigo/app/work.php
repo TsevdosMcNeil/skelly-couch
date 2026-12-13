@@ -23,7 +23,7 @@
  * Project data: taxonomies Sector (hierarchical: the Filter's sectors, their children are the sub-sectors) and
  * Collaborators (slug `architect`; 0.8.5 renamed from Architects); fields in "Project details"
  * (app/Fields/ProjectDetails.php, post meta `architect`, `client`, `year`, `value`, `area`, `location`), also shown
- * on the project page by the Project facts block; "Featured" = the order set by dragging in the Projects list (menu
+ * on the project page by the Facts block; "Featured" = the order set by dragging in the Projects list (menu
  * order). The list's Lead Architect = the Architect field, else the collaborators.
  * Look: pcss/blocks/work.pcss.
  */

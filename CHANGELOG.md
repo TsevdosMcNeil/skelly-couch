@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.8.6] - 2026-12-13
+
+### Changed
+- The project details table is now the **Facts** block, replacing 0.8.5's "Project facts". It prints the same table
+  HTML as the typed "Facts" table, from the project's "Project details".
+- "Project details" moved under the content, where there is room for a row per fact. Each fact (Architect,
+  Client, Completion Date, Value, Area) has its value, a **Label** for this project and a **Show in Facts** tick (on
+  by default). An empty label uses the site's default.
+
+### Added
+- Codigo Theme settings → **Facts labels**: the default label of each fact.
+- **Extra facts** in "Project details": more rows (label + value) after the fixed ones.
+
 ## [0.8.5] - 2026-12-13
 
 ### Added
