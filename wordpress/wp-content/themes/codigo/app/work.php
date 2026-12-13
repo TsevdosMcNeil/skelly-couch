@@ -80,12 +80,16 @@ add_action('init', function () {
     ]);
 
     register_taxonomy('architect', ['project'], $common + [
-        'hierarchical' => false,
+        // Hierarchical (0.8.7) so the Taxonomy Terms Order plugin can sort it by dragging (it lists only
+        // hierarchical taxonomies); collaborators stay top-level. In the editor: a list of tick boxes, like Sectors.
+        'hierarchical' => true,
         // The slug stays `architect` (0.8.5 renamed the labels only, so the terms and their links are kept)
         'labels' => [
             'name' => __('Collaborators', 'sage'),
             'singular_name' => __('Collaborator', 'sage'),
             'all_items' => __('All Collaborators', 'sage'),
+            'parent_item' => __('Parent Collaborator (leave empty)', 'sage'),
+            'parent_item_colon' => __('Parent Collaborator:', 'sage'),
             'add_new_item' => __('Add New Collaborator', 'sage'),
             'new_item_name' => __('New Collaborator name', 'sage'),
             'edit_item' => __('Edit Collaborator', 'sage'),

@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.8.7] - 2026-12-13
+
+### Changed
+- Collaborators is now a hierarchical taxonomy, so the Taxonomy Terms Order plugin can sort it by dragging (which
+  orders the Collaborations rows). The terms and the projects' collaborators are kept. In the project editor the
+  Collaborators box is now a list of tick boxes, like Sectors. Keep collaborators top-level (no parent).
+
 ## [0.8.6] - 2026-12-13
 
 ### Changed
