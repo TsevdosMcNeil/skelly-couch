@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.8.3] - 2026-12-13
+
+### Added
+- Work page, Index bar, Filter: hovering a sector previews it, as in the Figma prototype. The other sectors fade and
+  "Clear" shows. If the sector has sub-sectors, a "+" follows it and its sub-sectors appear in the column to the
+  right. Moving into them keeps them, and clicking one chooses that sector with that sub-sector. Leaving the list
+  brings back what is chosen. The "+" now shows only on sectors that have sub-sectors.
+
 ## [0.8.2] - 2026-12-13
 
 ### Changed

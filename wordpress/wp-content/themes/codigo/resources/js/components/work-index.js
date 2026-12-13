@@ -13,6 +13,9 @@ import { fetchPage } from '../utils/fetch-page.js';
  *   "Filter" closes); on touch screens only clicks work. Keyboard: tabbing in opens, Esc closes.
  *   (0.8.1: before, the whole white strip opened them, and as they closed the projects moved back under the pointer,
  *   which could open them again.)
+ *   Filter (0.8.3, Figma prototype): hovering a sector previews it: the other sectors fade, "Clear" shows and, if it
+ *   has sub-sectors, a "+" follows it and they show in the fourth column (moving right into them keeps them). Leaving
+ *   the sectors and that column brings back the chosen state. Keyboard focus on a sector does the same.
  *   Opening and closing (0.8.2, from the Figma prototype HoverFiltersFigma.mov): one edge wipes down over all the
  *   lists at once, 0.365s, on cubic-bezier(.1, .5, .2, .95); closing plays the same movement backwards (fast at
  *   first is the end of the opening: it starts slowly and speeds up). Turning round half-way continues from where it
@@ -78,9 +81,21 @@ export function initWorkIndex(doc = document) {
 
   /* ---------- The bar: open, close, push ---------- */
 
+  // Filter: show a sector's sub-sectors while it is hovered (null: back to the chosen sector's)
+  function preview(b, slug) {
+    if ((b.dataset.preview || null) === slug) return;
+    if (slug) b.dataset.preview = slug;
+    else delete b.dataset.preview;
+    b.classList.toggle('is-previewing', !!slug);
+    b.querySelectorAll('.index-bar__menu--filter li[data-sector], .index-bar__sublist')
+      .forEach((el) => el.classList.toggle('is-previewed', el.dataset.sector === slug));
+    if (progress >= 1) render();   // a longer list of sub-sectors needs more room
+  }
+
   function setOpen(on) {
     const b = bar();
     if (!b) return;
+    if (!on) preview(b, null);
     b.classList.toggle('is-expanded', on);
     b.querySelectorAll('.index-bar__label').forEach((label) => label.setAttribute('aria-expanded', String(on)));
     direction = on ? 1 : -1;
@@ -159,6 +174,9 @@ export function initWorkIndex(doc = document) {
     if (b.classList.contains('is-expanded')) {
       if (inside || held === 'open') cancelClose();
       else closeSoon();
+      const sector = event.target.closest?.('.index-bar__menu--filter li[data-sector]');
+      if (sector) preview(b, sector.dataset.sector);
+      else if (!event.target.closest?.('.index-bar__menu--filter .index-bar__drop, .index-bar__menu--sub')) preview(b, null);
     } else if (held !== 'closed' && event.target.closest?.(`${BAR} ${TITLE}`)) {
       setOpen(true);
     }
@@ -170,7 +188,11 @@ export function initWorkIndex(doc = document) {
 
   doc.addEventListener('focusin', (event) => {
     const b = event.target.closest?.(BAR);
-    if (b && event.target.matches(':focus-visible') && !b.classList.contains('is-expanded')) setOpen(true);
+    if (!b || !event.target.matches(':focus-visible')) return;
+    if (!b.classList.contains('is-expanded')) setOpen(true);
+    const sector = event.target.closest('.index-bar__menu--filter li[data-sector]');
+    if (sector) preview(b, sector.dataset.sector);
+    else if (!event.target.closest('.index-bar__menu--sub')) preview(b, null);
   });
 
   doc.addEventListener('focusout', (event) => {

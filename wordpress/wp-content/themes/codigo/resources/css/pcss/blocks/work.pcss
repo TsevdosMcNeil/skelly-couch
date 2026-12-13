@@ -62,7 +62,19 @@
 .index-bar__list.has-choice a { opacity: .4; }
 .index-bar__list a:is(:hover, :focus-visible),
 .index-bar__list li.is-current a { opacity: 1; }
-.index-bar__menu--filter li.is-current a::after { content: " +"; }
+/* "+" after the chosen sector, or after the hovered one, when it has sub-sectors */
+.index-bar:not(.is-previewing) .index-bar__menu--filter li.is-current.has-subs a::after,
+.index-bar.is-previewing .index-bar__menu--filter li.is-previewed.has-subs a::after { content: " +"; }
+
+/* Hovering a sector (Figma prototype; components/work-index.js: .is-previewing, .is-previewed): the sectors fade but
+   the hovered one, "Clear" shows, and the fourth column shows the hovered sector's sub-sectors, if it has any.
+   Without hovering: the chosen sector's sub-sectors, and "Clear" once a sector is chosen. */
+.index-bar.is-previewing .index-bar__menu--filter .index-bar__list a { opacity: .4; }
+.index-bar.is-previewing .index-bar__menu--filter li.is-previewed a { opacity: 1; }
+.index-bar__sublist { display: none; }
+.index-bar:not(.is-previewing) .index-bar__sublist.is-shown,
+.index-bar.is-previewing .index-bar__sublist.is-previewed { display: block; }
+.index-bar:not(.has-sector, .is-previewing, .is-preview) .index-bar__menu--sub .index-bar__head { visibility: hidden; }
 
 /* Always open in the editor; without JavaScript, open while hovered */
 .index-bar.is-preview .index-bar__menus,

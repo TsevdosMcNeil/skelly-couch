@@ -378,8 +378,9 @@ function work_sort_ids(array $ids, string $sort): array
 */
 
 /**
- * The menus as [key, label, items, has_choice], items as [label, url, current]. The Filter's sub-sector column
- * ("Clear" and the chosen sector's sub-sectors) is 'sub', or null while no sector is chosen.
+ * The menus as [key, label, items, has_choice], items as [label, url, current] (Filter's items also slug and
+ * has_subs). The Filter's fourth column is 'sub': "Clear" ('clear' = its address), 'groups' (each sector's
+ * sub-sectors, by sector slug) and 'chosen' (the chosen sector's slug, or '').
  *
  * @param string[] $views Views to offer (keys of WORK_VIEWS)
  * @param string[] $sorts Sorts to offer (keys of WORK_SORTS)
@@ -406,36 +407,46 @@ function work_menus(array $views, array $sorts): array
         $sortItems[] = ['label' => __(WORK_SORTS[$key], 'sage'), 'url' => work_url(['sort' => $key]), 'current' => $sort === $key];
     }
 
+    // Sectors, and every sector's sub-sectors: hovering a sector shows its sub-sectors in the fourth column before
+    // it is chosen (Figma prototype); the chosen sector's show when nothing is hovered
     $sectorItems = [];
-    $chosen = null;
+    $groups = [];
     foreach (work_sectors() as $term) {
         $on = $term->slug === $state['sector'];
-        if ($on) {
-            $chosen = $term;
+        $subItems = [];
+        foreach (work_subsectors($term->term_id) as $child) {
+            $subOn = $on && in_array($child->slug, $state['sub'], true);
+            $next = ! $on ? [$child->slug] : ($subOn ? array_values(array_diff($state['sub'], [$child->slug])) : array_merge($state['sub'], [$child->slug]));
+            $subItems[] = [
+                'label' => html_entity_decode($child->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                // In the chosen sector: add / remove it; in another one: choose that sector with this sub-sector
+                'url' => work_url(['sector' => $term->slug, 'sub' => $next]),
+                'current' => $subOn,
+            ];
+        }
+        if ($subItems) {
+            $groups[$term->slug] = $subItems;
         }
         $sectorItems[] = [
             'label' => html_entity_decode($term->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             // A sector: show it (its sub-sectors start unchosen); the chosen one again: show everything
             'url' => work_url(['sector' => $on ? '' : $term->slug, 'sub' => []]),
             'current' => $on,
+            'slug' => $term->slug,
+            'has_subs' => (bool) $subItems,
         ];
     }
 
-    $sub = null;
-    if ($chosen) {
-        $items = [];
-        foreach (work_subsectors($chosen->term_id) as $term) {
-            $on = in_array($term->slug, $state['sub'], true);
-            $next = $on ? array_values(array_diff($state['sub'], [$term->slug])) : array_merge($state['sub'], [$term->slug]);
-            $items[] = [
-                'label' => html_entity_decode($term->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-                'url' => work_url(['sub' => $next]),
-                'current' => $on,
-            ];
-        }
-        // Sub-sectors are faded until chosen (Figma), even while none is
-        $sub = $menu('sub', __('Clear', 'sage'), $items, true) + ['clear' => work_url(['sector' => '', 'sub' => []])];
-    }
+    // The fourth column: "Clear" on the words' line, then the sub-sectors of one sector (faded until chosen, Figma)
+    $sub = $sectorItems ? [
+        'key' => 'sub',
+        'label' => __('Clear', 'sage'),
+        'items' => [],
+        'has_choice' => true,
+        'clear' => work_url(['sector' => '', 'sub' => []]),
+        'groups' => $groups,
+        'chosen' => $state['sector'],
+    ] : null;
 
     return array_values(array_filter([
         $viewItems ? $menu('view', __('View', 'sage'), $viewItems) : null,
