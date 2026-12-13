@@ -347,10 +347,10 @@ export function initWorkIndex(doc = document) {
 
   function place() {
     const u = innerWidth / 1920;
-    const offset = 60 * u;
+    const offset = 380 * u;   // Snøhetta's "Disciplines" list (Pablo's ProjectListHoverEffect.mov): ~380 at 1920
     const w = thumb.offsetWidth;
     const h = thumb.offsetHeight;
-    // Right of the cursor; near the right edge, on its left
+    // Right of the cursor, centred on it; near the right edge, on its left
     const left = at.x + offset + w > innerWidth - 20 * u ? at.x - offset - w : at.x + offset;
     thumb.style.transform = `translate3d(${left}px, ${at.y - h / 2}px, 0)`;
   }

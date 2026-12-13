@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.8.4] - 2026-12-13
+
+### Fixed
+- Work page, Project list: the project's image now follows the cursor over the rows. The rows were missing their
+  image, because the Post Title and Post Terms blocks aren't told which Query Loop they're in. The Project list now
+  records itself while it renders.
+- The same fix makes the Sector and Lead Architect cells plain text, as intended: Sector shows the top-level sector
+  (a project in Theatre shows "Arts + Culture"), with no links.
+
+### Changed
+- The image sits about 380 (at 1920) to the right of the cursor, as on Snøhetta's homepage (was 60).
+
 ## [0.8.3] - 2026-12-13
 
 ### Added

@@ -470,14 +470,40 @@ function work_role(array $query): string
     return isset(WORK_VIEWS[$role]) ? $role : '';
 }
 
-// Only the view in use is rendered (and queried); the other leaves an empty region for the page swap to fill
+/**
+ * The Work loop whose projects are being rendered ('grid', 'list' or ''). Post Title and Post Terms don't receive the
+ * Query Loop's `query` context (their block.json doesn't ask for it), so the loop records itself while it renders.
+ * Push a role to enter a loop, pass false to leave it, nothing to read.
+ */
+function work_loop(string|false|null $role = null): string
+{
+    static $loops = [];
+
+    if ($role === false) {
+        array_pop($loops);
+    } elseif ($role !== null) {
+        $loops[] = $role;
+    }
+
+    return (string) end($loops);
+}
+
+// Only the view in use is rendered (and queried); the other leaves an empty region for the page swap to fill.
+// The one in use records itself until it has rendered (render_block_core/query below).
 add_filter('pre_render_block', function ($html, array $block) {
     if (($block['blockName'] ?? '') !== 'core/query') {
         return $html;
     }
     $role = work_role($block['attrs']['query'] ?? []);
+    if (! $role || $html !== null) {
+        return $html;
+    }
+    if ($role !== work_state()['view']) {
+        return sprintf('<div data-work-region="%s" hidden></div>', esc_attr($role));
+    }
+    work_loop($role);
 
-    return $role && $role !== work_state()['view'] ? sprintf('<div data-work-region="%s" hidden></div>', esc_attr($role)) : $html;
+    return $html;
 }, 10, 2);
 
 // After the "Choose posts" filter in app/blocks.php (priority 10), which these loops don't use
@@ -509,6 +535,7 @@ add_filter('render_block_core/query', function (string $html, array $block) {
     if (! $role) {
         return $html;
     }
+    work_loop(false);
 
     $tags = new \WP_HTML_Tag_Processor($html);
     if (! $tags->next_tag()) {
@@ -561,7 +588,7 @@ add_filter('render_block_core/paragraph', function (string $html, array $block) 
 
 // Sector and Lead Architect cells: plain names (top-level sectors only), no links (the row is the link)
 add_filter('render_block_core/post-terms', function (string $html, array $block, $instance = null) {
-    if (! $instance instanceof \WP_Block || work_role($instance->context['query'] ?? []) !== 'list') {
+    if (! $instance instanceof \WP_Block || work_loop() !== 'list') {
         return $html;
     }
 
@@ -585,7 +612,7 @@ add_filter('render_block_core/post-terms', function (string $html, array $block,
 
 // The project's image for the thumbnail that follows the cursor (components/work-index.js)
 add_filter('render_block_core/post-title', function (string $html, array $block, $instance = null) {
-    if (! $instance instanceof \WP_Block || work_role($instance->context['query'] ?? []) !== 'list') {
+    if (! $instance instanceof \WP_Block || work_loop() !== 'list') {
         return $html;
     }
 
