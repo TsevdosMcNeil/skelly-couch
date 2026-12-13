@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.8.5] - 2026-12-13
+
+### Added
+- Work page: **Collaborations** view (Figma: Project Page — Collaborations), a third choice under View. It shows a
+  row per collaborator that has projects, in the order dragged in Projects → Collaborators (Taxonomy Terms Order
+  plugin). Each row has the name, its Description fading in while the row is hovered, and the collaborator's
+  projects as square images. They scroll sideways when they don't fit, using the same carousel as before (drag,
+  swipe, arrow keys). A project's name turns blue on hover. Sort orders the projects in each row. There is no
+  Filter in this view. New block: **Project collaborations** (a variation of the core Terms Query).
+- **Project facts** block: the project page's details table (Architect, Client, Completion Date, Value, Area),
+  filled from the project's "Project details". Empty fields are left out, and it looks like the "Facts" table it
+  replaces.
+
+### Changed
+- The Architects taxonomy is now **Collaborators**. The same terms are kept, only the names change.
+- "Project details" now also has Architect, Client, Value and Area, and Year is now "Completion Date". The list's
+  Lead Architect uses the Architect field, or the project's collaborators when it is empty.
+- The Filter's sectors and sub-sectors follow the order dragged in Projects → Sectors.
+
 ## [0.8.4] - 2026-12-13
 
 ### Fixed

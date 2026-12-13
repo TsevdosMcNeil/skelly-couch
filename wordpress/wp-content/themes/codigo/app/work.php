@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The Work page (Figma: Project Page — Grid / List): a normal Page built from blocks, at /work/ (template
+ * The Work page (Figma: Project Page — Grid / List / Collaborations): a normal Page built from blocks, at /work/ (template
  * "Blocks only"). The projects' own pages stay at /work/<project>/ (post type `project`, app/post-types.php).
  *
  * - Index bar (ACF block, app/Blocks/IndexBar.php): "View · Sort · Filter", sticky at the top. Hovering it opens the
@@ -12,20 +12,29 @@
  * - Project list (core Query Loop variation, query.scWork = 'list'): every project, one row each (Project, Year,
  *   Location, Sector, Lead Architect); the column titles sort; the hovered row turns blue and the project's image
  *   follows the cursor (components/work-index.js).
+ * - Project collaborations (core Terms Query variation, termQuery.scWork = 'collaborations', 0.8.5): one row per
+ *   collaborator with projects, in the order dragged in Projects → Collaborators (Taxonomy Terms Order plugin):
+ *   the name, its Description on hover, and its projects in a sideways carousel (a Query Loop inside the Term
+ *   Template, query.scWork = 'collab', limited here to the row's collaborator). The Index bar has no Filter there.
  * - Everything is in the address, so it can be linked to and works without JavaScript:
  *   /work/?view=list&sort=year-desc&sector=arts-culture&sub=museum,gallery. Only the view in use is rendered.
  *   components/work-index.js follows the links without reloading the page.
  *
  * Project data: taxonomies Sector (hierarchical: the Filter's sectors, their children are the sub-sectors) and
- * Architect (Lead Architect); fields Year and Location ("Project details", app/Fields/ProjectDetails.php, post meta
- * `year`, `location`); "Featured" = the order set by dragging in the Projects list (menu order).
+ * Collaborators (slug `architect`; 0.8.5 renamed from Architects); fields in "Project details"
+ * (app/Fields/ProjectDetails.php, post meta `architect`, `client`, `year`, `value`, `area`, `location`), also shown
+ * on the project page by the Project facts block; "Featured" = the order set by dragging in the Projects list (menu
+ * order). The list's Lead Architect = the Architect field, else the collaborators.
  * Look: pcss/blocks/work.pcss.
  */
 
 namespace App;
 
-/** The views the Index bar can offer (Sites and Collaborations come later). */
-const WORK_VIEWS = ['grid' => 'Grid', 'list' => 'List'];
+/** The views the Index bar can offer (Sites comes later). */
+const WORK_VIEWS = ['grid' => 'Grid', 'list' => 'List', 'collaborations' => 'Collaborations'];
+
+/** Views without the Filter (their rows are the grouping) */
+const WORK_UNFILTERED = ['collaborations'];
 
 /** The Sort menu (Figma). "title" / "year" are also the list's Project / Year columns. */
 const WORK_SORTS = ['featured' => 'Featured', 'title' => 'A–Z', 'title-desc' => 'Z–A', 'year-desc' => 'Newest–Oldest', 'year' => 'Oldest–Newest'];
@@ -72,24 +81,25 @@ add_action('init', function () {
 
     register_taxonomy('architect', ['project'], $common + [
         'hierarchical' => false,
+        // The slug stays `architect` (0.8.5 renamed the labels only, so the terms and their links are kept)
         'labels' => [
-            'name' => __('Architects', 'sage'),
-            'singular_name' => __('Architect', 'sage'),
-            'all_items' => __('All Architects', 'sage'),
-            'add_new_item' => __('Add New Architect', 'sage'),
-            'new_item_name' => __('New Architect name', 'sage'),
-            'edit_item' => __('Edit Architect', 'sage'),
-            'search_items' => __('Search Architects', 'sage'),
-            'separate_items_with_commas' => __('Separate architects with commas', 'sage'),
-            'choose_from_most_used' => __('Choose from the architects used most', 'sage'),
-            'not_found' => __('No architects found', 'sage'),
-            'menu_name' => __('Architects', 'sage'),
+            'name' => __('Collaborators', 'sage'),
+            'singular_name' => __('Collaborator', 'sage'),
+            'all_items' => __('All Collaborators', 'sage'),
+            'add_new_item' => __('Add New Collaborator', 'sage'),
+            'new_item_name' => __('New Collaborator name', 'sage'),
+            'edit_item' => __('Edit Collaborator', 'sage'),
+            'search_items' => __('Search Collaborators', 'sage'),
+            'separate_items_with_commas' => __('Separate collaborators with commas', 'sage'),
+            'choose_from_most_used' => __('Choose from the collaborators used most', 'sage'),
+            'not_found' => __('No collaborators found', 'sage'),
+            'menu_name' => __('Collaborators', 'sage'),
         ],
-        'description' => __('The lead architect, shown in the Work page’s list.', 'sage'),
+        'description' => __('Who the project was made with. Each collaborator with projects is a row of the Work page’s Collaborations view, in the order dragged here; its Description shows when the row is hovered.', 'sage'),
     ]);
 
-    // Year and Location for the list's cells (core/post-meta block bindings need them in the REST API)
-    foreach (['year', 'location'] as $key) {
+    // Project details (core/post-meta block bindings need them in the REST API)
+    foreach (['architect', 'client', 'year', 'value', 'area', 'location'] as $key) {
         register_post_meta('project', $key, ['type' => 'string', 'single' => true, 'show_in_rest' => true]);
     }
 
@@ -115,6 +125,33 @@ add_filter('post_thumbnail_id', function ($id, $post) {
 
     return $hero && wp_attachment_is_image($hero) ? $hero : $id;
 }, 5, 2);
+
+/*
+|--------------------------------------------------------------------------
+| Term order: the order dragged in the admin lists (Taxonomy Terms Order plugin)
+|--------------------------------------------------------------------------
+| The plugin adds a `term_order` column to the terms table. get_terms(['orderby' => 'term_order']) only works with
+| object_ids (it means the order in term_relationships), so without them it is pointed at that column; without the
+| plugin (no column), terms come by name.
+*/
+function work_has_term_order(): bool
+{
+    static $has = null;
+    if ($has === null) {
+        global $wpdb;
+        $has = (bool) $wpdb->get_var("SHOW COLUMNS FROM {$wpdb->terms} LIKE 'term_order'");
+    }
+
+    return $has;
+}
+
+add_filter('get_terms_orderby', function ($orderby, $args) {
+    if (($args['orderby'] ?? '') !== 'term_order' || ! empty($args['object_ids'])) {
+        return $orderby;
+    }
+
+    return work_has_term_order() ? 't.term_order' : 't.name';
+}, 20, 2);
 
 /*
 |--------------------------------------------------------------------------
@@ -145,7 +182,8 @@ function work_state(): array
 
     $sector = '';
     $sub = [];
-    $term = $get('sector') !== '' ? get_term_by('slug', sanitize_title($get('sector')), 'sector') : null;
+    // No Filter in Collaborations: its rows show every project
+    $term = $get('sector') !== '' && ! in_array($view, WORK_UNFILTERED, true) ? get_term_by('slug', sanitize_title($get('sector')), 'sector') : null;
     if ($term instanceof \WP_Term && ! $term->parent) {
         $sector = $term->slug;
         $children = wp_list_pluck(work_subsectors($term->term_id), 'slug');
@@ -226,13 +264,13 @@ function work_url(array $changes = []): string
 
 /**
  * The Filter's sectors: top-level Sector terms that have published projects (theirs or their sub-sectors').
- * In the order of get_terms() (by name, or the ordering plugin's order if it orders Sectors).
+ * In the order dragged in Projects → Sectors (by name without the Taxonomy Terms Order plugin).
  *
  * @return \WP_Term[]
  */
 function work_sectors(): array
 {
-    $terms = get_terms(['taxonomy' => 'sector', 'hide_empty' => false, 'pad_counts' => true]);
+    $terms = get_terms(['taxonomy' => 'sector', 'hide_empty' => false, 'pad_counts' => true, 'orderby' => 'term_order']);
     if (is_wp_error($terms)) {
         return [];
     }
@@ -247,7 +285,7 @@ function work_sectors(): array
  */
 function work_subsectors(int $sector_id): array
 {
-    $terms = get_terms(['taxonomy' => 'sector', 'parent' => $sector_id, 'hide_empty' => true]);
+    $terms = get_terms(['taxonomy' => 'sector', 'parent' => $sector_id, 'hide_empty' => true, 'orderby' => 'term_order']);
 
     return is_wp_error($terms) ? [] : array_values($terms);
 }
@@ -286,6 +324,14 @@ function work_term_names(int $post_id, string $taxonomy): array
     $terms = get_the_terms($post_id, $taxonomy);
 
     return is_array($terms) ? array_map(fn ($t) => html_entity_decode($t->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $terms) : [];
+}
+
+/** The list's Lead Architect: the "Architect" field, else the project's collaborators. */
+function work_lead_architect(int $post_id): string
+{
+    $field = trim((string) get_post_meta($post_id, 'architect', true));
+
+    return $field !== '' ? $field : implode(', ', work_term_names($post_id, 'architect'));
 }
 
 /**
@@ -349,7 +395,7 @@ function work_sort_ids(array $ids, string $sort): array
             'year' => (string) get_post_meta($id, 'year', true),
             'location' => $plain((string) get_post_meta($id, 'location', true)),
             'sector' => $plain(implode(', ', work_sector_names($id))),
-            'architect' => $plain(implode(', ', work_term_names($id, 'architect'))),
+            'architect' => $plain(work_lead_architect($id)),
             default => '',
         },
     ], $ids);
@@ -398,8 +444,10 @@ function work_menus(array $views, array $sorts): array
 
     $viewItems = [];
     foreach (array_intersect(array_keys(WORK_VIEWS), $views) as $view) {
-        // Changing the view keeps the filter; the order goes back to the new view's own unless one was chosen
-        $viewItems[] = ['label' => __(WORK_VIEWS[$view], 'sage'), 'url' => work_url(['view' => $view]), 'current' => $state['view'] === $view, 'view' => true];
+        // Changing the view keeps the filter (not into Collaborations, which has none); the order goes back to the new
+        // view's own unless one was chosen
+        $changes = in_array($view, WORK_UNFILTERED, true) ? ['view' => $view, 'sector' => '', 'sub' => []] : ['view' => $view];
+        $viewItems[] = ['label' => __(WORK_VIEWS[$view], 'sage'), 'url' => work_url($changes), 'current' => $state['view'] === $view, 'view' => true];
     }
 
     $sortItems = [];
@@ -411,7 +459,8 @@ function work_menus(array $views, array $sorts): array
     // it is chosen (Figma prototype); the chosen sector's show when nothing is hovered
     $sectorItems = [];
     $groups = [];
-    foreach (work_sectors() as $term) {
+    $filtered = ! in_array($state['view'], WORK_UNFILTERED, true);
+    foreach ($filtered ? work_sectors() : [] as $term) {
         $on = $term->slug === $state['sector'];
         $subItems = [];
         foreach (work_subsectors($term->term_id) as $child) {
@@ -451,8 +500,8 @@ function work_menus(array $views, array $sorts): array
     return array_values(array_filter([
         $viewItems ? $menu('view', __('View', 'sage'), $viewItems) : null,
         $sortItems ? $menu('sort', __('Sort', 'sage'), $sortItems) : null,
-        $menu('filter', __('Filter', 'sage'), $sectorItems),
-        $sub,
+        $filtered ? $menu('filter', __('Filter', 'sage'), $sectorItems) : null,
+        $filtered ? $sub : null,
     ]));
 }
 
@@ -462,12 +511,25 @@ function work_menus(array $views, array $sorts): array
 |--------------------------------------------------------------------------
 */
 
-/** Which Work loop a block belongs to ('grid', 'list' or ''), from the Query Loop's query (context or attribute). */
+/**
+ * Which Work loop a Query Loop belongs to, from its query (context or attribute): a view ('grid', 'list'), 'collab'
+ * (a Collaborations row's projects) or ''.
+ */
 function work_role(array $query): string
 {
     $role = $query['scWork'] ?? '';
 
-    return isset(WORK_VIEWS[$role]) ? $role : '';
+    return isset(WORK_VIEWS[$role]) || $role === 'collab' ? $role : '';
+}
+
+/** A Work block's role: Query Loops as work_role(); the Collaborations Terms Query: 'collaborations'. */
+function work_block_role(array $block): string
+{
+    return match ($block['blockName'] ?? '') {
+        'core/query' => work_role($block['attrs']['query'] ?? []),
+        'core/terms-query' => ($block['attrs']['termQuery']['scWork'] ?? '') === 'collaborations' ? 'collaborations' : '',
+        default => '',
+    };
 }
 
 /**
@@ -491,14 +553,11 @@ function work_loop(string|false|null $role = null): string
 // Only the view in use is rendered (and queried); the other leaves an empty region for the page swap to fill.
 // The one in use records itself until it has rendered (render_block_core/query below).
 add_filter('pre_render_block', function ($html, array $block) {
-    if (($block['blockName'] ?? '') !== 'core/query') {
-        return $html;
-    }
-    $role = work_role($block['attrs']['query'] ?? []);
+    $role = work_block_role($block);
     if (! $role || $html !== null) {
         return $html;
     }
-    if ($role !== work_state()['view']) {
+    if ($role !== 'collab' && $role !== work_state()['view']) {
         return sprintf('<div data-work-region="%s" hidden></div>', esc_attr($role));
     }
     work_loop($role);
@@ -522,13 +581,52 @@ add_filter('query_loop_block_query_vars', function (array $query, $block) {
         'ignore_sticky_posts' => true,
     ]);
 
-    // The list: every project on one page
-    if ($role === 'list') {
+    // A Collaborations row: that collaborator's projects (the Term Template's termId, see register_block_type_args)
+    if ($role === 'collab') {
+        $query['tax_query'] = [['taxonomy' => 'architect', 'field' => 'term_id', 'terms' => [(int) ($block->context['termId'] ?? 0)]]];
+    }
+
+    // The list and the rows: every project on one page
+    if ($role === 'list' || $role === 'collab') {
         $query = array_merge($query, ['posts_per_page' => max(1, count($ids)), 'offset' => 0, 'paged' => 1]);
     }
 
     return $query;
 }, 20, 2);
+
+// The Query Loop doesn't know the Term Template's term; its Post Template is given it here (the context is already
+// passed down, only not kept), so a Collaborations row can show its collaborator's projects
+add_filter('register_block_type_args', function (array $args, string $name) {
+    if ($name === 'core/post-template') {
+        $args['uses_context'] = array_values(array_unique(array_merge($args['uses_context'] ?? [], ['termId', 'taxonomy'])));
+    }
+
+    return $args;
+}, 10, 2);
+
+// The Collaborations rows: every collaborator with published projects, in the dragged order
+add_filter('get_terms_args', function (array $args) {
+    if (work_loop() !== 'collaborations' || ! empty($args['object_ids']) || (array) ($args['taxonomy'] ?? []) !== ['architect']) {
+        return $args;
+    }
+
+    return array_merge($args, ['number' => 0, 'offset' => 0, 'hide_empty' => true, 'orderby' => 'term_order', 'order' => 'ASC']);
+});
+
+add_filter('render_block_core/terms-query', function (string $html, array $block) {
+    if (work_block_role($block) !== 'collaborations') {
+        return $html;
+    }
+    work_loop(false);
+
+    $tags = new \WP_HTML_Tag_Processor($html);
+    if ($tags->next_tag()) {
+        $tags->set_attribute('data-work-region', 'collaborations');
+        $tags->set_attribute('data-surface', 'light');
+    }
+
+    return $tags->get_updated_html();
+}, 10, 2);
 
 add_filter('render_block_core/query', function (string $html, array $block) {
     $role = work_role($block['attrs']['query'] ?? []);
@@ -536,6 +634,9 @@ add_filter('render_block_core/query', function (string $html, array $block) {
         return $html;
     }
     work_loop(false);
+    if ($role === 'collab') {
+        return $html;
+    }
 
     $tags = new \WP_HTML_Tag_Processor($html);
     if (! $tags->next_tag()) {
@@ -596,7 +697,7 @@ add_filter('render_block_core/post-terms', function (string $html, array $block,
     $post_id = (int) ($instance->context['postId'] ?? 0);
     $names = match ($taxonomy) {
         'sector' => work_sector_names($post_id),
-        'architect' => work_term_names($post_id, 'architect'),
+        'architect' => array_filter([work_lead_architect($post_id)]),
         default => null,
     };
     if ($names === null) {
@@ -648,7 +749,7 @@ add_filter('render_block_core/buttons', function (string $html, array $block) {
 
 /*
 |--------------------------------------------------------------------------
-| A sector's or architect's own address goes to the Work page (filtered by the sector)
+| A sector's own address goes to the Work page filtered by it; a collaborator's to the Collaborations view
 |--------------------------------------------------------------------------
 */
 add_action('template_redirect', function () {
@@ -656,7 +757,7 @@ add_action('template_redirect', function () {
         return;
     }
 
-    $args = [];
+    $args = $term->taxonomy === 'architect' ? ['view' => 'collaborations'] : [];
     if ($term->taxonomy === 'sector') {
         $ancestors = get_ancestors($term->term_id, 'sector', 'taxonomy');
         $top = $ancestors ? get_term((int) end($ancestors), 'sector') : $term;

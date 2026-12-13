@@ -186,6 +186,64 @@
 :is(.is-work-grid, .is-work-list) .wp-block-query-no-results { margin: 0; padding: var(--sp-60) var(--margin) var(--sp-120) var(--half); }
 :is(.is-work-grid, .is-work-list) .wp-block-query-no-results p { margin: 0; font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead); }
 
+/* ---------- Project collaborations (0.8.5): a row per collaborator, its projects sideways ---------- */
+
+/* The plaster band (the rows); "View project grid" under it on white */
+.wp-block-terms-query.is-work-collaborations { margin: 0; padding: 0 0 calc(63 * var(--u)); }
+.is-work-collaborations .wp-block-term-template {
+  display: flex; flex-direction: column; gap: calc(79 * var(--u));   /* rows 569 apart: 455 image + 35 name + 79 */
+  margin: 0; padding: calc(20 * var(--u)) 0 calc(60 * var(--u)); list-style: none;
+  background: var(--color-plaster); color: var(--color-black);
+}
+/* A row: the collaborator from 180, its projects from 653 to the screen's edge */
+.is-work-collaborations .wp-block-term-template > li {
+  display: grid; grid-template-columns: calc(473 * var(--u)) minmax(0, 1fr); align-items: start;
+  margin: 0; padding: 0 0 0 var(--margin);
+}
+.is-work-collaborations .wp-block-term-template > li::before { content: none; }
+.work-collab-info { margin: 0; padding-right: var(--gutter); }
+.work-collab-info > * { margin: 0; }
+.work-collab-name { font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead); font-weight: 400; }
+.work-collab-name a { color: inherit; text-decoration: none; }
+/* The collaborator's Description: shows while the row is hovered (recording Project_Page__Collaborations.mov) */
+.work-collab-description {
+  max-width: calc(300 * var(--u)); margin-top: calc(40 * var(--u)) !important;
+  font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: 0;
+  opacity: 0; transition: opacity .4s ease;
+}
+.work-collab-description p { margin: 0; }
+.is-work-collaborations .wp-block-term-template > li:is(:hover, :focus-within) .work-collab-description { opacity: 1; }
+
+/* The projects: squares 455, 20 apart, sideways (components/carousel.js) */
+.wp-block-query.is-work-collab { min-width: 0; margin: 0; }
+.is-work-collab .wp-block-post-template {
+  display: flex; gap: var(--gutter); margin: 0; padding: 0; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  cursor: grab;
+}
+.is-work-collab .wp-block-post-template::-webkit-scrollbar { display: none; }
+.is-work-collab .wp-block-post-template.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.is-work-collab .wp-block-post { position: relative; flex: 0 0 calc(455 * var(--u)); margin: 0; scroll-snap-align: start; }
+.is-work-collab .wp-block-post > * { margin: 0; }
+.is-work-collab .wp-block-post-featured-image { aspect-ratio: 1; overflow: hidden; }
+.is-work-collab .wp-block-post-featured-image img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.is-work-collab .wp-block-post:not(:has(> .wp-block-post-featured-image))::before { content: ""; display: block; aspect-ratio: 1; background: var(--color-off-white); }
+.is-work-collab .wp-block-post-title { margin-top: calc(13 * var(--u)); font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: 0; font-weight: 400; }
+.is-work-collab .wp-block-post-title a { color: inherit; text-decoration: none; transition: color .25s; }
+.is-work-collab .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; }   /* the whole tile */
+/* Pointing at a project: its name turns blue */
+.is-work-collab .wp-block-post:is(:hover, :focus-within) .wp-block-post-title a { color: var(--sc-blue-bright); }
+
+/* "View project grid": at 970, 64 under the band */
+.is-work-collaborations .work-view-switch { margin: calc(64 * var(--u)) var(--margin) 0 var(--half); }
+
+.editor-styles-wrapper .is-work-collab .wp-block-post-title a::after { content: none; }
+.editor-styles-wrapper .work-collab-description { opacity: 1; }
+
+@media (hover: none) {
+  .work-collab-description { opacity: 1; }
+}
+
 /* ---------- The image that follows the cursor over the list (components/work-index.js) ---------- */
 .work-thumb { position: fixed; left: 0; top: 0; z-index: 45; pointer-events: none; opacity: 0; transition: opacity .2s ease; will-change: transform; }
 .work-thumb.is-shown { opacity: 1; }
@@ -222,6 +280,15 @@
   .is-work-list :is(.work-col-location, .work-col-sector, .work-col-architect) { display: none; }
   .work-list-head > .work-sort-year, .is-work-list .work-col-year { padding-right: 0; }
   .is-work-list .work-view-switch { margin: 40px var(--gutter) 0; }
+
+  /* Collaborations: name and description above the row, about two and a half projects across */
+  .is-work-collaborations .wp-block-term-template { gap: 48px; padding: 30px 0 40px; }
+  .is-work-collaborations .wp-block-term-template > li { display: block; padding: 0 0 0 var(--gutter); }
+  .work-collab-info { margin-bottom: 16px; }
+  .work-collab-description { max-width: none; margin-top: 8px !important; opacity: 1; }
+  .is-work-collab .wp-block-post { flex-basis: calc((100vw - var(--gutter)) / 2.4); }
+  .is-work-collab .wp-block-post-title { margin-top: 8px; }
+  .is-work-collaborations .work-view-switch { margin: 40px var(--gutter) 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next { transition: color .35s ease; }

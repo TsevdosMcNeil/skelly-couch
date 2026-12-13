@@ -1,5 +1,6 @@
 import { reducedMotion } from '../utils/motion.js';
 import { fetchPage } from '../utils/fetch-page.js';
+import { initCarousel } from './carousel.js';
 
 /**
  * Work page (app/work.php): the Index bar, the Project grid and the Project list without page reloads.
@@ -28,6 +29,7 @@ import { fetchPage } from '../utils/fetch-page.js';
  *   state in the address (they work without JavaScript). Here the page at the new address is fetched and its bar and
  *   projects replace the ones on screen; the address bar changes, so Back / Forward and sharing work.
  * - "View more work": the next 12 projects are added to the grid (the address doesn't change).
+ * - Collaborations (0.8.5): each row's projects scroll sideways (components/carousel.js), also after a swap.
  * - List: the project's image follows the cursor over the rows (George: like Snøhetta's "Disciplines"); it trails
  *   the pointer and settles in about half a second. Not on touch screens, nor with reduced motion.
  * - A failed request falls back to a normal page load.
@@ -78,6 +80,16 @@ export function initWorkIndex(doc = document) {
     bar().before(marker);
     bar().classList.add('is-ready');
   }
+
+  // Collaborations: each row's projects are a carousel named after its collaborator
+  function initRows() {
+    doc.querySelectorAll('[data-work-region="collaborations"] .is-work-collab .wp-block-post-template:not(.is-carousel)').forEach((track) => {
+      const name = track.closest('li')?.querySelector('.work-collab-name')?.textContent.trim();
+      if (name) track.setAttribute('aria-label', name);
+      initCarousel(track);
+    });
+  }
+  initRows();
 
   /* ---------- The bar: open, close, push ---------- */
 
@@ -233,6 +245,7 @@ export function initWorkIndex(doc = document) {
       if (replacement) region.replaceWith(replacement);
     });
     if (next.title) doc.title = next.title;
+    initRows();
   }
 
   // Below the bar's place in the page: back up to it, so the first results show
