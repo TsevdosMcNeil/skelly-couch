@@ -13,9 +13,14 @@ import { fetchPage } from '../utils/fetch-page.js';
  *   "Filter" closes); on touch screens only clicks work. Keyboard: tabbing in opens, Esc closes.
  *   (0.8.1: before, the whole white strip opened them, and as they closed the projects moved back under the pointer,
  *   which could open them again.)
- *   The open lists push the projects down so they stay visible (George): at the top of the page the projects move
- *   only as far as the lists need (they start 250 from the top, Figma); with the bar stuck to the top they move by
- *   the whole height the lists add. CSS does the movement (margin under the bar, --index-gap).
+ *   Opening and closing (0.8.2, from the Figma prototype HoverFiltersFigma.mov): one edge wipes down over all the
+ *   lists at once, 0.365s, on cubic-bezier(.1, .5, .2, .95); closing plays the same movement backwards (fast at
+ *   first is the end of the opening: it starts slowly and speeds up). Turning round half-way continues from where it
+ *   is. The lists don't fade. Figma lays the lists over the images; here (George) the projects are pushed down with
+ *   the edge instead: at the top of the page they stay where they are until the edge reaches them (250 from the top)
+ *   and then move with it; with the bar stuck to the top they move with the edge from the start.
+ *   The edge is --index-panel (the height of the lists shown, CSS: .index-bar__menus), the push --index-gap (the
+ *   margin under the bar), both set here every frame.
  * - Choices (View, Sort, Filter, Clear, the list's column titles, "View project grid") are ordinary links with the
  *   state in the address (they work without JavaScript). Here the page at the new address is fetched and its bar and
  *   projects replace the ones on screen; the address bar changes, so Back / Forward and sharing work.
@@ -30,6 +35,23 @@ const ROW = '[data-work-region="list"] .wp-block-post';
 const AREA = '.index-bar__menus';     // the words and their lists
 const TITLE = '.index-bar__label';    // a word: View, Sort, Filter
 const CLOSE_DELAY = 250;              // ms after the pointer leaves the area
+const DURATION = 365;                 // ms, opening or closing (Figma prototype)
+const EASE = [0.1, 0.5, 0.2, 0.95];   // the opening's cubic-bezier; the closing plays it backwards
+
+// y of a CSS cubic-bezier(x1, y1, x2, y2) at time t (0–1)
+function cubicBezier([x1, y1, x2, y2], t) {
+  if (t <= 0 || t >= 1) return t <= 0 ? 0 : 1;
+  const at = (a, b, s) => 3 * (1 - s) * (1 - s) * s * a + 3 * (1 - s) * s * s * b + s * s * s;
+  let lo = 0;
+  let hi = 1;
+  let s = t;
+  for (let i = 0; i < 24; i++) {
+    if (at(x1, x2, s) < t) lo = s;
+    else hi = s;
+    s = (lo + hi) / 2;
+  }
+  return at(y1, y2, s);
+}
 
 export function initWorkIndex(doc = document) {
   if (!doc.querySelector(`${BAR}, ${REGION}`)) return null;
@@ -39,6 +61,10 @@ export function initWorkIndex(doc = document) {
   let controller = null;
   let held = null;   // 'open': opened by a click or a choice, stays open · 'closed': closed by a click while hovered
   let closeTimer = 0;
+  let progress = 0;  // 0 closed … 1 open, in time (the curve is applied in render())
+  let direction = 0;
+  let frameId = 0;
+  let lastTime = 0;
 
   // Marks the bar's place in the page, to tell whether the bar is stuck to the top
   let marker = null;
@@ -57,28 +83,49 @@ export function initWorkIndex(doc = document) {
     if (!b) return;
     b.classList.toggle('is-expanded', on);
     b.querySelectorAll('.index-bar__label').forEach((label) => label.setAttribute('aria-expanded', String(on)));
-    updateGap();
+    direction = on ? 1 : -1;
+    if (reducedMotion()) {
+      progress = on ? 1 : 0;
+      render();
+      return;
+    }
+    if (!frameId) {
+      lastTime = performance.now();
+      frameId = requestAnimationFrame(step);
+    }
   }
 
-  // The space under the bar: 250 − bar at the top of the page (less while the lists are open, never below 0);
-  // unchanged while the bar is stuck, so the projects move by everything the lists add.
-  function updateGap() {
+  function step(now) {
+    progress = Math.min(1, Math.max(0, progress + (direction * (now - lastTime)) / DURATION));
+    lastTime = now;
+    render();
+    frameId = (direction > 0 ? progress < 1 : progress > 0) ? requestAnimationFrame(step) : 0;
+  }
+
+  // The edge (--index-panel) and the push (--index-gap) for the current progress
+  function render() {
     const b = bar();
     if (!b) return;
-    if (!b.classList.contains('is-expanded')) {
+    const area = b.querySelector(AREA);
+    const head = b.querySelector('.index-bar__head');
+    b.classList.toggle('is-moving', progress > 0 && progress < 1);
+    if (!area || !head || progress <= 0) {
+      b.style.removeProperty('--index-panel');
       b.style.removeProperty('--index-gap');
       return;
     }
-    const style = getComputedStyle(b);
-    const area = parseFloat(style.getPropertyValue('--index-area')) || 0;      // registered lengths: px here
-    const closed = parseFloat(style.getPropertyValue('--index-height')) || 0;
-    let open = closed;
-    b.querySelectorAll('.index-bar__drop').forEach((drop) => {
-      const clip = drop.querySelector('.index-bar__clip');
-      if (clip) open = Math.max(open, drop.offsetTop + clip.scrollHeight);
-    });
+    const full = Math.max(0, area.scrollHeight - head.offsetHeight);   // the lists' whole height
+    b.style.setProperty('--index-panel', `${full * cubicBezier(EASE, progress)}px`);
+
+    // At the top of the page the projects start where the bar ends, never above 250 (Figma); with the bar stuck,
+    // the space under it stays as it is, so they move with the edge
     const stuck = marker && marker.getBoundingClientRect().top < b.getBoundingClientRect().top - 1;
-    b.style.setProperty('--index-gap', `${Math.max(0, stuck ? area - closed : area - open)}px`);
+    if (stuck) {
+      b.style.removeProperty('--index-gap');
+    } else {
+      const space = parseFloat(getComputedStyle(b).getPropertyValue('--index-area')) || 0;   // registered: px here
+      b.style.setProperty('--index-gap', `${Math.max(0, space - b.offsetHeight)}px`);
+    }
   }
 
   // Over the words and their lists (a little margin, so a list's edge doesn't close them)
@@ -142,7 +189,7 @@ export function initWorkIndex(doc = document) {
     }
   });
 
-  addEventListener('resize', updateGap);
+  addEventListener('resize', render);
 
   /* ---------- Links: follow them in the background ---------- */
 
@@ -155,9 +202,9 @@ export function initWorkIndex(doc = document) {
       fresh.classList.add('is-ready');
       fresh.classList.toggle('is-expanded', open);
       fresh.querySelectorAll('.index-bar__label').forEach((label) => label.setAttribute('aria-expanded', String(open)));
-      const gap = now.style.getPropertyValue('--index-gap');
-      if (gap) fresh.style.setProperty('--index-gap', gap);
+      fresh.classList.toggle('is-moving', progress > 0 && progress < 1);
       now.replaceWith(fresh);
+      render();   // before it is painted: same edge, same push
     }
     doc.querySelectorAll(REGION).forEach((region) => {
       const replacement = next.querySelector(`[data-work-region="${region.dataset.workRegion}"]`);
@@ -184,7 +231,7 @@ export function initWorkIndex(doc = document) {
       if (push) history.pushState({ work: true }, '', href);
       scrollToProjects();
       if (focusIndex >= 0) bar()?.querySelectorAll('a[data-work-link]')[focusIndex]?.focus({ preventScroll: true });
-      updateGap();
+      render();
     } catch (error) {
       if (error.name !== 'AbortError') location.assign(href);
     } finally {

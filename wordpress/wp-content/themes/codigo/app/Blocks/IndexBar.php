@@ -7,9 +7,10 @@ use Log1x\AcfComposer\Builder;
 
 /**
  * Index bar (Figma: Project Page — Grid / List, top; recording ProjectIndexfilters.mov): "View · Sort · Filter" at
- * Large Body on the S+C mark's line, at 970 / 1128 / 1287. Hovering the bar (or clicking a word) opens the three
- * lists together, Body, under their words; the one in use is black, the others faded. The bar is sticky, and the
- * open lists push the projects down so they stay visible (George). Filter: choosing a sector adds "+" after it,
+ * Large Body on the S+C mark's line, at 970 / 1128 / 1287. Hovering a word (or clicking it) opens the three lists
+ * together, Body, under their words; the one in use is black, the others faded. They open and close as in the Figma
+ * prototype (one edge wiping down, 0.365s); the bar is sticky, and the projects are pushed down by the edge instead
+ * of being covered (George). Filter: choosing a sector adds "+" after it,
  * fades the others and opens a fourth column at 1525 with "Clear" and the sector's sub-sectors (any number can be
  * chosen); the chosen sector again shows everything.
  *

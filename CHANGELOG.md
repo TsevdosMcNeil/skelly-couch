@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.8.2] - 2026-12-13
+
+### Changed
+- Work page, Index bar: opening and closing now follow the Figma prototype. One edge wipes down over all the lists
+  at once in 0.365s (the curve measured from the prototype); closing plays the same movement backwards. The lists
+  no longer fade in. As George asked, the projects are pushed down by the edge instead of being covered: at the top
+  of the page they move only once the edge reaches them, and with the bar stuck to the top they move with it from
+  the start.
+
 ## [0.8.1] - 2026-12-11
 
 ### Fixed

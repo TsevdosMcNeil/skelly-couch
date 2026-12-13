@@ -15,21 +15,25 @@
 .index-bar {
   --index-area: calc(250 * var(--u));     /* the projects start 250 from the top (Figma) */
   --index-height: calc(126 * var(--u));   /* the white strip: as tall as the menu's bar, so it covers the S+C mark */
-  --index-ease: cubic-bezier(.65, 0, .35, 1);
-  --index-time: .45s;
   position: sticky; top: var(--wp-admin--admin-bar--height, 0px); z-index: 40;
   min-height: var(--index-height);
-  /* the space under it; while the lists are open, components/work-index.js sets --index-gap so the projects are
-     pushed down only as far as needed (George: "Filter pushes the images of the projects down") */
+  /* the space under it; while the lists are open, components/work-index.js sets --index-gap so the projects start
+     where the lists end (George: push the projects down instead of covering them as the Figma prototype does) */
   margin: 0 0 var(--index-gap, calc(var(--index-area) - var(--index-height)));
   padding: calc(17 * var(--u)) 0 0 var(--half);
   background: var(--color-white); color: var(--color-black);
-  transition: margin-bottom var(--index-time) var(--index-ease);
 }
 .index-bar__marker { display: block; height: 0; }
 /* The words and their lists: hovering a word opens them; the pointer can then move anywhere in this area (as tall as
-   the longest list) without closing them (components/work-index.js) */
-.index-bar__menus { display: inline-flex; align-items: flex-start; vertical-align: top; }
+   the longest list) without closing them (components/work-index.js).
+   One edge for all the lists, as in the Figma prototype (HoverFiltersFigma.mov): this area shows the words' line plus
+   --index-panel of the lists below it, and components/work-index.js animates --index-panel (0.365s, the opening on
+   cubic-bezier(.1, .5, .2, .95), the closing the same curve played backwards). The bar grows with it, so the
+   projects move down with the edge. */
+.index-bar__menus {
+  display: inline-flex; align-items: flex-start; vertical-align: top;
+  height: calc(var(--text-lead) * var(--lh-lead) + var(--index-panel, 0px)); overflow: hidden;
+}
 
 .index-bar__menu { flex: 0 0 auto; margin: 0; }
 .index-bar__menu--view,
@@ -43,10 +47,8 @@
 .index-bar__clear { font-size: var(--text-body); letter-spacing: 0; color: inherit; text-decoration: none; opacity: .4; transition: opacity .25s; }
 .index-bar__clear:is(:hover, :focus-visible) { opacity: 1; }
 
-/* The lists: closed, they take no room; opening, they unroll downwards and the bar grows with them */
-.index-bar__drop { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--index-time) var(--index-ease); }
-.index-bar__clip { min-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear var(--index-time); }
-.index-bar__menu--sub .index-bar__head { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear var(--index-time); }
+/* The lists: always laid out at full height under the words, shown by the edge above; out of reach when closed */
+.index-bar.is-ready:not(.is-expanded, .is-moving) :is(.index-bar__drop, .index-bar__menu--sub .index-bar__head) { visibility: hidden; }
 
 .index-bar__list,
 .index-bar__empty {
@@ -62,11 +64,9 @@
 .index-bar__list li.is-current a { opacity: 1; }
 .index-bar__menu--filter li.is-current a::after { content: " +"; }
 
-/* Open: a word hovered or clicked (components/work-index.js: .is-expanded), always in the editor, on hover without JS */
-:is(.index-bar.is-expanded, .index-bar.is-preview, .index-bar:not(.is-ready) .index-bar__menus:is(:hover, :focus-within)) .index-bar__drop { grid-template-rows: 1fr; }
-:is(.index-bar.is-expanded, .index-bar.is-preview, .index-bar:not(.is-ready) .index-bar__menus:is(:hover, :focus-within)) :is(.index-bar__clip, .index-bar__menu--sub .index-bar__head) {
-  opacity: 1; visibility: visible; transition: opacity .3s ease .05s, visibility 0s;
-}
+/* Always open in the editor; without JavaScript, open while hovered */
+.index-bar.is-preview .index-bar__menus,
+.index-bar:not(.is-ready) .index-bar__menus:is(:hover, :focus-within) { height: auto; }
 
 /* Editor: in the page's flow, not stuck */
 .index-bar.is-preview { position: relative; top: auto; }
@@ -212,7 +212,6 @@
   .is-work-list .work-view-switch { margin: 40px var(--gutter) 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .index-bar, .index-bar__drop { transition: none; }
   .is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next { transition: color .35s ease; }
   .is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next:is(:hover, :focus-visible) { transform: none; }
   .is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next::before { display: none; }
