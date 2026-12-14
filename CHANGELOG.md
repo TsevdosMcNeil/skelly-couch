@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.9.4] - 2026-12-14
+
+### Changed
+- Related on site pages: cards for projects on that site are labelled **Site**. Other projects keep the
+  **Project** label. This applies to automatic cards and to cards picked by hand.
+
 ## [0.9.3] - 2026-12-14
 
 ### Changed

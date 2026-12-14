@@ -79,7 +79,8 @@ function related_available_types(): array
  *   Figma: News Single Page slate + white, Project Page Type B and (0.9.1) Site Page off-white + black; other types slate + white);
  * - auto: the automatic cards when none are picked: 'terms' (posts sharing a term of `taxonomy`, topped up with the
  *   latest), 'latest', 'site-projects' (sites: projects on the site, newest first, topped up with the latest
- *   projects; 0.9.3), or 'none' (pages: Related shows only with cards picked by hand).
+ *   projects; 0.9.3; on the site's page those projects are labelled "Site", the others "Project", 0.9.4), or 'none'
+ *   (pages: Related shows only with cards picked by hand).
  *
  * @return array{label: string, plural: string, colour: string, band: string, title_colour: string, auto: string, taxonomy?: string}
  */
@@ -262,7 +263,8 @@ function related(int $post_id): ?array
         'color' => $color,
         'surface' => contrast_text($background) === '#ffffff' ? 'dark' : 'light',
         'carousel' => count($cards) > 2,
-        'cards' => array_map(function ($card) use ($types, $background) {
+        'cards' => array_map(function ($card) use ($types, $background, $post_id, $type) {
+            $pageType = $type;
             $type = get_post_type($card['id']);
             $top = palette_hex($card['colour'] ?: related_settings($type)['card']) ?? '#233f7c';
             // A default colour that matches the band would make the card's top disappear: off-white instead (plaster
@@ -272,9 +274,16 @@ function related(int $post_id): ?array
                 $top = strcasecmp($background, $offWhite) === 0 ? (palette_hex('plaster') ?? '#d6d6c7') : $offWhite;
             }
 
+            // On a site page, a project on that site is labelled as the site's type ("Site"); other projects keep
+            // their own label ("Project") (Pablo, 0.9.4)
+            $label = $types[$type]['label'];
+            if ($pageType === 'site' && $type === 'project' && function_exists(__NAMESPACE__.'\\project_site') && project_site($card['id']) === $post_id) {
+                $label = $types['site']['label'] ?? __('Site', 'sage');
+            }
+
             return [
                 'url' => (string) get_permalink($card['id']),
-                'type' => $types[$type]['label'],
+                'type' => $label,
                 'title' => get_the_title($card['id']),
                 'image' => related_image($card['id']),
                 'background' => $top,
