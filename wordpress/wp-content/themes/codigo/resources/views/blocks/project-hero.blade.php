@@ -1,6 +1,6 @@
 {{--
   Project Hero — coloured band (Color panel; default blue) with the S+C mark, project name and subtitle (the text
-  colour at 40%), then the full-width hero image.
+  colour at 40%), then the full-width hero image (optional: without one the band is the whole hero, as on site pages).
   The S+C mark scrolls away with the page; the menu icon stays fixed (sections/header).
 --}}
 <header {{ $attributes->class(['project-hero', 'theme-'.$theme]) }} data-surface="{{ $surface }}">
@@ -23,7 +23,7 @@
       'loading' => 'eager',
       'fetchpriority' => 'high',
     ]) !!}
-  @elseif ($block->preview)
+  @elseif ($block->preview && $imageExpected)
     <div class="block-placeholder">{{ __('Choose the hero image in the block settings', 'sage') }}</div>
   @endif
 </header>

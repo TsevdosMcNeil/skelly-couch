@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.9.2] - 2026-12-14
+
+### Changed
+- **Project Hero**: the hero image is optional. It was required, so a site page couldn't be saved without one.
+  Without an image, the coloured band is the whole hero. In the editor, the striped "choose the hero image" area
+  now appears only on projects.
+
 ## [0.9.1] - 2026-12-14
 
 ### Added

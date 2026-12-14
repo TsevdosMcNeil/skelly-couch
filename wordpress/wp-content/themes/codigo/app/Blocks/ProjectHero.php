@@ -7,7 +7,8 @@ use Log1x\AcfComposer\Builder;
 
 /**
  * Project hero: a band with the S+C mark, project name (the post title) and subtitle, then the full-width hero image.
- * On projects and (0.9.1) sites; a site page uses it without an image (Figma: Site Page, plaster band).
+ * On projects and (0.9.1) sites; a site page uses it without an image (Figma: Site Page, plaster band). The image is
+ * optional (0.9.2; it was required from the start, as every project in Figma has one).
  * The band's colours are in the Color panel: Background (default blue, Figma Project Page Type A; white for Type B)
  * and Text (default white on dark backgrounds, black on light ones). The subtitle is the text colour at 40%.
  */
@@ -15,7 +16,7 @@ class ProjectHero extends Block
 {
     public $name = 'Project Hero';
 
-    public $description = 'Project name, subtitle and full-width hero image. One per project, at the top.';
+    public $description = 'Name, subtitle and (optional) full-width hero image. One per project or site, at the top.';
 
     public $category = 'skelly-couch';
 
@@ -54,6 +55,9 @@ class ProjectHero extends Block
             'title' => get_the_title($this->post_id),
             'subtitle' => get_field('subtitle'),
             'image' => (int) get_field('hero_image'),
+            // Projects normally have a hero image: the editor shows where it goes until one is chosen. Elsewhere
+            // (site pages) the band alone is the hero.
+            'imageExpected' => get_post_type($this->post_id) === 'project',
         ];
     }
 
@@ -70,10 +74,9 @@ class ProjectHero extends Block
             ])
             ->addImage('hero_image', [
                 'label' => 'Hero image',
-                'instructions' => 'Full width, landscape. At least 2400px wide.',
+                'instructions' => 'Full width, landscape. At least 2400px wide. Optional: without one the band ends the hero (site pages).',
                 'return_format' => 'id',
                 'preview_size' => 'medium',
-                'required' => 1,
             ]);
 
         return $fields->build();
