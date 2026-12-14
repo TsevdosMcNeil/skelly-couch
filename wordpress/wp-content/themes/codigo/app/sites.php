@@ -14,6 +14,9 @@
  *
  * Work page → View → Sites (app/work.php, query.scWork = 'sites'): one row per site with published projects, in the
  * order dragged in the Sites list (menu order); its projects in a sideways row (query.scWork = 'site-row').
+ *
+ * Site page (0.9.1): "Site projects" (core Query Loop variation, query.scSite = 'projects'): the published projects
+ * on the site being shown, newest first (Completion Date, then title).
  */
 
 namespace App;
@@ -142,6 +145,32 @@ add_filter('acf/update_value/name=site_projects', function ($value, $post_id, $f
 
     return null;   // not stored on the site: the projects hold the link
 }, 10, 3);
+
+/*
+|--------------------------------------------------------------------------
+| Site page: "Site projects" lists the site's projects
+|--------------------------------------------------------------------------
+| The site is the post being shown (the postId context every block on a page gets; the Post Template keeps it since
+| 0.9.0). In the editor the preview shows the latest projects: the real list is on the page.
+*/
+add_filter('query_loop_block_query_vars', function (array $query, $block) {
+    if (! $block instanceof \WP_Block || ($block->context['query']['scSite'] ?? '') !== 'projects') {
+        return $query;
+    }
+    $site = (int) ($block->context['postId'] ?? 0) ?: (int) get_queried_object_id();
+    $ids = get_post_type($site) === 'site' ? site_projects($site, 'publish') : [];
+    unset($query['post__not_in'], $query['tax_query'], $query['meta_key'], $query['meta_query']);
+
+    return array_merge($query, [
+        'post_type' => 'project',
+        'post__in' => $ids ?: [0],
+        'orderby' => 'post__in',
+        'ignore_sticky_posts' => true,
+        'posts_per_page' => max(1, count($ids)),
+        'offset' => 0,
+        'paged' => 1,
+    ]);
+}, 20, 2);
 
 /*
 |--------------------------------------------------------------------------

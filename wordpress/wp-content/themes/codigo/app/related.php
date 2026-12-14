@@ -76,7 +76,7 @@ function related_available_types(): array
  * A post type's Related defaults:
  * - label: above the card title; plural: its settings box;
  * - colour: default card top; band / title_colour: default band and title colours on its pages (palette slugs;
- *   Figma: News Single Page slate + white, Project Page Type B off-white + black; other types slate + white);
+ *   Figma: News Single Page slate + white, Project Page Type B and (0.9.1) Site Page off-white + black; other types slate + white);
  * - auto: the automatic cards when none are picked: 'terms' (posts sharing a term of `taxonomy`, topped up with the
  *   latest), 'latest', or 'none' (pages: Related shows only with cards picked by hand).
  *
@@ -87,6 +87,7 @@ function related_type_defaults(string $type): array
     $known = [
         'post' => ['label' => __('News', 'sage'), 'plural' => __('News posts', 'sage'), 'colour' => 'slate', 'band' => 'slate', 'title_colour' => 'white', 'auto' => 'terms', 'taxonomy' => 'category'],
         'project' => ['label' => __('Project', 'sage'), 'plural' => __('Projects', 'sage'), 'colour' => 'blue', 'band' => 'off-white', 'title_colour' => 'black', 'auto' => 'latest'],
+        'site' => ['label' => __('Site', 'sage'), 'plural' => __('Sites', 'sage'), 'colour' => 'blue', 'band' => 'off-white', 'title_colour' => 'black', 'auto' => 'latest'],   // Figma: Site Page, as projects
         'page' => ['label' => __('Page', 'sage'), 'plural' => __('Pages', 'sage'), 'colour' => 'plaster', 'band' => 'slate', 'title_colour' => 'white', 'auto' => 'none'],
     ];
     if (isset($known[$type])) {

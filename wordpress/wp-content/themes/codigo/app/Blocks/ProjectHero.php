@@ -7,6 +7,7 @@ use Log1x\AcfComposer\Builder;
 
 /**
  * Project hero: a band with the S+C mark, project name (the post title) and subtitle, then the full-width hero image.
+ * On projects and (0.9.1) sites; a site page uses it without an image (Figma: Site Page, plaster band).
  * The band's colours are in the Color panel: Background (default blue, Figma Project Page Type A; white for Type B)
  * and Text (default white on dark backgrounds, black on light ones). The subtitle is the text colour at 40%.
  */
@@ -22,7 +23,7 @@ class ProjectHero extends Block
 
     public $keywords = ['hero', 'header', 'project'];
 
-    public $post_types = ['project'];
+    public $post_types = ['project', 'site'];
 
     // ACF Blocks V3 + WP Block API v3 (iframe-compatible)
     public $blockVersion = 3;

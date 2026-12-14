@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.9.1] - 2026-12-14
+
+### Added
+- **Site projects** block (a variation of the core Query Loop), for site pages (Figma: Site Page, "Projects on the
+  site"). It lists the projects on the site, newest first, on a white band. Each row shows the year, the project
+  name (linked) and its Architect under it. Hovering a row slides it right as a drawn "+" fades in before the year.
+
+### Changed
+- **Project Hero** can be used on sites as well as projects. A site page uses it without an image, as a plaster band
+  with the name and subtitle.
+- Related on site pages defaults to an off-white band, black title and blue cards, like projects. The automatic
+  cards are the latest sites. Sites still need to be ticked in Codigo Theme settings → Related.
+
 ## [0.9.0] - 2026-12-14
 
 ### Added
