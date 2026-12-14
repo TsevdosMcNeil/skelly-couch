@@ -244,6 +244,63 @@
   .work-collab-description { opacity: 1; }
 }
 
+/* ---------- Project sites (0.9.0): a row per site; hovered, the row turns blue (SitesHoverEffect.mov) ---------- */
+
+/* The off-white band (the rows); "View project grid" under it on white. Same grid as Collaborations, but each row
+   carries its own padding (20 above, 59 below: rows 569 apart) so its blue reaches the next row. */
+.wp-block-query.is-work-sites { margin: 0; padding: 0 0 calc(63 * var(--u)); }
+.is-work-sites > .wp-block-post-template { margin: 0; padding: 0; list-style: none; background: var(--color-off-white); }
+.is-work-sites > .wp-block-post-template > li {
+  display: grid; grid-template-columns: calc(473 * var(--u)) minmax(0, 1fr); align-items: start;
+  margin: 0; padding: calc(20 * var(--u)) 0 calc(59 * var(--u)) var(--margin);
+  color: var(--color-black); transition: background-color .4s ease, color .4s ease;
+}
+.is-work-sites > .wp-block-post-template > li:last-child { padding-bottom: calc(60 * var(--u)); }
+.is-work-sites > .wp-block-post-template > li::before { content: none; }
+.is-work-sites > .wp-block-post-template > li:is(:hover, :focus-within) { background-color: var(--color-blue); color: var(--color-white); }
+
+.work-site-info { margin: 0; padding-right: var(--gutter); }
+.work-site-info > * { margin: 0; }
+.work-site-name { font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead); font-weight: 400; }
+.work-site-name a { color: inherit; text-decoration: none; }
+/* The site's excerpt and "+ Find out more" (its page): show while the row is hovered */
+:is(.work-site-description, .work-site-more) { opacity: 0; transition: opacity .4s ease; }
+.work-site-description {
+  max-width: calc(300 * var(--u)); margin-top: calc(40 * var(--u)) !important;
+  font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: 0;
+}
+.work-site-description p { margin: 0; }
+.work-site-more.more { display: flex; width: fit-content; margin-top: calc(22 * var(--u)) !important; color: inherit; text-decoration: none; }
+.work-site-more .screen-reader-text { position: absolute; }
+.is-work-sites > .wp-block-post-template > li:is(:hover, :focus-within) :is(.work-site-description, .work-site-more) { opacity: 1; }
+
+/* The projects: as in Collaborations; their names take the row's colour */
+.wp-block-query.is-work-site-row { min-width: 0; margin: 0; }
+.is-work-site-row .wp-block-post-template {
+  display: flex; gap: var(--gutter); margin: 0; padding: 0; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  cursor: grab;
+}
+.is-work-site-row .wp-block-post-template::-webkit-scrollbar { display: none; }
+.is-work-site-row .wp-block-post-template.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.is-work-site-row .wp-block-post { position: relative; flex: 0 0 calc(455 * var(--u)); margin: 0; scroll-snap-align: start; }
+.is-work-site-row .wp-block-post > * { margin: 0; }
+.is-work-site-row .wp-block-post-featured-image { aspect-ratio: 1; overflow: hidden; }
+.is-work-site-row .wp-block-post-featured-image img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.is-work-site-row .wp-block-post:not(:has(> .wp-block-post-featured-image))::before { content: ""; display: block; aspect-ratio: 1; background: var(--color-plaster); }
+.is-work-site-row .wp-block-post-title { margin-top: calc(13 * var(--u)); font-size: var(--text-body); line-height: var(--lh-body); letter-spacing: 0; font-weight: 400; }
+.is-work-site-row .wp-block-post-title a { color: inherit; text-decoration: none; }
+.is-work-site-row .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; }   /* the whole tile */
+
+.is-work-sites .work-view-switch { margin: calc(64 * var(--u)) var(--margin) 0 var(--half); }
+
+.editor-styles-wrapper .is-work-site-row .wp-block-post-title a::after { content: none; }
+.editor-styles-wrapper :is(.work-site-description, .work-site-more) { opacity: 1; }
+
+@media (hover: none) {
+  :is(.work-site-description, .work-site-more) { opacity: 1; }
+}
+
 /* ---------- The image that follows the cursor over the list (components/work-index.js) ---------- */
 .work-thumb { position: fixed; left: 0; top: 0; z-index: 45; pointer-events: none; opacity: 0; transition: opacity .2s ease; will-change: transform; }
 .work-thumb.is-shown { opacity: 1; }
@@ -289,6 +346,17 @@
   .is-work-collab .wp-block-post { flex-basis: calc((100vw - var(--gutter)) / 2.4); }
   .is-work-collab .wp-block-post-title { margin-top: 8px; }
   .is-work-collaborations .work-view-switch { margin: 40px var(--gutter) 0; }
+
+  /* Sites: name, text and link above the row, about two and a half projects across */
+  .is-work-sites > .wp-block-post-template > li { display: block; padding: 30px 0 40px var(--gutter); }
+  .is-work-sites > .wp-block-post-template > li:last-child { padding-bottom: 40px; }
+  .work-site-info { margin-bottom: 16px; }
+  .work-site-description { max-width: none; margin-top: 8px !important; }
+  .work-site-more { margin-top: 8px !important; }
+  :is(.work-site-description, .work-site-more) { opacity: 1; }
+  .is-work-site-row .wp-block-post { flex-basis: calc((100vw - var(--gutter)) / 2.4); }
+  .is-work-site-row .wp-block-post-title { margin-top: 8px; }
+  .is-work-sites .work-view-switch { margin: 40px var(--gutter) 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .is-work-grid .wp-block-query-pagination .wp-block-query-pagination-next { transition: color .35s ease; }

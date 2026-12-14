@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The Work page (Figma: Project Page — Grid / List / Collaborations): a normal Page built from blocks, at /work/ (template
+ * The Work page (Figma: Project Page — Grid / List / Sites / Collaborations): a normal Page built from blocks, at /work/ (template
  * "Blocks only"). The projects' own pages stay at /work/<project>/ (post type `project`, app/post-types.php).
  *
  * - Index bar (ACF block, app/Blocks/IndexBar.php): "View · Sort · Filter", sticky at the top. Hovering it opens the
@@ -12,6 +12,10 @@
  * - Project list (core Query Loop variation, query.scWork = 'list'): every project, one row each (Project, Year,
  *   Location, Sector, Lead Architect); the column titles sort; the hovered row turns blue and the project's image
  *   follows the cursor (components/work-index.js).
+ * - Project sites (core Query Loop variation, query.scWork = 'sites', 0.9.0): one row per site (post type `site`,
+ *   app/sites.php) with published projects, in the Sites list's dragged order: the name, on hover the row turns blue
+ *   and the site's excerpt and "+ Find out more" (its page) fade in; its projects sideways (a Query Loop inside,
+ *   query.scWork = 'site-row', limited here to the row's site). No Filter there either.
  * - Project collaborations (core Terms Query variation, termQuery.scWork = 'collaborations', 0.8.5): one row per
  *   collaborator with projects, in the order dragged in Projects → Collaborators (Taxonomy Terms Order plugin):
  *   the name, its Description on hover, and its projects in a sideways carousel (a Query Loop inside the Term
@@ -30,11 +34,14 @@
 
 namespace App;
 
-/** The views the Index bar can offer (Sites comes later). */
-const WORK_VIEWS = ['grid' => 'Grid', 'list' => 'List', 'collaborations' => 'Collaborations'];
+/** The views the Index bar can offer, in the order of the View menu (Figma) */
+const WORK_VIEWS = ['grid' => 'Grid', 'list' => 'List', 'sites' => 'Sites', 'collaborations' => 'Collaborations'];
 
 /** Views without the Filter (their rows are the grouping) */
-const WORK_UNFILTERED = ['collaborations'];
+const WORK_UNFILTERED = ['sites', 'collaborations'];
+
+/** Query Loops inside a view's rows: a Collaborations row's projects, a Sites row's projects */
+const WORK_ROWS = ['collab', 'site-row'];
 
 /** The Sort menu (Figma). "title" / "year" are also the list's Project / Year columns. */
 const WORK_SORTS = ['featured' => 'Featured', 'title' => 'A–Z', 'title-desc' => 'Z–A', 'year-desc' => 'Newest–Oldest', 'year' => 'Oldest–Newest'];
@@ -516,14 +523,14 @@ function work_menus(array $views, array $sorts): array
 */
 
 /**
- * Which Work loop a Query Loop belongs to, from its query (context or attribute): a view ('grid', 'list'), 'collab'
- * (a Collaborations row's projects) or ''.
+ * Which Work loop a Query Loop belongs to, from its query (context or attribute): a view ('grid', 'list', 'sites'),
+ * a row's projects (WORK_ROWS: 'collab', 'site-row') or ''.
  */
 function work_role(array $query): string
 {
     $role = $query['scWork'] ?? '';
 
-    return isset(WORK_VIEWS[$role]) || $role === 'collab' ? $role : '';
+    return isset(WORK_VIEWS[$role]) || in_array($role, WORK_ROWS, true) ? $role : '';
 }
 
 /** A Work block's role: Query Loops as work_role(); the Collaborations Terms Query: 'collaborations'. */
@@ -561,7 +568,7 @@ add_filter('pre_render_block', function ($html, array $block) {
     if (! $role || $html !== null) {
         return $html;
     }
-    if ($role !== 'collab' && $role !== work_state()['view']) {
+    if (isset(WORK_VIEWS[$role]) && $role !== work_state()['view']) {
         return sprintf('<div data-work-region="%s" hidden></div>', esc_attr($role));
     }
     work_loop($role);
@@ -576,8 +583,24 @@ add_filter('query_loop_block_query_vars', function (array $query, $block) {
         return $query;
     }
 
-    $ids = work_ids();
     unset($query['post__not_in'], $query['tax_query'], $query['meta_key']);
+
+    // Sites: the sites with published projects, in the order dragged in the Sites list
+    if ($role === 'sites') {
+        $sites = sites_with_projects();
+
+        return array_merge($query, [
+            'post_type' => 'site',
+            'post__in' => $sites ?: [0],
+            'orderby' => 'post__in',
+            'ignore_sticky_posts' => true,
+            'posts_per_page' => max(1, count($sites)),
+            'offset' => 0,
+            'paged' => 1,
+        ]);
+    }
+
+    $ids = work_ids();
     $query = array_merge($query, [
         'post_type' => 'project',
         'post__in' => $ids ?: [0],
@@ -590,19 +613,24 @@ add_filter('query_loop_block_query_vars', function (array $query, $block) {
         $query['tax_query'] = [['taxonomy' => 'architect', 'field' => 'term_id', 'terms' => [(int) ($block->context['termId'] ?? 0)]]];
     }
 
+    // A Sites row: the projects on the row's site (the outer Post Template's postId, see register_block_type_args)
+    if ($role === 'site-row') {
+        $query['meta_query'] = [['key' => 'site', 'value' => (string) (int) ($block->context['postId'] ?? 0)]];
+    }
+
     // The list and the rows: every project on one page
-    if ($role === 'list' || $role === 'collab') {
+    if ($role === 'list' || in_array($role, WORK_ROWS, true)) {
         $query = array_merge($query, ['posts_per_page' => max(1, count($ids)), 'offset' => 0, 'paged' => 1]);
     }
 
     return $query;
 }, 20, 2);
 
-// The Query Loop doesn't know the Term Template's term; its Post Template is given it here (the context is already
-// passed down, only not kept), so a Collaborations row can show its collaborator's projects
+// A Query Loop inside a row doesn't know the row's term (Collaborations) or post (Sites); its Post Template is given
+// them here (the context is already passed down, only not kept)
 add_filter('register_block_type_args', function (array $args, string $name) {
     if ($name === 'core/post-template') {
-        $args['uses_context'] = array_values(array_unique(array_merge($args['uses_context'] ?? [], ['termId', 'taxonomy'])));
+        $args['uses_context'] = array_values(array_unique(array_merge($args['uses_context'] ?? [], ['termId', 'taxonomy', 'postId'])));
     }
 
     return $args;
@@ -638,7 +666,7 @@ add_filter('render_block_core/query', function (string $html, array $block) {
         return $html;
     }
     work_loop(false);
-    if ($role === 'collab') {
+    if (in_array($role, WORK_ROWS, true)) {
         return $html;
     }
 

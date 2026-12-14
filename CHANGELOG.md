@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.9.0] - 2026-12-14
+
+### Added
+- **Sites**: a new post type for campuses that have several projects on them (e.g. Brighton College), with one page
+  each at /sites/<slug>/. The page is built from blocks; its own blocks come later (Figma: Site Page). Sites have
+  a title, content, featured image, excerpt (the short text in the Sites view) and order (drag in the Sites list).
+- The project's **Site** field, in the editor sidebar: the site the project is on (one at most). The site's
+  **Projects on this site** field shows the same link from the other side. Change it on either side and the other
+  follows. Adding a project to a site takes it off the site it was on before.
+- Work page: **Sites** view (Figma: Project Page — Sites), under View between List and Collaborations. It shows a
+  row per site that has published projects, in the Sites order, each with the site's projects as square images
+  that scroll sideways (same carousel). Hovering a row turns it blue with white text and fades in the site's
+  excerpt and "+ Find out more" (its page). Sort orders the projects in each row. There is no Filter in this view.
+  New block: **Project sites** (a variation of the core Query Loop).
+
 ## [0.8.7] - 2026-12-13
 
 ### Changed

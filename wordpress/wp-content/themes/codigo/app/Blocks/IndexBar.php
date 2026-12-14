@@ -65,7 +65,7 @@ class IndexBar extends Block
         $fields
             ->addCheckbox('views', [
                 'label' => 'Views',
-                'instructions' => 'The choices under “View”. None ticked = all. Sites and Collaborations will be added here when they are built.',
+                'instructions' => 'The choices under “View”. None ticked = all.',
                 'choices' => \App\WORK_VIEWS,
                 'layout' => 'horizontal',
                 'return_format' => 'value',

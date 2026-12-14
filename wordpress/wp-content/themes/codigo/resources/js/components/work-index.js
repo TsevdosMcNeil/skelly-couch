@@ -29,7 +29,8 @@ import { initCarousel } from './carousel.js';
  *   state in the address (they work without JavaScript). Here the page at the new address is fetched and its bar and
  *   projects replace the ones on screen; the address bar changes, so Back / Forward and sharing work.
  * - "View more work": the next 12 projects are added to the grid (the address doesn't change).
- * - Collaborations (0.8.5): each row's projects scroll sideways (components/carousel.js), also after a swap.
+ * - Collaborations (0.8.5) and Sites (0.9.0): each row's projects scroll sideways (components/carousel.js), also
+ *   after a swap.
  * - List: the project's image follows the cursor over the rows (George: like Snøhetta's "Disciplines"); it trails
  *   the pointer and settles in about half a second. Not on touch screens, nor with reduced motion.
  * - A failed request falls back to a normal page load.
@@ -81,10 +82,10 @@ export function initWorkIndex(doc = document) {
     bar().classList.add('is-ready');
   }
 
-  // Collaborations: each row's projects are a carousel named after its collaborator
+  // Collaborations and Sites: each row's projects are a carousel named after the row
   function initRows() {
-    doc.querySelectorAll('[data-work-region="collaborations"] .is-work-collab .wp-block-post-template:not(.is-carousel)').forEach((track) => {
-      const name = track.closest('li')?.querySelector('.work-collab-name')?.textContent.trim();
+    doc.querySelectorAll(':is(.is-work-collab, .is-work-site-row) > .wp-block-post-template:not(.is-carousel)').forEach((track) => {
+      const name = track.closest('li')?.querySelector('.work-collab-name, .work-site-name')?.textContent.trim();
       if (name) track.setAttribute('aria-label', name);
       initCarousel(track);
     });
