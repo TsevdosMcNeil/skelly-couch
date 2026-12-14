@@ -11,13 +11,13 @@ use Log1x\AcfComposer\Block;
  *
  * Same HTML as the core Table with the "Facts" style (figure.wp-block-table.is-style-facts > table > rows of
  * label | value), so it looks exactly like the typed table it replaces (CSS: pcss/blocks/flow.pcss). Nothing is
- * printed without facts (a note in the editor). Projects only.
+ * printed without facts (a note in the editor). Projects and (0.9.5) sites, from "Site details".
  */
 class Facts extends Block
 {
     public $name = 'Facts';
 
-    public $description = 'The project’s facts table, from “Project details” (under the content).';
+    public $description = 'The facts table, from “Project details” or “Site details” (under the content).';
 
     public $category = 'skelly-couch';
 
@@ -25,7 +25,7 @@ class Facts extends Block
 
     public $keywords = ['facts', 'details', 'architect', 'client', 'value', 'area', 'table'];
 
-    public $post_types = ['project'];
+    public $post_types = ['project', 'site'];
 
     public $blockVersion = 3;
 
@@ -43,6 +43,11 @@ class Facts extends Block
 
     public function with(): array
     {
-        return ['rows' => \App\facts_rows((int) ($this->post_id ?: \App\editing_post_id()))];
+        $id = (int) ($this->post_id ?: \App\editing_post_id());
+
+        return [
+            'rows' => \App\facts_rows($id),
+            'box' => get_post_type($id) === 'site' ? __('Site details', 'sage') : __('Project details', 'sage'),
+        ];
     }
 }

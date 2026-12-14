@@ -151,7 +151,8 @@ add_filter('acf/update_value/name=site_projects', function ($value, $post_id, $f
 | Site page: "Site projects" lists the site's projects
 |--------------------------------------------------------------------------
 | The site is the post being shown (the postId context every block on a page gets; the Post Template keeps it since
-| 0.9.0). In the editor the preview shows the latest projects: the real list is on the page.
+| 0.9.0). In the editor (0.9.5) the preview asks the REST API with scSite = 'projects' and scSiteId = the site being
+| edited (resources/js/filters/post-template.site-projects.edit.js), answered below with the same projects.
 */
 add_filter('query_loop_block_query_vars', function (array $query, $block) {
     if (! $block instanceof \WP_Block || ($block->context['query']['scSite'] ?? '') !== 'projects') {
@@ -171,6 +172,26 @@ add_filter('query_loop_block_query_vars', function (array $query, $block) {
         'paged' => 1,
     ]);
 }, 20, 2);
+
+// The editor's preview of "Site projects": the edited site's published projects, newest first
+add_filter('rest_project_query', function (array $args, \WP_REST_Request $request) {
+    if ($request->get_param('scSite') !== 'projects') {
+        return $args;
+    }
+    $site = (int) $request->get_param('scSiteId');
+    $ids = get_post_type($site) === 'site' ? site_projects($site, 'publish') : [];
+    unset($args['post__not_in'], $args['tax_query'], $args['meta_key'], $args['meta_query']);
+
+    return array_merge($args, [
+        'post_status' => 'publish',
+        'post__in' => $ids ?: [0],
+        'orderby' => 'post__in',
+        'posts_per_page' => max(1, count($ids)),
+        'offset' => 0,
+        'paged' => 1,
+        'ignore_sticky_posts' => true,
+    ]);
+}, 10, 2);
 
 /*
 |--------------------------------------------------------------------------

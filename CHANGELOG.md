@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.9.5] - 2026-12-14
+
+### Added
+- **Site details** under a site's content, like "Project details": Site, Location, Buildings in site, Timescale,
+  Area and Total value. Each has its own Label and a "Show in Facts" tick, and there are Extra facts rows. If Site is
+  empty, the site's title is shown. If Buildings in site is empty, the number of projects on the site is shown.
+- The **Facts** block now works on sites too, printing the site's details.
+- Codigo Theme settings → **Facts labels (site pages)**: the default label of each site fact.
+
+### Fixed
+- The **Site projects** block in the editor now shows the site's own projects, as on the page, instead of every
+  project.
+
 ## [0.9.4] - 2026-12-14
 
 ### Changed

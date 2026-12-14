@@ -3,8 +3,9 @@
  * shown, newest first: the title (Large Body, at 180), then a row per project: Completion Date (970) and the project's
  * name (1129, Large Body, linked) with its Architect under it (Body). Hovering a row slides it right as a drawn "+"
  * fades in before the year (recording sitepageProjectHoverEffect.mov).
- * Which projects: app/sites.php (query.scSite = 'projects'; the page's site). In the editor the preview shows the
- * latest projects. Keep the classes (is-site-projects, site-projects-*). Look: pcss/blocks/site.pcss.
+ * Which projects: app/sites.php (query.scSite = 'projects'; the page's site), in the editor too (0.9.5,
+ * filters/post-template.site-projects.edit.js). Keep the classes (is-site-projects, site-projects-*). Look:
+ * pcss/blocks/site.pcss.
  */
 const meta = (key) => ({ bindings: { content: { source: 'core/post-meta', args: { key } } } });
 

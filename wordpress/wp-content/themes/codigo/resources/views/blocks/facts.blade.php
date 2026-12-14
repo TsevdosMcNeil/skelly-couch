@@ -1,5 +1,5 @@
 {{--
-  Facts — the project's facts as the "Facts" table (app/Blocks/Facts.php, rows from App\facts_rows()).
+  Facts — the project's or site's facts as the "Facts" table (app/Blocks/Facts.php, rows from App\facts_rows()).
   Labels and values are plain field text (escaped by {{ }}).
 --}}
 @if ($rows)
@@ -16,5 +16,5 @@
     </table>
   </figure>
 @elseif ($block->preview)
-  <p class="facts__empty">{{ __('Facts: fill in “Project details” under the content (and tick “Show in Facts”).', 'sage') }}</p>
+  <p class="facts__empty">{{ sprintf(__('Facts: fill in “%s” under the content (and tick “Show in Facts”).', 'sage'), $box) }}</p>
 @endif
