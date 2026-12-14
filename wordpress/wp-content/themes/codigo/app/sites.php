@@ -16,7 +16,8 @@
  * order dragged in the Sites list (menu order); its projects in a sideways row (query.scWork = 'site-row').
  *
  * Site page (0.9.1): "Site projects" (core Query Loop variation, query.scSite = 'projects'): the published projects
- * on the site being shown, newest first (Completion Date, then title).
+ * on the site being shown, in the block's Sort (0.9.6, query.scSort, one of the Work page's sorts; default newest
+ * first: Completion Date, then title).
  */
 
 namespace App;
@@ -60,11 +61,12 @@ function project_site(int $project_id): int
 }
 
 /**
- * The projects on a site, newest first (Completion Date, then title).
+ * The projects on a site, in one of the Work page's orders (WORK_SORTS; default newest first: Completion Date, then
+ * title). 'featured' = the order dragged in the Projects list.
  *
  * @return int[]
  */
-function site_projects(int $site_id, string $status = 'any'): array
+function site_projects(int $site_id, string $status = 'any', string $sort = SITE_PROJECTS_SORT): array
 {
     if (! $site_id) {
         return [];
@@ -75,10 +77,20 @@ function site_projects(int $site_id, string $status = 'any'): array
         'numberposts' => -1,
         'fields' => 'ids',
         'meta_query' => [['key' => 'site', 'value' => (string) $site_id]],
+        'orderby' => ['menu_order' => 'ASC', 'title' => 'ASC'],   // 'featured'
         'suppress_filters' => true,
     ]);
 
-    return work_sort_ids(array_map('intval', $ids), 'year-desc');
+    return work_sort_ids(array_map('intval', $ids), site_projects_sort($sort));
+}
+
+/** "Site projects" default order: newest first */
+const SITE_PROJECTS_SORT = 'year-desc';
+
+/** A valid "Site projects" order (one of WORK_SORTS), else the default */
+function site_projects_sort(?string $sort): string
+{
+    return is_string($sort) && isset(WORK_SORTS[$sort]) ? $sort : SITE_PROJECTS_SORT;
 }
 
 /**
@@ -159,13 +171,15 @@ add_filter('query_loop_block_query_vars', function (array $query, $block) {
         return $query;
     }
     $site = (int) ($block->context['postId'] ?? 0) ?: (int) get_queried_object_id();
-    $ids = get_post_type($site) === 'site' ? site_projects($site, 'publish') : [];
+    $sort = site_projects_sort($block->context['query']['scSort'] ?? null);
+    $ids = get_post_type($site) === 'site' ? site_projects($site, 'publish', $sort) : [];
     unset($query['post__not_in'], $query['tax_query'], $query['meta_key'], $query['meta_query']);
 
     return array_merge($query, [
         'post_type' => 'project',
         'post__in' => $ids ?: [0],
         'orderby' => 'post__in',
+        'ignore_custom_sort' => true,   // the post-type ordering plugin would put menu order back
         'ignore_sticky_posts' => true,
         'posts_per_page' => max(1, count($ids)),
         'offset' => 0,
@@ -179,13 +193,14 @@ add_filter('rest_project_query', function (array $args, \WP_REST_Request $reques
         return $args;
     }
     $site = (int) $request->get_param('scSiteId');
-    $ids = get_post_type($site) === 'site' ? site_projects($site, 'publish') : [];
+    $ids = get_post_type($site) === 'site' ? site_projects($site, 'publish', site_projects_sort($request->get_param('scSort'))) : [];
     unset($args['post__not_in'], $args['tax_query'], $args['meta_key'], $args['meta_query']);
 
     return array_merge($args, [
         'post_status' => 'publish',
         'post__in' => $ids ?: [0],
         'orderby' => 'post__in',
+        'ignore_custom_sort' => true,   // the post-type ordering plugin would put menu order back (it did, 14 Dec)
         'posts_per_page' => max(1, count($ids)),
         'offset' => 0,
         'paged' => 1,

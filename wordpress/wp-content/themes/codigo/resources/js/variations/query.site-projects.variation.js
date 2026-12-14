@@ -4,7 +4,8 @@
  * name (1129, Large Body, linked) with its Architect under it (Body). Hovering a row slides it right as a drawn "+"
  * fades in before the year (recording sitepageProjectHoverEffect.mov).
  * Which projects: app/sites.php (query.scSite = 'projects'; the page's site), in the editor too (0.9.5,
- * filters/post-template.site-projects.edit.js). Keep the classes (is-site-projects, site-projects-*). Look:
+ * filters/post-template.site-projects.edit.js). Order: the block's Sort panel (0.9.6, query.scSort; no "Choose
+ * posts" here: filters/query.site-projects.sort.edit.js). Keep the classes (is-site-projects, site-projects-*). Look:
  * pcss/blocks/site.pcss.
  */
 const meta = (key) => ({ bindings: { content: { source: 'core/post-meta', args: { key } } } });

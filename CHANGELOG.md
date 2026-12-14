@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.9.6] - 2026-12-14
+
+### Changed
+- **Site projects** block: the "Choose posts" panel is gone, since the projects come from "Projects on this site".
+  In its place there is a **Sort** panel with the Work page's orders: Newest–Oldest (the default), Oldest–Newest,
+  A–Z, Z–A and Featured (the order dragged in the Projects list). The page and the editor preview follow it.
+
+### Fixed
+- Site projects kept the dragged Projects order (the ordering plugin) instead of their own order. They now always
+  follow the chosen Sort.
+
 ## [0.9.5] - 2026-12-14
 
 ### Added
