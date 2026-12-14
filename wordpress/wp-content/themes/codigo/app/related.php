@@ -78,7 +78,8 @@ function related_available_types(): array
  * - colour: default card top; band / title_colour: default band and title colours on its pages (palette slugs;
  *   Figma: News Single Page slate + white, Project Page Type B and (0.9.1) Site Page off-white + black; other types slate + white);
  * - auto: the automatic cards when none are picked: 'terms' (posts sharing a term of `taxonomy`, topped up with the
- *   latest), 'latest', or 'none' (pages: Related shows only with cards picked by hand).
+ *   latest), 'latest', 'site-projects' (sites: projects on the site, newest first, topped up with the latest
+ *   projects; 0.9.3), or 'none' (pages: Related shows only with cards picked by hand).
  *
  * @return array{label: string, plural: string, colour: string, band: string, title_colour: string, auto: string, taxonomy?: string}
  */
@@ -87,7 +88,7 @@ function related_type_defaults(string $type): array
     $known = [
         'post' => ['label' => __('News', 'sage'), 'plural' => __('News posts', 'sage'), 'colour' => 'slate', 'band' => 'slate', 'title_colour' => 'white', 'auto' => 'terms', 'taxonomy' => 'category'],
         'project' => ['label' => __('Project', 'sage'), 'plural' => __('Projects', 'sage'), 'colour' => 'blue', 'band' => 'off-white', 'title_colour' => 'black', 'auto' => 'latest'],
-        'site' => ['label' => __('Site', 'sage'), 'plural' => __('Sites', 'sage'), 'colour' => 'blue', 'band' => 'off-white', 'title_colour' => 'black', 'auto' => 'latest'],   // Figma: Site Page, as projects
+        'site' => ['label' => __('Site', 'sage'), 'plural' => __('Sites', 'sage'), 'colour' => 'blue', 'band' => 'off-white', 'title_colour' => 'black', 'auto' => 'site-projects'],   // Figma: Site Page, as projects; cards = projects on the site (Pablo, 0.9.3)
         'page' => ['label' => __('Page', 'sage'), 'plural' => __('Pages', 'sage'), 'colour' => 'plaster', 'band' => 'slate', 'title_colour' => 'white', 'auto' => 'none'],
     ];
     if (isset($known[$type])) {
@@ -284,7 +285,8 @@ function related(int $post_id): ?array
 }
 
 /**
- * The automatic cards: posts sharing a term (topped up with the latest), or the latest of the same type.
+ * The automatic cards: posts sharing a term (topped up with the latest), the latest of the same type, or (sites) the
+ * projects on the site (topped up with the latest projects).
  *
  * @return int[]
  */
@@ -305,6 +307,12 @@ function related_auto(int $post_id, string $type, array $settings): array
     ];
 
     $ids = [];
+    $exclude = [$post_id];
+    if (($settings['auto'] ?? '') === 'site-projects') {
+        // A site's cards are projects: those on the site (sites.php), then the latest projects
+        $base['post_type'] = 'project';
+        $ids = function_exists(__NAMESPACE__.'\\site_projects') ? array_slice(site_projects($post_id, 'publish'), 0, RELATED_AUTO) : [];
+    }
     if (($settings['auto'] ?? '') === 'terms' && ! empty($settings['taxonomy'])) {
         $terms = wp_get_post_terms($post_id, $settings['taxonomy'], ['fields' => 'ids']);
         if ($terms && ! is_wp_error($terms)) {
@@ -313,7 +321,7 @@ function related_auto(int $post_id, string $type, array $settings): array
     }
     if (count($ids) < RELATED_AUTO) {
         $base['posts_per_page'] = RELATED_AUTO - count($ids);
-        $base['post__not_in'] = array_merge([$post_id], $ids);
+        $base['post__not_in'] = array_merge($exclude, $ids);
         $ids = array_merge($ids, get_posts($base));
     }
 

@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.9.3] - 2026-12-14
+
+### Changed
+- Related on site pages: the automatic cards are now **projects on the same site**, newest first. If the site has
+  fewer than two projects, the latest projects fill the gap. Before, they were the latest other sites. Cards picked
+  by hand are unchanged.
+
 ## [0.9.2] - 2026-12-14
 
 ### Changed

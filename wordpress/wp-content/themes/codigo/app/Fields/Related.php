@@ -39,7 +39,7 @@ class Related extends Field
             ])
             ->addRepeater('related_items', [
                 'label' => 'Cards',
-                'instructions' => 'Empty: two cards are chosen for you (News: the latest posts in the same categories; other types: the latest of the same kind; pages: none, so nothing shows). One or two cards sit side by side; three or more become a carousel. Drag the rows to reorder them.',
+                'instructions' => 'Empty: two cards are chosen for you (News: the latest posts in the same categories; Sites: projects on the same site; other types: the latest of the same kind; pages: none, so nothing shows). One or two cards sit side by side; three or more become a carousel. Drag the rows to reorder them.',
                 'button_label' => 'Add a card',
                 'layout' => 'table',
             ])
