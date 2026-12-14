@@ -13,15 +13,23 @@ use Log1x\AcfComposer\Builder;
  * drawn "+" fades in where it started, like the "Plus on hover" button (Figma: AwardsTitle prototype).
  * The block is its own coloured band (like a Section: 40 above, 120 below): Color panel → Background (default blue)
  * and Text (default white on dark backgrounds, black on light ones). Nothing shows on the page when the project has
- * no awards. The Practice page layout ("Selected Awards", by year, "See more", Archive) will be a
- * second style of this block.
+ * no awards.
+ *
+ * Style "Practice" (0.10.0; Figma: Practice, "Selected Awards"; also used on any page that isn't a project): every
+ * award, not just this project's, with no band or heading of its own (it sits in a Chapter, which gives the title and
+ * colours; a background chosen in the Color panel still makes it a band). Each year (newest first, archived awards
+ * left out) gets a row: the year at the page margin, then a grid of three columns from 653 (653 / 970 / 1289,
+ * 297 wide), each award as Result / Award / Project (the project faded, linked to the first linked project's page;
+ * "Project name" when it has none). The first "Shown per year" awards (default 12) show; "+ See more" reveals the
+ * rest of that year (George's pin). Then "Archive": the awards with the Archive tick, newest first, in the same grid
+ * (pin: "a list of old awards they want to mention, presented in one large list"). See more: components/awards.js.
  * CSS: resources/css/pcss/blocks/awards.pcss.
  */
 class Awards extends Block
 {
     public $name = 'Awards';
 
-    public $description = 'The awards linked to this project (Awards in the admin menu), grouped by year.';
+    public $description = 'Awards (Awards in the admin menu) by year: this project’s (style “Project”), or all of them with the Archive (style “Practice”).';
 
     public $category = 'skelly-couch';
 
@@ -29,7 +37,7 @@ class Awards extends Block
 
     public $keywords = ['awards', 'prizes', 'winner', 'shortlisted'];
 
-    public $post_types = ['project'];
+    public $post_types = ['project', 'page'];
 
     public $blockVersion = 3;
 
@@ -46,12 +54,38 @@ class Awards extends Block
 
     public $mode = 'preview';
 
+    /** "Project" (a project's own awards, the band) and "Practice" (every award by year, then the Archive). */
+    public $styles = [
+        ['name' => 'project', 'label' => 'Project', 'isDefault' => true],
+        ['name' => 'practice', 'label' => 'Practice'],
+    ];
+
+    /** Awards shown per year before "See more" when the field is empty. */
+    private const VISIBLE = 12;
+
     public function with(): array
     {
         $post_id = (int) ($this->post_id ?: \App\editing_post_id());
+
+        // Practice layout: chosen, or anywhere that isn't a project (a page has no awards of its own)
+        if ($this->getStyle() === 'practice' || ($post_id && get_post_type($post_id) !== 'project')) {
+            $theme = \App\block_theme($this->block, '');
+            $visible = (int) get_field('visible');
+
+            return [
+                'layout' => 'practice',
+                'uid' => wp_unique_id('awards-'),
+                'theme' => $theme,
+                'surface' => $theme !== '' ? \App\theme_surface($theme) : '',
+                'visible' => $visible > 0 ? $visible : self::VISIBLE,
+                'groups' => $this->practice(),
+            ];
+        }
+
         $theme = \App\block_theme($this->block, 'blue');
 
         return [
+            'layout' => 'project',
             'theme' => $theme,
             'surface' => \App\theme_surface($theme),
             'heading' => get_field('heading') ?: __('Awards', 'sage'),
@@ -106,6 +140,65 @@ class Awards extends Block
         return $years;
     }
 
+    /**
+     * Every published award for the Practice layout: one group per year (newest first) without the archived ones,
+     * then one "Archive" group. Each award: result, award, project (name + url, url empty when it has no page).
+     *
+     * @return array<int, array{label: string, archive: bool, items: array<int, array{result: string, award: string, project: string, url: string}>}>
+     */
+    private function practice(): array
+    {
+        $awards = get_posts([
+            'post_type' => 'award',
+            'post_status' => 'publish',
+            'numberposts' => -1,
+            'meta_key' => 'year',
+            'orderby' => ['meta_value_num' => 'DESC', 'menu_order' => 'ASC', 'title' => 'ASC'],
+            'suppress_filters' => true,
+        ]);
+
+        $years = [];
+        $archive = [];
+        foreach ($awards as $award) {
+            $item = ['result' => (string) get_post_meta($award->ID, 'result', true), 'award' => html_entity_decode(get_the_title($award), ENT_QUOTES | ENT_HTML5, 'UTF-8')] + $this->project($award->ID);
+            if (get_post_meta($award->ID, 'archive', true)) {
+                $archive[] = $item;
+            } else {
+                $years[(string) get_post_meta($award->ID, 'year', true)][] = $item;
+            }
+        }
+
+        $groups = [];
+        foreach ($years as $year => $items) {
+            $groups[] = ['label' => (string) $year, 'archive' => false, 'items' => $items];
+        }
+        if ($archive) {
+            $groups[] = ['label' => __('Archive', 'sage'), 'archive' => true, 'items' => $archive];
+        }
+
+        return $groups;
+    }
+
+    /**
+     * The project an award names on the Practice page: its first published linked project (an award linked to two
+     * versions of one project, like Rhodes House, names it once), or "Project name" when it has no page.
+     *
+     * @return array{project: string, url: string}
+     */
+    private function project(int $award): array
+    {
+        foreach (\App\award_projects($award) as $id) {
+            if (get_post_status($id) === 'publish') {
+                return [
+                    'project' => html_entity_decode(get_the_title($id), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    'url' => (string) get_permalink($id),
+                ];
+            }
+        }
+
+        return ['project' => (string) get_post_meta($award, 'project_name', true), 'url' => ''];
+    }
+
     public function fields(): array
     {
         $fields = Builder::make('awards');
@@ -114,12 +207,19 @@ class Awards extends Block
             ->addText('heading', [
                 'label' => 'Heading',
                 'placeholder' => 'Awards',
-                'instructions' => 'Empty = “Awards”. The awards come from Awards in the admin menu (field “Project”).',
+                'instructions' => 'Style “Project”. Empty = “Awards”. The awards come from Awards in the admin menu (field “Project”).',
             ])
             ->addLink('heading_link', [
                 'label' => 'Heading link',
-                'instructions' => 'Where the heading goes. Empty = the Practice page’s awards (/practice/#awards).',
+                'instructions' => 'Style “Project”. Where the heading goes. Empty = the Practice page’s awards (/practice/#awards).',
                 'return_format' => 'array',
+            ])
+            ->addNumber('visible', [
+                'label' => 'Shown per year',
+                'instructions' => 'Style “Practice”. Awards shown for each year (and the Archive) before “+ See more” reveals the rest. Empty = 12.',
+                'placeholder' => self::VISIBLE,
+                'min' => 1,
+                'step' => 1,
             ]);
 
         return $fields->build();

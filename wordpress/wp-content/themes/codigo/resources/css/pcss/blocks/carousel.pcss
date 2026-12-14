@@ -5,6 +5,7 @@
  * so 2 columns (and the default) = 930 × 620 at 1920, 3 columns ≈ 613 (Figma: Glass Pavilion), 4 ≈ 450…
  * Height: 3:2 by default, or the gallery's "Aspect ratio" (core writes it on each image, so it wins).
  * "Crop images to fit" off: every slide is the 3:2 height and keeps its own width.
+ * "Start at the right half" (class is-start-half, filters/gallery.carousel-half.edit.js): the row starts at 970.
  * Behaviour (drag, snap, keys): resources/js/components/carousel.js.
  *
  * Imported WITHOUT a cascade layer and with core's own selectors (incl. :not(#individual-image)): WordPress's
@@ -64,7 +65,15 @@
 }
 .carousel__caption { margin: calc(20 * var(--u)) var(--margin) 0; font-size: var(--text-body); line-height: var(--lh-body); }
 
+/* "Start at the right half" (0.10.0, Gallery sidebar → Carousel; Figma: Practice, Social Impact): the row starts at
+   970; N slides (plus their gaps) share 930, so 3 columns = 297 at 1920 (Figma 296), 2 = 455 */
+.wp-block-gallery.is-style-carousel.is-start-half {
+  --slide-w: calc((930 * var(--u) - (var(--cols) - 1) * var(--gutter)) / var(--cols));
+  margin-left: var(--half);
+}
+
 /* Phones: slides most of the screen wide, the next one peeking in */
 @media (max-width: 820px) {
   .wp-block-gallery.is-style-carousel { --slide-w: 82vw; --slide-h: 55vw; }
+  .wp-block-gallery.is-style-carousel.is-start-half { --slide-w: 62vw; }   /* smaller pictures (Figma ~297): two and a bit across */
 }

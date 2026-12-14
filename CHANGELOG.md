@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.10.0] - 2026-12-14
+
+### Added
+- **Awards** block, style **Practice** (Figma: Practice, "Selected Awards"). It shows every award, not just one
+  project's, and can now be placed on pages too (on a page it always uses this layout). It has no band or heading
+  of its own: put it in a Chapter, which gives the title and colours. Each year, newest first, has the year on the
+  left and the awards in three columns. Each award shows its Result, the Award and the Project. The project is
+  faded and links to the project's page (only the first one, when an award is linked to two versions of a project);
+  "Project name" is shown when there is no page. The first 12 awards of each year show, and **"+ See more"**
+  reveals the rest of that year. The number can be changed in the new field "Shown per year". After the years
+  comes **Archive**: the awards with the Archive tick, in the same layout.
+- **Gallery** style **Logos** (Figma: Practice, Collaborators and Certifications): logo images in a grid of cells
+  up to 297 wide at 1920. The gallery's Columns setting sets how many are in a row (default 3). Logos are never
+  cropped. Logo files should share one canvas (e.g. 600 × 340, transparent) so they line up.
+- **Gallery "Carousel" → "Start at the right half"** toggle (sidebar, shown while the Carousel style is chosen;
+  Figma: Practice, Social Impact). The slides start at 970 instead of the page margin, and three columns make
+  297-wide slides.
+- **Accordion** style **"Icon in the column"** (Figma: Practice, Core Principles; CorePrinciplesAccordion.mov).
+  The "+" / "−" sits on the column's edge, under the chapter title, and the titles and panel text start after it.
+  The behaviour is the same as the default style (turn on Auto-close).
+
+### Changed
+- **Columns "Grid split"**: Body text in the right column now keeps the text column's width (460 at 1920), as
+  elsewhere. Large Body and bigger text still fill the column.
+
 ## [0.9.6] - 2026-12-14
 
 ### Changed

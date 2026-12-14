@@ -78,6 +78,14 @@
 .wp-block-accordion-panel > :first-child { margin-top: calc(62 * var(--u)); }
 .wp-block-accordion-panel > :last-child { margin-bottom: calc(27 * var(--u)); }
 
+/* Style "Icon in the column" (0.10.0; Figma: Practice, Core Principles): the "+" on the column's edge (970), titles
+   and panel text 40 after it (22 + 18), the panel text still 460 wide */
+.wp-block-accordion.is-style-inset .wp-block-accordion-heading .wp-block-accordion-heading__toggle { margin-left: 0; width: 100%; }
+.wp-block-accordion.is-style-inset > .wp-block-accordion-item > .wp-block-accordion-panel {
+  padding-left: calc(var(--acc-plus) + var(--acc-gap));
+  max-width: calc(var(--text-width) + var(--acc-plus) + var(--acc-gap));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wp-block-accordion { --acc-t: 0s; }
 }

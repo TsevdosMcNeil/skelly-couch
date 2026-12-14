@@ -114,6 +114,9 @@ figure.wp-block-image a:has(> img) { vertical-align: bottom; }
    sizes (e.g. "Impact" at Large Body) still fill the column */
 .wp-block-columns.is-style-grid-split > .wp-block-column:first-child > :is(p, ul, ol):not([class*="-font-size"]),
 .wp-block-columns.is-style-grid-split > .wp-block-column:first-child > p.has-body-font-size { max-width: var(--text-width); }
+/* Body text in the right column: the text column's width too (460; Figma: Practice, Careers and Social
+   Responsibility texts), as in the rest of the flow; Large Body and bigger still fill the 770 column */
+.wp-block-columns.is-style-grid-split > .wp-block-column:last-child:not(:first-child) > :is(p, ul, ol):not([class*="-font-size"]) { max-width: var(--text-width); }
 /* A heading straight above a Grid split: 120 between them (Figma: Contact, "London" above the address) */
 :is(.flow, .flow > .acf-innerblocks-container) > :is(h1, h2, h3, h4, h5, h6) + .wp-block-columns.is-style-grid-split { margin-top: var(--sp-120); }
 

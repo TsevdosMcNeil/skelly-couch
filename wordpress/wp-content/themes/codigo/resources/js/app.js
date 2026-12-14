@@ -16,6 +16,7 @@ import { initReveal } from './components/reveal.js';
 import { initNewsList } from './components/news-list.js';
 import { initWorkIndex } from './components/work-index.js';
 import { initTeam } from './components/team.js';
+import { initAwards } from './components/awards.js';
 
 const ready = (fn) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn());
 
@@ -36,6 +37,7 @@ ready(() => {
   initCountUps(document.querySelectorAll('.is-style-count-up'));
   document.querySelectorAll('[data-phases]').forEach(initPhases);
   document.querySelectorAll('[data-team]').forEach(initTeam);
+  document.querySelectorAll('[data-awards]').forEach(initAwards);   // Practice awards: "+ See more"
   document.querySelectorAll('[data-contents]').forEach(initContents); // before the aperture: it may add .figure__media
   document.querySelectorAll('[data-aperture]').forEach(initAperture);
   document.querySelectorAll('[data-comments]').forEach(initComments);
