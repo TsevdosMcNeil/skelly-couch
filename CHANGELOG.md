@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.11.1] - 2026-12-15
+
+### Added
+- **Project Hero → "Hero image"**: choose an image (as before; leave it empty for no image) or use the post's
+  **featured image**. Careers use the featured image by default, so a career's photo is set once: the header and its
+  Practice panel both show it. Projects and sites keep "Choose an image"; existing heroes are unchanged.
+
 ## [0.11.0] - 2026-12-15
 
 ### Added

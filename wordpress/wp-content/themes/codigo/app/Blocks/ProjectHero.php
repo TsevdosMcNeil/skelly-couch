@@ -14,6 +14,8 @@ use Log1x\AcfComposer\Builder;
  * (0.11.0) Also on careers. Style "Title left" (Figma: Careers — Apprentice / Engineering): white band 250 tall, the
  * title at 180 and the subtitle (the intro, full colour) at 970, both Large Body; the photo under it cropped to
  * 1920 × 830. Default for careers; their Practice panel shows the same intro and photo (app/careers.php).
+ * (0.11.1) "Hero image" is a choice: choose an image (the "Image" field, as before; empty = no image) or use the
+ * post's featured image (so a career's photo is set once). Read it anywhere with App\hero_image($post_id) (app/blocks.php).
  */
 class ProjectHero extends Block
 {
@@ -64,7 +66,11 @@ class ProjectHero extends Block
             'surface' => \App\theme_surface($theme),
             'title' => get_the_title($this->post_id),
             'subtitle' => get_field('subtitle'),
-            'image' => (int) get_field('hero_image'),
+            'image' => \App\hero_image((int) $this->post_id, [
+                'source' => (string) get_field('hero_source'),
+                'image' => (int) get_field('hero_image'),
+            ]),
+            'source' => \App\hero_source((string) get_field('hero_source')),
             // Projects normally have a hero image: the editor shows where it goes until one is chosen. Elsewhere
             // (site pages) the band alone is the hero.
             'imageExpected' => in_array(get_post_type($this->post_id), ['project', 'career'], true),
@@ -82,12 +88,23 @@ class ProjectHero extends Block
                 'rows' => 2,
                 'new_lines' => 'br',
             ])
-            ->addImage('hero_image', [
+            ->addButtonGroup('hero_source', [
                 'label' => 'Hero image',
+                'instructions' => 'Choose an image for the hero, or use the post’s featured image (set it once: on careers it is also the Practice panel’s photo).',
+                'choices' => [
+                    'image' => 'Choose an image',
+                    'featured' => 'Featured image',
+                ],
+                'default_value' => 'image',
+                'return_format' => 'value',
+            ])
+            ->addImage('hero_image', [
+                'label' => 'Image',
                 'instructions' => 'Full width, landscape. At least 2400px wide. Optional: without one the band ends the hero (site pages).',
                 'return_format' => 'id',
                 'preview_size' => 'medium',
-            ]);
+            ])
+                ->conditional('hero_source', '==', 'image');
 
         return $fields->build();
     }

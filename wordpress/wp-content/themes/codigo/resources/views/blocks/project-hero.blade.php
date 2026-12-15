@@ -23,7 +23,9 @@
       'loading' => 'eager',
       'fetchpriority' => 'high',
     ]) !!}
-  @elseif ($block->preview && $imageExpected)
+  @elseif ($block->preview && $source === 'featured')
+    <div class="block-placeholder">{{ __('Set the featured image (in the post settings) and save: the hero shows it', 'sage') }}</div>
+  @elseif ($block->preview && $source === 'image' && $imageExpected)
     <div class="block-placeholder">{{ __('Choose the hero image in the block settings', 'sage') }}</div>
   @endif
 </header>

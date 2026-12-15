@@ -132,9 +132,9 @@ add_filter('post_thumbnail_id', function ($id, $post) {
         return $id;
     }
 
-    $hero = (int) get_post_meta($post->ID, 'hero_image', true);
+    $hero = hero_image($post->ID);   // 0.11.1: the block's choice ("Featured image" has none to give here)
 
-    return $hero && wp_attachment_is_image($hero) ? $hero : $id;
+    return $hero ?: $id;
 }, 5, 2);
 
 /*

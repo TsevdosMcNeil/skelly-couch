@@ -342,7 +342,7 @@ function related_auto(int $post_id, string $type, array $settings): array
  */
 function related_image(int $id): int
 {
-    if (get_post_type($id) === 'project' && ($hero = (int) get_post_meta($id, 'hero_image', true))) {
+    if (get_post_type($id) === 'project' && ($hero = hero_image($id))) {
         return $hero;
     }
 

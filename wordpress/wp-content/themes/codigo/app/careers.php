@@ -6,8 +6,8 @@
  * "Careers — Engineering" are the pages they open).
  *
  * - The page's header is the Project Hero, style "Title left" (title at 180, intro at 970, then the photo). Its intro
- *   ("Subtitle", post meta `subtitle`) and photo (`hero_image`) are the panel's text and image too, so they are
- *   written once.
+ *   ("Subtitle", post meta `subtitle`) is the panel's text too. The photo (0.11.1): the featured image, which the hero
+ *   shows ("Hero image" → "Featured image", the default on careers) and the panel uses, so it is set once.
  * - "Career panels" (core Query Loop variation, query.scCareers): every published career in the order dragged in the
  *   Careers list (menu order). Each panel is a Cover showing the featured image (else the header photo, see the
  *   post_thumbnail_id filter below), the title, the intro (a Paragraph bound to `subtitle`) and "+ Find out more".
@@ -110,7 +110,7 @@ add_action('template_redirect', function () {
 });
 
 /**
- * A career without a featured image shows its header photo (Project Hero `hero_image`) wherever the featured image
+ * A career without a featured image shows its header photo (Project Hero "Choose an image") wherever the featured image
  * is used, e.g. its Practice panel. Front end only, like the projects' (app/work.php); the default image (theme
  * settings, priority 10) comes after.
  */
@@ -122,9 +122,9 @@ add_filter('post_thumbnail_id', function ($id, $post) {
     if (! $post || $post->post_type !== 'career') {
         return $id;
     }
-    $hero = (int) get_post_meta($post->ID, 'hero_image', true);
+    $hero = hero_image($post->ID);   // 0.11.1: with "Featured image" chosen there is none, the default image follows
 
-    return $hero && wp_attachment_is_image($hero) ? $hero : $id;
+    return $hero ?: $id;
 }, 5, 2);
 
 /*
@@ -189,3 +189,15 @@ add_filter('render_block', function (string $html, array $block) {
 
     return str_replace('href="#career-email"', 'href="'.esc_attr('mailto:'.$email).'"', $html);
 }, 10, 2);
+
+// A career's Project Hero shows the featured image by default (0.11.1): the photo is set once, as the featured image,
+// and the Practice panel uses it too. Projects and sites keep "Choose an image".
+add_filter('acf/load_field/name=hero_source', function (array $field) {
+    $id = editing_post_id();
+    $type = $id ? get_post_type($id) : sanitize_key($_GET['post_type'] ?? '');
+    if ($type === 'career') {
+        $field['default_value'] = 'featured';
+    }
+
+    return $field;
+});

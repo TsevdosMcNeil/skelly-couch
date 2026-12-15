@@ -687,3 +687,34 @@ function has_own_mark(?int $post_id = null): bool
 
     return has_block('acf/project-hero', $content) || str_contains($content, 'is-post-header');
 }
+
+/*
+|--------------------------------------------------------------------------
+| Project Hero image (0.11.1)
+|--------------------------------------------------------------------------
+| The block's "Hero image" choice (post meta `hero_source`): 'image' = its "Image" field (`hero_image`, empty = no
+| image; posts saved before 0.11.1 have no choice and mean this), 'featured' = the post's own featured image.
+*/
+
+/** A valid hero image choice ('image' when empty or unknown). */
+function hero_source(?string $source): string
+{
+    return $source === 'featured' ? 'featured' : 'image';
+}
+
+/**
+ * The image a post's Project Hero shows (0 = none). From the post meta, or from the given block values (the block
+ * itself, so its preview follows the fields being edited). The featured image is the one stored on the post, not
+ * a fallback (careers and projects fall back to the hero image, which must not loop back here).
+ *
+ * @param  array{source?: string, image?: int}|null  $values
+ */
+function hero_image(int $post_id, ?array $values = null): int
+{
+    $source = hero_source($values['source'] ?? (string) get_post_meta($post_id, 'hero_source', true));
+    $id = $source === 'featured'
+        ? (int) get_post_meta($post_id, '_thumbnail_id', true)
+        : (int) ($values['image'] ?? get_post_meta($post_id, 'hero_image', true));
+
+    return $id && wp_attachment_is_image($id) ? $id : 0;
+}
