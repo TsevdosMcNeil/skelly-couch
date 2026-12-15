@@ -1,7 +1,9 @@
 /**
  * People grid (Team block, style "Practice"; app/Blocks/Team.php, pcss/blocks/people.pcss; Figma People.mov).
  *
- * - A photo opens its member's panel; another photo switches to that member; ×, Esc or a click outside closes it.
+ * - (0.10.4, Pablo) Hovering a photo opens its member's panel (after 120 ms, so sweeping across the grid doesn't
+ *   open panels), but only while no panel is open; a click / tap / Enter opens it too (touch, keyboard) and, while
+ *   another one is open, switches to it. Only × closes it (Esc too, for keyboard users); a click outside doesn't.
  *   Opening grows the panel out of the photo's corner (.is-open, clip-path transition in CSS); closing shrinks it and
  *   hides it (`hidden`) once the transition ends. Focus moves to × on open and back to the photo on close.
  * - Direction: the panel needs two columns beside the photo and two rows from it, so it opens to the right from
@@ -21,6 +23,11 @@ export function initPeople(root) {
 
   let current = null;
   let hovered = null;
+  let intent = 0;          // hover-to-open timer
+  let intentFor = null;    // the member it will open
+  let closedAt = null;     // where × was clicked: no hover-opening until the pointer has moved away from it
+  const HOVER_DELAY = 120;
+  const MOVE_AWAY = 40;
 
   const parts = (li) => ({
     button: li.querySelector('.people__photo'),
@@ -119,18 +126,39 @@ export function initPeople(root) {
 
   members.forEach((li) => {
     const { button, panel } = parts(li);
-    button.addEventListener('click', () => {
-      if (current === li) {
-        close(li);
-        setAddress('');
-      } else {
-        open(li);
-      }
+    // click / tap / Enter: open (or switch to) this member; clicking the open one does nothing (× closes)
+    button.addEventListener('click', (event) => {
+      clearTimeout(intent);
+      intentFor = null;
+      if (current !== li) open(li, { focus: event.detail === 0 });   // keyboard: focus moves to ×
     });
-    button.addEventListener('pointerenter', () => { hovered = li; dim(); });
-    button.addEventListener('pointerleave', () => { if (hovered === li) hovered = null; dim(); });
-    panel.querySelector('.people__close')?.addEventListener('click', () => {
-      close(li, { focus: true });
+    // hover (mouse): open after a short pause, only when no panel is open; focus stays where it is
+    const hoverOpen = (event) => {
+      if (event.pointerType !== 'mouse' || current || intentFor === li) return;
+      if (closedAt && Math.hypot(event.clientX - closedAt.x, event.clientY - closedAt.y) < MOVE_AWAY) return;
+      closedAt = null;
+      clearTimeout(intent);
+      intentFor = li;
+      intent = setTimeout(() => {
+        intentFor = null;
+        if (!current && hovered === li) open(li, { focus: false });
+      }, HOVER_DELAY);
+    };
+    button.addEventListener('pointerenter', (event) => {
+      hovered = li;
+      dim();
+      hoverOpen(event);
+    });
+    button.addEventListener('pointermove', hoverOpen);
+    button.addEventListener('pointerleave', () => {
+      clearTimeout(intent);
+      intentFor = null;
+      if (hovered === li) hovered = null;
+      dim();
+    });
+    panel.querySelector('.people__close')?.addEventListener('click', (event) => {
+      if (event.detail) closedAt = { x: event.clientX, y: event.clientY };   // a pointer click (not Enter / Space)
+      close(li, { focus: event.detail === 0 });
       setAddress('');
     });
   });
@@ -138,13 +166,6 @@ export function initPeople(root) {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && current) {
       close(current, { focus: true });
-      setAddress('');
-    }
-  });
-
-  document.addEventListener('click', (event) => {
-    if (current && !current.contains(event.target)) {
-      close(current);
       setAddress('');
     }
   });

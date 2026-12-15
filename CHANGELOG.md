@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.10.4] - 2026-12-15
+
+### Changed
+- **People grid**:
+  - A member's panel now opens on hover, after a short pause so that moving across the grid doesn't open panels.
+    Nothing opens on hover while a panel is open.
+  - Only × closes it (Esc too, for keyboard users); a click outside no longer does.
+  - Clicking, tapping or pressing Enter on a photo still opens it (touch, keyboard), and switches to that member
+    when another panel is open.
+  - Right after × closes a panel, the photo under the mouse only opens once the mouse moves away from where × was.
+- **Team member editor** (easier editing):
+  - The name (title) is large, and the title and About text sit in a centred column instead of against the left
+    edge.
+  - **Key projects** has moved from the sidebar to its own box under the content (the editor's "Meta Boxes" pane),
+    where the list has room. Saved key projects are kept.
+- **Team list** (Team in the admin menu): a **Photo** column shows each member's featured image.
+
 ## [0.10.3] - 2026-12-15
 
 ### Added

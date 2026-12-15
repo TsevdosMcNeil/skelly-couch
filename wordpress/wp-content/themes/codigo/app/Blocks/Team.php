@@ -21,8 +21,9 @@ use Log1x\AcfComposer\Builder;
  * 180, 20 apart; "Leave a gap before" on a member leaves an empty square. No band or heading of its own (it sits in
  * the People chapter). A photo opens the member's blue panel beside it (634 × 614: from the photo's edge over the
  * next two columns and rows; to the right in columns 1–3, to the left in 4–5, upwards in the last row): name, role,
- * ×, About, Key Projects (links). It grows out of an 80 square at the photo's corner (clip-path, .38s
- * cubic-bezier(.4, 0, .2, 1)) and shrinks back on close (×, Esc, a click outside). While a panel is open or a photo
+ * ×, About, Key Projects (links). It opens on hover (after 120 ms, only while no panel is open; 0.10.4) or a
+ * click / tap, grows out of an 80 square at the photo's corner (clip-path, .38s cubic-bezier(.4, 0, .2, 1)) and
+ * shrinks back on close (× or Esc only). While a panel is open or a photo
  * is hovered the other photos fade to .25. `?member=<slug>` opens that member on arrival. Behaviour:
  * components/people.js; CSS: pcss/blocks/people.pcss.
  */

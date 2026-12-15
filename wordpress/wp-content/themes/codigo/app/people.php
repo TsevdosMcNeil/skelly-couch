@@ -89,3 +89,59 @@ function people_members(): array
         ];
     }, $members);
 }
+
+/*
+|--------------------------------------------------------------------------
+| Editing members (0.10.4, Pablo: "make editing easier")
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * The member editor: a large title (Name) and the About text in a centred column the size of a readable text
+ * (the canvas has no page layout for members, so the title was Body size against the left edge). Added to the
+ * editor canvas's styles for members only (WordPress scopes them to the canvas).
+ */
+add_filter('block_editor_settings_all', function (array $settings, $context): array {
+    if (($context->post->post_type ?? '') !== 'member') {
+        return $settings;
+    }
+    $settings['styles'][] = ['css' => <<<'CSS'
+.is-root-container, .editor-post-title { box-sizing: border-box; max-width: 760px; margin-left: auto !important; margin-right: auto !important; padding-left: 24px; padding-right: 24px; }
+.editor-post-title { margin-top: 64px !important; margin-bottom: 32px !important; padding-top: 8px; padding-bottom: 12px; border-bottom: 1px solid #ddd; font-size: 40px !important; line-height: 1.15 !important; font-weight: 400; }
+.is-root-container { padding-bottom: 64px; font-size: 18px; line-height: 1.5; }
+.is-root-container > * + * { margin-top: 1em !important; }
+CSS];
+
+    return $settings;
+}, 10, 2);
+
+/**
+ * The Team list (Team in the admin menu): a "Photo" column (the featured image, 60 square) before the name.
+ */
+add_filter('manage_member_posts_columns', function (array $columns): array {
+    $out = [];
+    foreach ($columns as $key => $label) {
+        if ($key === 'title') {
+            $out['member_photo'] = __('Photo', 'sage');
+        }
+        $out[$key] = $label;
+    }
+
+    return $out;
+});
+
+add_action('manage_member_posts_custom_column', function (string $column, int $post_id): void {
+    if ($column !== 'member_photo') {
+        return;
+    }
+    $photo = get_post_thumbnail_id($post_id);
+    echo $photo
+        ? wp_get_attachment_image($photo, 'thumbnail', false, ['style' => 'display:block;width:60px;height:60px;object-fit:cover;', 'alt' => ''])
+        : '<span aria-hidden="true" style="display:block;width:60px;height:60px;background:#f0f0f1;"></span>';
+}, 10, 2);
+
+add_action('admin_head-edit.php', function (): void {
+    if ((get_current_screen()->post_type ?? '') === 'member') {
+        echo '<style>.post-type-member .column-member_photo { width: 76px; }</style>';
+    }
+});
