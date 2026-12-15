@@ -38,6 +38,8 @@
 
 /* Paragraphs at Large Body take the full right half (770) */
 :is(.flow, .flow > .acf-innerblocks-container) > p.has-lead-font-size { max-width: calc(770 * var(--u)); }
+/* Paragraph "Narrow" (0.10.1): 613 wide (Figma: Practice, Core Principles intro; the Contents "Page top" text width) */
+:is(.flow, .flow > .acf-innerblocks-container) > p.is-style-narrow { max-width: calc(613 * var(--u)); }
 
 /* Text at Headings or Big Titles size (and the "Call to action" button) runs from the right half to the page's right
    edge, less the gutter, as in the homepage closing call to action (Figma: R1 Ending CTA) */
@@ -155,6 +157,7 @@ figure.wp-block-image a:has(> img) { vertical-align: bottom; }
   :is(.flow, .flow > .acf-innerblocks-container) > :is(.wp-block-image, .wp-block-embed, .wp-block-video).aligncenter { margin-right: var(--margin); width: auto; }
   :is(.flow, .flow > .acf-innerblocks-container) > * + * { margin-top: 40px; }
   .wp-block-columns.is-style-grid-split { grid-template-columns: 1fr; gap: 30px; }
+  :is(.flow, .flow > .acf-innerblocks-container) > p.is-style-narrow { max-width: none; }
   :is(.flow, .flow > .acf-innerblocks-container) > :is(h1, h2, h3, h4, h5, h6) + .wp-block-columns.is-style-grid-split { margin-top: 40px; }
   .section:has(> .acf-innerblocks-container > .is-style-page-title:first-child) { min-height: 110px; padding-top: 12px; }
   /* right of the S+C mark (16 + 44 wide + 16), on its line, instead of under it */

@@ -79,12 +79,20 @@
 .wp-block-accordion-panel > :last-child { margin-bottom: calc(27 * var(--u)); }
 
 /* Style "Icon in the column" (0.10.0; Figma: Practice, Core Principles): the "+" on the column's edge (970), titles
-   and panel text 40 after it (22 + 18), the panel text still 460 wide */
+   and panel text 40 after it (22 + 18), the panel text still 460 wide.
+   (0.10.1) Measured from CorePrinciplesAccordionFigma.mov against the frontend: titles one every 58 (not 51); the
+   panel's first line 30 under the title row, paragraphs one empty line (22) apart, the project link 46 under the
+   text, 32 under the panel; open / close 0.68s on the same curve (Figma: ~.68s, the default .45s). */
+.wp-block-accordion.is-style-inset { --acc-row: calc(58 * var(--u)); --acc-t: .68s; }
 .wp-block-accordion.is-style-inset .wp-block-accordion-heading .wp-block-accordion-heading__toggle { margin-left: 0; width: 100%; }
 .wp-block-accordion.is-style-inset > .wp-block-accordion-item > .wp-block-accordion-panel {
   padding-left: calc(var(--acc-plus) + var(--acc-gap));
   max-width: calc(var(--text-width) + var(--acc-plus) + var(--acc-gap));
 }
+.wp-block-accordion.is-style-inset .wp-block-accordion-panel > :first-child { margin-top: calc(30 * var(--u)); }
+.wp-block-accordion.is-style-inset .wp-block-accordion-panel > * + * { margin-top: 1lh; }   /* one empty line (22) */
+.wp-block-accordion.is-style-inset .wp-block-accordion-panel > * + .wp-block-buttons { margin-top: calc(46 * var(--u)); }
+.wp-block-accordion.is-style-inset .wp-block-accordion-panel > :last-child { margin-bottom: calc(32 * var(--u)); }
 
 @media (prefers-reduced-motion: reduce) {
   .wp-block-accordion { --acc-t: 0s; }
@@ -93,6 +101,9 @@
 /* Phones: the "+" stays inside the column (the page margin is too narrow for it) */
 @media (max-width: 820px) {
   .wp-block-accordion { --acc-plus: 14px; --acc-gap: 12px; --acc-bar: 3px; }
+  .wp-block-accordion.is-style-inset .wp-block-accordion-panel > :first-child { margin-top: 12px; }
+  .wp-block-accordion.is-style-inset .wp-block-accordion-panel > * + .wp-block-buttons { margin-top: 24px; }
+  .wp-block-accordion.is-style-inset .wp-block-accordion-panel > :last-child { margin-bottom: 16px; }
   .wp-block-accordion > .wp-block-accordion-item > .wp-block-accordion-heading { line-height: 1.6; }
   .wp-block-accordion-heading .wp-block-accordion-heading__toggle { margin-left: 0; width: 100%; }
   .wp-block-accordion-item > .wp-block-accordion-panel { max-width: none; padding-left: calc(var(--acc-plus) + var(--acc-gap)); }

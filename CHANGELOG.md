@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.10.1] - 2026-12-15
+
+### Changed
+- **Accordion "Icon in the column"** (Practice, Core Principles) now matches the Figma prototype
+  (CorePrinciplesAccordionFigma.mov, measured against the frontend recording):
+  - closed titles are 58 apart at 1920 (were 51);
+  - the panel's first line is 30 under its title row (was 62);
+  - paragraphs in a panel have one empty line between them (they ran together);
+  - the project link sits 46 under the text (it was right under the last line);
+  - there are 32 under the panel (were 27);
+  - panels open and close in 0.68s on the same curve (were 0.45s).
+  The default Accordion (Rhodes House) is unchanged.
+
+### Added
+- **Paragraph** style **Narrow** (Figma: Practice, Core Principles intro): keeps a paragraph 613 wide at 1920, the
+  width of the "Page top" text, instead of the 770 of the right half. Full width on phones.
+
 ## [0.10.0] - 2026-12-14
 
 ### Added
