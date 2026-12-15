@@ -99,6 +99,13 @@ class ThemeSettings extends Field
                 'append' => 's',
             ])
 
+            // Careers (app/careers.php): the default address of the "How to apply" links
+            ->addTab('careers', ['label' => 'Careers'])
+            ->addEmail('careers_email', [
+                'label' => 'Application email',
+                'instructions' => 'Where the “How to apply” link on the career pages sends applications (any link to #career-email). A career can have its own address in its “Applications” box; empty there = this one. Empty here and there: the link’s words show without a link.',
+            ])
+
             // Related (app/related.php): the post types that have it, then one box per ticked type (each box shows
             // when its type is ticked). Each post can still change the band, title colour and card colours in its own
             // Related panel.

@@ -1,0 +1,71 @@
+/*
+ * Careers (0.11.0; app/careers.php). Measured at 1920 from Figma "Careers — Apprentice" / "Careers — Engineering"
+ * (PNG exports) and the Practice recording careers.mov (2 video px = 1 Figma px).
+ *
+ * Imported WITHOUT a cascade layer: it overrides core's Cover, Read More and List CSS (unlayered).
+ */
+
+/* ---------- Project Hero, style "Title left" (career pages) ----------
+   White band 250 tall: S+C mark as usual, title at 180 and the intro at 970 (613 wide, as Paragraph "Narrow"), both
+   Large Body, 20 from the top; the photo under it cropped to 1920 × 830. */
+.project-hero.is-style-title-left .project-hero__band { height: calc(250 * var(--u)); }
+.project-hero.is-style-title-left .project-hero__titles {
+  left: var(--margin); right: var(--margin); max-width: none;
+  display: grid; grid-template-columns: calc(var(--half) - var(--margin)) calc(770 * var(--u)); align-items: start;
+}
+.project-hero.is-style-title-left .project-hero__subtitle { max-width: calc(613 * var(--u)); opacity: 1; }
+.project-hero.is-style-title-left .project-hero__image { display: block; aspect-ratio: 1920 / 830; object-fit: cover; }
+@media (max-width: 820px) {
+  .project-hero.is-style-title-left .project-hero__band { height: auto; }
+  .project-hero.is-style-title-left .project-hero__titles { grid-template-columns: 1fr; gap: 16px; }
+  .project-hero.is-style-title-left .project-hero__image { aspect-ratio: 4 / 3; }
+}
+
+/* ---------- "Career panels" (Practice → Careers) ----------
+   One panel per career, edge to edge, 640 tall (Figma 634 / 647), photo darkened 24% (measured: .76 of the photo's
+   brightness). Title (Large Body, white) at 180 and the intro at 970 (613 wide), 30 from the top; "+ Find out more" (Large Body)
+   at 970, 32 from the bottom, with the band-title hover (.plus-title-link: slides right 40, drawn "+" fades in). */
+.wp-block-query.is-career-panels { max-width: none; margin-left: 0; margin-right: 0; }
+.is-career-panels > .wp-block-post-template { margin: 0; padding: 0; list-style: none; }
+.is-career-panels > .wp-block-post-template > li { margin: 0; }
+.is-career-panels > .wp-block-post-template > li::before { content: none; }
+
+.wp-block-cover.career-panel {
+  min-height: calc(640 * var(--u)); padding: calc(30 * var(--u)) var(--margin) calc(32 * var(--u));
+  align-items: stretch; color: var(--color-white);
+}
+.is-career-panels .wp-block-cover.career-panel > .wp-block-cover__background.has-background-dim { opacity: .24; }
+.wp-block-cover.career-panel > .wp-block-cover__inner-container {
+  display: grid; width: 100%; color: inherit;
+  grid-template-columns: calc(var(--half) - var(--margin)) calc(770 * var(--u)); grid-template-rows: auto 1fr auto;
+}
+.career-panel .wp-block-cover__inner-container > * { margin: 0; max-width: none; }
+.career-panel .career-panel__title { grid-column: 1; grid-row: 1; font-weight: 400; color: inherit; }
+.career-panel .career-panel__title a { color: inherit; text-decoration: none; }
+.career-panel .wp-block-cover__inner-container > .career-panel__text { grid-column: 2; grid-row: 1; max-width: calc(613 * var(--u)); }
+.career-panel .career-panel__more {
+  grid-column: 2; grid-row: 3; align-self: end; width: fit-content; color: inherit; text-decoration: none;
+  font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead);
+}
+.career-panel .career-panel__more .screen-reader-text { position: absolute; }
+
+/* The Careers chapter ends with the last panel */
+.chapter__body:has(> .acf-innerblocks-container > .is-career-panels:last-child) { padding-bottom: 0; }
+
+@media (max-width: 820px) {
+  .wp-block-cover.career-panel { min-height: 420px; padding: 20px var(--gutter) 24px; }
+  .wp-block-cover.career-panel > .wp-block-cover__inner-container { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto; row-gap: 12px; }
+  .career-panel .wp-block-cover__inner-container > :is(.career-panel__title, .career-panel__text, .career-panel__more) { grid-column: 1; grid-row: auto; max-width: none; }
+  .career-panel .wp-block-cover__inner-container > .career-panel__more { grid-row: 4; }
+}
+
+/* ---------- Career page text ----------
+   List "Dots" (Figma's careers lists): round 7 bullets 10 in from the text's edge, the words 28 in. */
+.wp-block-list.is-style-dots { list-style: none; padding-left: calc(28 * var(--u)); }
+.wp-block-list.is-style-dots > li { position: relative; }
+.wp-block-list.is-style-dots > li::before {
+  content: ""; position: absolute; left: calc(-18 * var(--u)); top: calc(.5lh - 4.5 * var(--u));
+  width: max(4px, calc(7 * var(--u))); height: max(4px, calc(7 * var(--u))); border-radius: 50%; background: currentColor;
+}
+/* A subheading after text in a Grid split column: two blank lines above it (44 at 1920), one under it as usual */
+.wp-block-columns.is-style-grid-split > .wp-block-column > :is(p, ul, ol, .wp-block-group) + :is(h3, h4) { margin-top: 2.45em; }

@@ -8,6 +8,28 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.11.0] - 2026-12-15
+
+### Added
+- **Careers** (post type `career`, admin "Careers"): one page each at `/careers/<slug>/`, built with blocks, ordered
+  by dragging in the list. `/careers/` goes to the Practice page's Careers chapter. Rewrite rules are rebuilt once
+  automatically. New careers start with the page's layout already in place.
+- **Project Hero, style "Title left"** (careers, Figma "Careers — Apprentice / Engineering"): a white band 250 tall
+  with the title at 180 and the intro (Subtitle) at 970, then the photo cropped to 1920 × 830. Project Hero is now
+  available on careers.
+- **Career panels** (Query Loop variation, Practice page): one full-width photo panel per career (640 tall at 1920,
+  photo darkened), with its title, its intro and "+ Find out more", which slides right while the "+" fades in. The
+  intro and photo come from the career's header, so they are written once. The featured image replaces the photo if
+  one is set. The chapter ends with the last panel.
+- **Application email**: Codigo Theme settings → Careers sets the default, and each career can set its own in its
+  "Applications" box. Any link to `#career-email` (the "How to apply" pattern has one) becomes a `mailto:` link to it.
+  With no address set, the words stay without a link.
+- **List style "Dots"**: round bullets, as in the careers pages.
+
+### Changed
+- Headings at Large Body in a Section / Chapter are 770 wide, like paragraphs at that size.
+- A subheading after text in a Grid split column has two blank lines above it.
+
 ## [0.10.7] - 2026-12-15
 
 ### Changed

@@ -36,8 +36,8 @@
 :is(.flow, .flow > .acf-innerblocks-container) > :is(p, ul, ol) + :is(h3, h4) { margin-top: var(--sp-60); }
 :is(.flow, .flow > .acf-innerblocks-container) > :is(p, ul, ol) + .wp-block-buttons { margin-top: var(--sp-60); }
 
-/* Paragraphs at Large Body take the full right half (770) */
-:is(.flow, .flow > .acf-innerblocks-container) > p.has-lead-font-size { max-width: calc(770 * var(--u)); }
+/* Paragraphs and (0.11.0) headings at Large Body take the full right half (770) */
+:is(.flow, .flow > .acf-innerblocks-container) > :is(p, h1, h2, h3, h4, h5, h6).has-lead-font-size { max-width: calc(770 * var(--u)); }
 /* Paragraph "Narrow" (0.10.1): 613 wide (Figma: Practice, Core Principles intro; the Contents "Page top" text width) */
 :is(.flow, .flow > .acf-innerblocks-container) > p.is-style-narrow { max-width: calc(613 * var(--u)); }
 

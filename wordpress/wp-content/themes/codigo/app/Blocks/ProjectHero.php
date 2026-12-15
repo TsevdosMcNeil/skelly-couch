@@ -11,6 +11,9 @@ use Log1x\AcfComposer\Builder;
  * optional (0.9.2; it was required from the start, as every project in Figma has one).
  * The band's colours are in the Color panel: Background (default blue, Figma Project Page Type A; white for Type B)
  * and Text (default white on dark backgrounds, black on light ones). The subtitle is the text colour at 40%.
+ * (0.11.0) Also on careers. Style "Title left" (Figma: Careers — Apprentice / Engineering): white band 250 tall, the
+ * title at 180 and the subtitle (the intro, full colour) at 970, both Large Body; the photo under it cropped to
+ * 1920 × 830. Default for careers; their Practice panel shows the same intro and photo (app/careers.php).
  */
 class ProjectHero extends Block
 {
@@ -24,7 +27,13 @@ class ProjectHero extends Block
 
     public $keywords = ['hero', 'header', 'project'];
 
-    public $post_types = ['project', 'site'];
+    public $post_types = ['project', 'site', 'career'];
+
+    /** "Project" (name and subtitle at 970) and (0.11.0) "Title left" (careers) */
+    public $styles = [
+        ['name' => 'default', 'label' => 'Project', 'isDefault' => true],
+        ['name' => 'title-left', 'label' => 'Title left'],
+    ];
 
     // ACF Blocks V3 + WP Block API v3 (iframe-compatible)
     public $blockVersion = 3;
@@ -47,7 +56,8 @@ class ProjectHero extends Block
 
     public function with(): array
     {
-        $theme = \App\block_theme($this->block, 'blue');
+        $titleLeft = $this->getStyle() === 'title-left';
+        $theme = \App\block_theme($this->block, $titleLeft ? 'white' : 'blue');
 
         return [
             'theme' => $theme,
@@ -57,7 +67,7 @@ class ProjectHero extends Block
             'image' => (int) get_field('hero_image'),
             // Projects normally have a hero image: the editor shows where it goes until one is chosen. Elsewhere
             // (site pages) the band alone is the hero.
-            'imageExpected' => get_post_type($this->post_id) === 'project',
+            'imageExpected' => in_array(get_post_type($this->post_id), ['project', 'career'], true),
         ];
     }
 
@@ -68,7 +78,7 @@ class ProjectHero extends Block
         $fields
             ->addTextarea('subtitle', [
                 'label' => 'Subtitle',
-                'instructions' => 'Shown under the project name (the post title).',
+                'instructions' => 'Shown under the project name (the post title). On a career (style “Title left”): the intro beside the title, also shown on its Practice panel.',
                 'rows' => 2,
                 'new_lines' => 'br',
             ])
