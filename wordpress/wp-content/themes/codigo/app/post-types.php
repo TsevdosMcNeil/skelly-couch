@@ -43,9 +43,19 @@ add_action('init', function () {
             'edit_item' => __('Edit Team member', 'sage'),
             'all_items' => __('All Team members', 'sage'),
         ],
-        'public' => true,
+        // (0.10.6) No pages of their own: members only show in the People grid (Practice page) and the project Team
+        // lists. Not public, not queryable, no rewrite rules and no query var, so `?member=<slug>` is free for the
+        // People grid (with the default query var "member", /practice/?member=x loaded the bare single page). Still
+        // edited in the admin (show_ui) with the block editor (show_in_rest).
+        'public' => false,
+        'publicly_queryable' => false,
+        'exclude_from_search' => true,
+        'show_ui' => true,
+        'show_in_menu' => true,
+        'show_in_nav_menus' => false,
+        'query_var' => false,
+        'rewrite' => false,
         'has_archive' => false,
-        'rewrite' => ['slug' => 'people', 'with_front' => false],
         'menu_icon' => 'dashicons-businessperson',   // not dashicons-groups: that is the Users icon
         'menu_position' => 21,
         'supports' => ['title', 'editor', 'thumbnail', 'page-attributes'], // photo = featured image; menu order = order on the People page

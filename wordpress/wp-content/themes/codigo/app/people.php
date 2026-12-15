@@ -7,8 +7,9 @@
  * - `people_url($slug)`: /practice/?member=<slug>#people, the Practice page with that member's panel open (the grid
  *   opens it from `?member=`, components/people.js); without a slug, /practice/#people. The Practice page is found by
  *   its slug `practice` (filter `sc/people_page` to use another page).
- * - A member's permalink is that address, so every link to a member (Team rows on projects, the editor's "View")
- *   goes to the grid; a visit to the old /people/<slug>/ address is redirected there (301).
+ * - A member's permalink is that address, so every link to a member (Team rows on projects) goes to the grid.
+ *   (0.10.6) Members have no pages of their own (post type not public, no rewrite rules, no query var: app/post-types.php);
+ *   the old /people/<slug>/ rules are removed once (option `sc_people_rewrite`).
  * - `people_members()`: every published member for the grid, in the order dragged in the Team list.
  */
 
@@ -38,14 +39,14 @@ add_filter('post_type_link', function (string $link, \WP_Post $post): string {
 }, 10, 2);
 
 /**
- * The old member pages (/people/<slug>/) redirect to the People grid with that member open.
+ * Members no longer have /people/<slug>/ pages (0.10.6): rebuild the rewrite rules once so the old ones go.
  */
-add_action('template_redirect', function (): void {
-    if (is_singular('member')) {
-        wp_safe_redirect(people_url((string) get_queried_object()->post_name), 301);
-        exit;
+add_action('init', function (): void {
+    if (get_option('sc_people_rewrite') !== '1') {
+        flush_rewrite_rules(false);
+        update_option('sc_people_rewrite', '1');
     }
-});
+}, 99);
 
 /**
  * Every published member for the People grid: slug, name, role, photo (featured image, square crop by CSS), About

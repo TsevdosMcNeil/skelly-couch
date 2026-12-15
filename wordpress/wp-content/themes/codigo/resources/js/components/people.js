@@ -12,8 +12,12 @@
  *   the last row (.is-up). Phones: full width under the photo's row (--people-shift / --people-width).
  * - Fading: while a panel is open or a photo is hovered, the other photos fade (.is-dimmed on the block, .is-current
  *   on the open and the hovered member).
- * - Address: `?member=<slug>` (member links: App\people_url()) opens that member on arrival without the animation;
- *   opening / closing updates `?member=` with replaceState (no new history entries), keeping #people.
+ * - Address: `?member=<slug>#people` (member links: App\people_url()) opens that member on arrival without the
+ *   animation. Opening a panel writes that address with replaceState (no new history entries), so a reload lands on
+ *   the People section with the panel open (0.10.6: the hash was missing); closing removes `?member=`. The anchor is
+ *   the chapter's (the nearest id around the grid; `people` if none). (0.10.6) `#people?member=<slug>` (the query
+ *   typed after the hash) works too: that member opens, the page scrolls to the anchor, and the address is
+ *   rewritten as `?member=<slug>#people`.
  */
 const PHONE = window.matchMedia('(max-width: 820px)');
 
@@ -63,10 +67,17 @@ export function initPeople(root) {
     panel.classList.toggle('is-up', row === lastRow && row > 0);
   };
 
+  const anchor = root.parentElement?.closest('[id]')?.id || 'people';
+
   const setAddress = (slug) => {
     const url = new URL(window.location.href);
-    if (slug) url.searchParams.set('member', slug);
-    else url.searchParams.delete('member');
+    if (slug) {
+      url.searchParams.set('member', slug);
+      url.hash = anchor;
+    } else {
+      url.searchParams.delete('member');
+      if (url.hash.includes('?')) url.hash = anchor;
+    }
     window.history.replaceState(window.history.state, '', url);
   };
 
@@ -174,8 +185,16 @@ export function initPeople(root) {
 
   window.addEventListener('resize', () => { if (current) place(current); });
 
-  // ?member=<slug> → that member open on arrival
-  const slug = new URLSearchParams(window.location.search).get('member');
+  // ?member=<slug> (or #people?member=<slug>) → that member open on arrival
+  const inHash = window.location.hash.match(/^#([^?&]*)[?&](.*)$/);
+  const slug = new URLSearchParams(window.location.search).get('member')
+    || (inHash ? new URLSearchParams(inHash[2]).get('member') : null);
   const chosen = slug && members.find((li) => li.dataset.member === slug);
-  if (chosen) open(chosen, { instant: true, focus: false });
+  if (chosen) {
+    open(chosen, { instant: true, focus: false });   // also rewrites the address as ?member=<slug>#<anchor>
+    // the browser couldn't scroll to "#people?member=…" (no such id): go to the anchor now
+    if (inHash) document.getElementById(inHash[1] || anchor)?.scrollIntoView();
+  } else if (inHash) {
+    document.getElementById(inHash[1])?.scrollIntoView();
+  }
 }

@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.10.6] - 2026-12-15
+
+### Fixed
+- **People grid address**: reloading the page with a panel open showed the team member's bare single page
+  (`/practice/?member=mark-skelly`). WordPress read `?member=` as a request for that member, and the address had no
+  `#people`. Opening a panel now writes `/practice/?member=<slug>#people`, so a reload lands on the People section
+  with that panel open.
+- `/practice/#people?member=<slug>` (the query typed after the hash) now opens that member and scrolls to the People
+  section. The address is then rewritten as `/practice/?member=<slug>#people`.
+
+### Changed
+- **Team members no longer have pages of their own.** The post type isn't public: no `/people/<slug>/` addresses and
+  no single page. They're still edited under Team in the admin and shown in the People grid and the projects' Team
+  lists. The old rewrite rules are rebuilt once automatically.
+
 ## [0.10.5] - 2026-12-15
 
 ### Added
