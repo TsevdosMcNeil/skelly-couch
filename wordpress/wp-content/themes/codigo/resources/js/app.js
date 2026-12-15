@@ -17,6 +17,7 @@ import { initNewsList } from './components/news-list.js';
 import { initWorkIndex } from './components/work-index.js';
 import { initTeam } from './components/team.js';
 import { initAwards } from './components/awards.js';
+import { initPeople } from './components/people.js';
 
 const ready = (fn) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn());
 
@@ -38,6 +39,7 @@ ready(() => {
   document.querySelectorAll('[data-phases]').forEach(initPhases);
   document.querySelectorAll('[data-team]').forEach(initTeam);
   document.querySelectorAll('[data-awards]').forEach(initAwards);   // Practice awards: "+ See more"
+  document.querySelectorAll('[data-people]').forEach(initPeople);   // Practice People grid: member panels
   document.querySelectorAll('[data-contents]').forEach(initContents); // before the aperture: it may add .figure__media
   document.querySelectorAll('[data-aperture]').forEach(initAperture);
   document.querySelectorAll('[data-comments]').forEach(initComments);

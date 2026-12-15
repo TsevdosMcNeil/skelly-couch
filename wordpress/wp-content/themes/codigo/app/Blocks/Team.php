@@ -11,16 +11,26 @@ use Log1x\AcfComposer\Builder;
  * (menu order). Name at 338, role at 970, Large Body, rows 10 apart; the first row is active (black), the others
  * faded; the hovered or focused row becomes active and stays, and a drawn "+" fades in before its role while the
  * role slides right 36 (components/team.js, pcss/blocks/team.pcss).
- * Each row links to the Practice page's team with that member chosen (/practice/?member=<slug>#team: the browser
- * scrolls to #team; the Practice page will open the member). The heading links to /practice/#team by default.
+ * Each row links to the member in the Practice page's People grid (`App\people_url()`:
+ * /practice/?member=<slug>#people, which opens that member). The heading links to /practice/#people by default.
  * Its own coloured band like Awards (Color panel: background default plaster, text default black on light / white
  * on dark; 40 above, 120 below). Nothing shows on the page when no member has this project.
+ *
+ * Style "Practice" (0.10.3; Figma: Practice, People; People.mov; used on any page that isn't a project): the People
+ * grid. Every published member (`App\people_members()`, app/people.php) as a square photo, five columns of 297 from
+ * 180, 20 apart; "Leave a gap before" on a member leaves an empty square. No band or heading of its own (it sits in
+ * the People chapter). A photo opens the member's blue panel beside it (634 × 614: from the photo's edge over the
+ * next two columns and rows; to the right in columns 1–3, to the left in 4–5, upwards in the last row): name, role,
+ * ×, About, Key Projects (links). It grows out of an 80 square at the photo's corner (clip-path, .38s
+ * cubic-bezier(.4, 0, .2, 1)) and shrinks back on close (×, Esc, a click outside). While a panel is open or a photo
+ * is hovered the other photos fade to .25. `?member=<slug>` opens that member on arrival. Behaviour:
+ * components/people.js; CSS: pcss/blocks/people.pcss.
  */
 class Team extends Block
 {
     public $name = 'Team';
 
-    public $description = 'The team members who worked on this project (Team in the admin menu, “Key projects”).';
+    public $description = 'Team members (Team in the admin menu): this project’s team (style “Project”), or the People grid of everyone (style “Practice”).';
 
     public $category = 'skelly-couch';
 
@@ -28,7 +38,7 @@ class Team extends Block
 
     public $keywords = ['team', 'people', 'members', 'engineers', 'staff'];
 
-    public $post_types = ['project'];
+    public $post_types = ['project', 'page'];
 
     public $blockVersion = 3;
 
@@ -45,18 +55,39 @@ class Team extends Block
 
     public $mode = 'preview';
 
+    /** "Project" (this project's team, the list band) and "Practice" (the People grid of every member). */
+    public $styles = [
+        ['name' => 'project', 'label' => 'Project', 'isDefault' => true],
+        ['name' => 'practice', 'label' => 'Practice'],
+    ];
+
     public function with(): array
     {
         $post_id = (int) ($this->post_id ?: \App\editing_post_id());
+
+        // Practice layout: chosen, or anywhere that isn't a project (a page has no team of its own)
+        if ($this->getStyle() === 'practice' || ($post_id && get_post_type($post_id) !== 'project')) {
+            $theme = \App\block_theme($this->block, '');
+
+            return [
+                'layout' => 'practice',
+                'uid' => wp_unique_id('people-'),
+                'theme' => $theme,
+                'surface' => $theme !== '' ? \App\theme_surface($theme) : '',
+                'members' => \App\people_members(),
+            ];
+        }
+
         $theme = \App\block_theme($this->block, 'plaster');
         $link = get_field('heading_link');
 
         return [
+            'layout' => 'project',
             'theme' => $theme,
             'surface' => \App\theme_surface($theme),
             'heading' => get_field('heading') ?: __('Team', 'sage'),
             'link' => [
-                'url' => is_array($link) && ! empty($link['url']) ? $link['url'] : home_url('/practice/#team'),
+                'url' => is_array($link) && ! empty($link['url']) ? $link['url'] : \App\people_url(),
                 'target' => is_array($link) ? ($link['target'] ?? '') : '',
             ],
             'members' => $post_id ? $this->members($post_id) : [],
@@ -83,7 +114,7 @@ class Team extends Block
             // get_the_title() returns HTML (& → &#038;); decode it, Blade escapes it again
             'name' => html_entity_decode(get_the_title($member), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             'role' => (string) get_post_meta($member->ID, 'role', true),
-            'url' => add_query_arg('member', $member->post_name, home_url('/practice/')).'#team',
+            'url' => \App\people_url($member->post_name),
         ], $members);
     }
 
@@ -95,11 +126,11 @@ class Team extends Block
             ->addText('heading', [
                 'label' => 'Heading',
                 'placeholder' => 'Team',
-                'instructions' => 'Empty = “Team”. The members come from Team in the admin menu (their “Key projects”).',
+                'instructions' => 'Style “Project”. Empty = “Team”. The members come from Team in the admin menu (their “Key projects”).',
             ])
             ->addLink('heading_link', [
                 'label' => 'Heading link',
-                'instructions' => 'Where the heading goes. Empty = the Practice page’s team (/practice/#team).',
+                'instructions' => 'Style “Project”. Where the heading goes. Empty = the Practice page’s People grid (/practice/#people).',
                 'return_format' => 'array',
             ]);
 

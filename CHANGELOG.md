@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.10.3] - 2026-12-15
+
+### Added
+- **Team** block, style **Practice**: the People grid (Figma: Practice, People; People.mov). It can now be placed on
+  pages too (on a page it always uses this layout), and has no band or heading of its own: it sits in the People
+  chapter.
+  - **Grid:** every published team member as a square photo, in the order dragged in the Team list. Five columns
+    of 297 at 1920, 20 apart, from the page margin. Phones: two columns.
+  - **Panel:** clicking a photo opens a blue panel beside it, over the next two columns and two rows. It shows the
+    name, the role, a ×, **About** (the member's text) and **Key Projects** (links to the projects). It opens to the
+    right from the first three columns, to the left from the last two, and upwards from the last row. Phones: full
+    width under the photo.
+  - **Motion:** the panel grows out of the photo's corner in 0.38s and shrinks back when closed (×, Esc, or a click
+    outside).
+  - **Fading:** while a panel is open or a photo is hovered, the other photos fade.
+  - **Address:** `/practice/?member=<slug>#people` opens that member on arrival. Opening and closing a panel updates
+    the address.
+- **Team member** field **"Leave a gap before"**: an empty square before this person in the People grid, as in the
+  Figma.
+
+### Changed
+- **Team members' links now go to the People grid**: `/practice/?member=<slug>#people`. This covers the Team rows on
+  projects and the editor's "View" link. The old member pages (`/people/<slug>/`) redirect there. The Team heading's
+  default link is `/practice/#people` (was `#team`).
+
 ## [0.10.2] - 2026-12-15
 
 ### Fixed
