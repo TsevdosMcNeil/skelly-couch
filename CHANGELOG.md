@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.10.7] - 2026-12-15
+
+### Changed
+- **People grid**: a member's photo now zooms a little on hover (1.03 over .6s), like the project, news and related
+  cards. The open member's photo stays zoomed while its panel is open.
+
 ## [0.10.6] - 2026-12-15
 
 ### Fixed

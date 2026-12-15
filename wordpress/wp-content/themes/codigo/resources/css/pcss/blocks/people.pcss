@@ -3,6 +3,7 @@
  * Figma px). At 1920:
  * - square photos, five columns of 297 from 180, 20 apart (rows 317 apart); "Leave a gap before" = an empty cell;
  * - while a panel is open or a photo is hovered, the other photos fade to .25 (.35s);
+ * - the hovered photo (and the open member's) zooms a little, like the other image cards (1.03, .6s);
  * - the panel (SC blue, white Body text) starts at the photo's edge and covers the next two columns and two rows:
  *   634 × 614 (taller if the text needs it). Inside: 20 side padding; labels ("About", "Key Projects") at 20, text at
  *   176 (438 wide); name 16 from the top, role under it at .4; × 22 square, 20 from the top and right; About 84 under
@@ -34,10 +35,13 @@
 .people__member.is-open { z-index: 3; }
 
 .people__photo {
-  display: block; width: 100%; height: 100%; padding: 0; border: 0; background: var(--color-plaster); cursor: pointer;
+  display: block; width: 100%; height: 100%; padding: 0; border: 0; overflow: hidden; background: var(--color-plaster); cursor: pointer;
   transition: opacity .35s var(--ease);
 }
-.people__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.people__img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.people__member:is(:hover, .is-open) > .people__photo .people__img,
+.people__photo:focus-visible .people__img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) { .people__img { transition: none; } }
 .people.is-dimmed .people__member:not(.is-current) > .people__photo { opacity: var(--people-fade); }
 
 /* The panel */
