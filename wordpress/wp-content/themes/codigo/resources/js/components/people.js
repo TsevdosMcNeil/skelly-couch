@@ -1,9 +1,10 @@
 /**
  * People grid (Team block, style "Practice"; app/Blocks/Team.php, pcss/blocks/people.pcss; Figma People.mov).
  *
- * - (0.10.4, Pablo) Hovering a photo opens its member's panel (after 120 ms, so sweeping across the grid doesn't
- *   open panels), but only while no panel is open; a click / tap / Enter opens it too (touch, keyboard) and, while
- *   another one is open, switches to it. Only × closes it (Esc too, for keyboard users); a click outside doesn't.
+ * - (0.10.5, Pablo) The mouse staying on a photo for the "Hover delay" (Codigo Theme settings → People, default 3 s;
+ *   `data-hover-delay` in ms on the block) opens that member's panel; if another panel is open, it closes and this
+ *   one opens. Leaving the photo before then cancels it. A click / tap / Enter opens (or switches to) a member at once
+ *   (touch, keyboard). Only × closes a panel (Esc too, for keyboard users); a click outside doesn't.
  *   Opening grows the panel out of the photo's corner (.is-open, clip-path transition in CSS); closing shrinks it and
  *   hides it (`hidden`) once the transition ends. Focus moves to × on open and back to the photo on close.
  * - Direction: the panel needs two columns beside the photo and two rows from it, so it opens to the right from
@@ -26,7 +27,8 @@ export function initPeople(root) {
   let intent = 0;          // hover-to-open timer
   let intentFor = null;    // the member it will open
   let closedAt = null;     // where × was clicked: no hover-opening until the pointer has moved away from it
-  const HOVER_DELAY = 120;
+  const delay = Number(root.dataset.hoverDelay);
+  const HOVER_DELAY = Number.isFinite(delay) && delay >= 0 ? delay : 3000;
   const MOVE_AWAY = 40;
 
   const parts = (li) => ({
@@ -132,16 +134,16 @@ export function initPeople(root) {
       intentFor = null;
       if (current !== li) open(li, { focus: event.detail === 0 });   // keyboard: focus moves to ×
     });
-    // hover (mouse): open after a short pause, only when no panel is open; focus stays where it is
+    // hover (mouse): open (or switch to) this member after the hover delay; focus stays where it is
     const hoverOpen = (event) => {
-      if (event.pointerType !== 'mouse' || current || intentFor === li) return;
+      if (event.pointerType !== 'mouse' || current === li || intentFor === li) return;
       if (closedAt && Math.hypot(event.clientX - closedAt.x, event.clientY - closedAt.y) < MOVE_AWAY) return;
       closedAt = null;
       clearTimeout(intent);
       intentFor = li;
       intent = setTimeout(() => {
         intentFor = null;
-        if (!current && hovered === li) open(li, { focus: false });
+        if (hovered === li && current !== li) open(li, { focus: false });   // open() closes the other one first
       }, HOVER_DELAY);
     };
     button.addEventListener('pointerenter', (event) => {

@@ -87,6 +87,18 @@ class ThemeSettings extends Field
                 'step' => 1,
             ])
 
+            // The People grid on the Practice page (Team block, style "Practice"; components/people.js)
+            ->addTab('people', ['label' => 'People'])
+            ->addNumber('people_hover_delay', [
+                'label' => 'Hover delay',
+                'instructions' => 'Seconds the mouse has to stay on a person’s photo before their panel opens (also to switch from an open panel to another person). Clicking or tapping a photo opens it at once. Default: 3.',
+                'default_value' => 3,
+                'min' => 0,
+                'max' => 10,
+                'step' => 0.1,
+                'append' => 's',
+            ])
+
             // Related (app/related.php): the post types that have it, then one box per ticked type (each box shows
             // when its type is ticked). Each post can still change the band, title colour and card colours in its own
             // Related panel.

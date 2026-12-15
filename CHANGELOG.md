@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.10.5] - 2026-12-15
+
+### Added
+- **Codigo Theme settings → People → Hover delay**: how many seconds the mouse has to stay on a person's photo in the
+  People grid before their panel opens. Default: 3.
+
+### Changed
+- **People grid**:
+  - A panel opens only when the mouse stays on a photo for the Hover delay (was 120 ms). Leaving the photo earlier
+    cancels it.
+  - While a panel is open, staying on another person's photo for the same time closes the open panel and opens that
+    person's.
+  - × (or Esc) still closes a panel. Clicking or tapping a photo still opens it at once.
+
 ## [0.10.4] - 2026-12-15
 
 ### Changed

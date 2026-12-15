@@ -8,7 +8,7 @@
 --}}
 @if ($layout === 'practice')
   @if ($members || $block->preview)
-    <div {{ $attributes->class(['people', 'theme-'.$theme => $theme !== '']) }} @if ($surface) data-surface="{{ $surface }}" @endif @unless ($block->preview) data-people @endunless>
+    <div {{ $attributes->class(['people', 'theme-'.$theme => $theme !== '']) }} @if ($surface) data-surface="{{ $surface }}" @endif @unless ($block->preview) data-people data-hover-delay="{{ $hoverDelay }}" @endunless>
       @if ($members)
         <ul class="people__grid">
           @foreach ($members as $member)

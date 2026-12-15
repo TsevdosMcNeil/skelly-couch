@@ -14,6 +14,7 @@ const SETTINGS = [
     'default_image' => 0,
     'news_page' => 0,
     'news_featured' => 3,
+    'people_hover_delay' => 3,   // seconds (People grid, Team block style "Practice")
     // Related: one box per post type, read with related_settings() (app/related.php), defaults in related_types()
 ];
 
