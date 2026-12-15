@@ -85,8 +85,10 @@
    text, 32 under the panel; open / close 0.68s on the same curve (Figma: ~.68s, the default .45s). */
 .wp-block-accordion.is-style-inset { --acc-row: calc(58 * var(--u)); --acc-t: .68s; }
 .wp-block-accordion.is-style-inset .wp-block-accordion-heading .wp-block-accordion-heading__toggle { margin-left: 0; width: 100%; }
+/* !important: core's `.wp-block-accordion-panel[hidden] { padding: 0 !important }` would drop the indent the moment
+   a panel starts closing (we keep it visible while it collapses), so the text jumped 40 left (0.10.2) */
 .wp-block-accordion.is-style-inset > .wp-block-accordion-item > .wp-block-accordion-panel {
-  padding-left: calc(var(--acc-plus) + var(--acc-gap));
+  padding-left: calc(var(--acc-plus) + var(--acc-gap)) !important;
   max-width: calc(var(--text-width) + var(--acc-plus) + var(--acc-gap));
 }
 .wp-block-accordion.is-style-inset .wp-block-accordion-panel > :first-child { margin-top: calc(30 * var(--u)); }
@@ -106,7 +108,7 @@
   .wp-block-accordion.is-style-inset .wp-block-accordion-panel > :last-child { margin-bottom: 16px; }
   .wp-block-accordion > .wp-block-accordion-item > .wp-block-accordion-heading { line-height: 1.6; }
   .wp-block-accordion-heading .wp-block-accordion-heading__toggle { margin-left: 0; width: 100%; }
-  .wp-block-accordion-item > .wp-block-accordion-panel { max-width: none; padding-left: calc(var(--acc-plus) + var(--acc-gap)); }
+  .wp-block-accordion > .wp-block-accordion-item > .wp-block-accordion-panel { max-width: none; padding-left: calc(var(--acc-plus) + var(--acc-gap)) !important; }   /* !important: see the inset style */
   .wp-block-accordion-panel > :first-child { margin-top: 12px; }
   .wp-block-accordion-panel > :last-child { margin-bottom: 16px; }
 }

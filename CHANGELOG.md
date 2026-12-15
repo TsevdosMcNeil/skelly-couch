@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.10.2] - 2026-12-15
+
+### Fixed
+- **Accordion**: a closing panel's text no longer jumps left while it collapses (Pablo's accordionItem.mov). The
+  cause was WordPress's own `.wp-block-accordion-panel[hidden] { padding: 0 !important }`, which removed the indent
+  of "Icon in the column" (and of every accordion on phones) as soon as a panel started closing. The indent now keeps
+  its padding until the panel has closed.
+
 ## [0.10.1] - 2026-12-15
 
 ### Changed
