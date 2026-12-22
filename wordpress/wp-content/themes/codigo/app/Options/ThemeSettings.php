@@ -106,6 +106,37 @@ class ThemeSettings extends Field
                 'instructions' => 'Where the “How to apply” link on the career pages sends applications (any link to #career-email). A career can have its own address in its “Applications” box; empty there = this one. Empty here and there: the link’s words show without a link.',
             ])
 
+            // Search (app/search.php; the search line in the menu bar)
+            ->addTab('search', ['label' => 'Search'])
+            ->addCheckbox('search_types', [
+                'label' => 'What can be found',
+                'instructions' => 'Only ticked types appear in the search results. A page made of chapters (Practice, Services) shows the matching chapters. The homepage is never listed.',
+                'choices' => \App\related_available_types(),
+                'default_value' => array_keys(\App\related_available_types()),
+                'layout' => 'horizontal',
+                'return_format' => 'value',
+            ])
+            ->addTrueFalse('search_members', [
+                'label' => 'Include team members',
+                'instructions' => 'On: people can be found by name, role or the words in their About text. A result opens that person’s panel on the Practice page.',
+                'default_value' => 1,
+                'ui' => 1,
+            ])
+            ->addCheckbox('search_images', [
+                'label' => 'Results with an image',
+                'instructions' => 'Ticked types show their image at the left while the mouse is over a result. The image: the featured image or the header’s image; for a chapter, its “Highlight in Contents” or its first image. Results without one show none.',
+                'choices' => \App\search_image_choices(),
+                'default_value' => array_keys(\App\search_image_choices()),
+                'layout' => 'horizontal',
+                'return_format' => 'value',
+            ])
+            ->addText('search_empty', [
+                'label' => '“No results” text',
+                'instructions' => 'Shown when nothing matches.',
+                'default_value' => \App\SETTINGS['search_empty'],
+                'placeholder' => \App\SETTINGS['search_empty'],
+            ])
+
             // Related (app/related.php): the post types that have it, then one box per ticked type (each box shows
             // when its type is ticked). Each post can still change the band, title colour and card colours in its own
             // Related panel.

@@ -43,3 +43,6 @@
 @import "./pcss/blocks/full-screen.pcss";
 @import "./pcss/blocks/accordion.pcss";
 @import "./pcss/blocks/quote.pcss";
+
+/* Search, in the menu bar — no layer: it changes .plus-title-link (blocks/links.pcss) */
+@import "./pcss/layout/search.pcss";

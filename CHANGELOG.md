@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.12.0] - 2026-12-22
+
+### Added
+- **Site search** (Figma "Search"), in the menu bar on every page. The search icon grows the bar and shows the search
+  line; results come while typing (from 3 letters, or at once with Enter) and fill the screen: what each one is, its
+  title, and its image while the mouse is over it. "Clear" empties the search and keeps it open; the × and the menu
+  icon (a chevron there) close it and leave the menu; Esc goes one step back. Coming back from a result reopens the
+  search. `/?s=…` is a page of its own that can be shared and works without JavaScript.
+- What is searched: the text visitors can read (not the block code), plus subtitles, project and site facts, sectors,
+  collaborators, news categories and a project's awards. Pages made of chapters (Practice, Services) list the matching
+  chapters; team members open their panel in the People grid.
+- **Codigo Theme settings → Search**: what can be found, "Include team members", which results show their image (all
+  by default), and the "No results" text.
+
+### Changed
+- Menu bar: the links start at 970 and the search icon is 45 wide, as in the Figma (they were at 960 and 40).
+
+### Removed
+- `partials/content-search` (Sage's default search results).
+
 ## [0.11.1] - 2026-12-15
 
 ### Added

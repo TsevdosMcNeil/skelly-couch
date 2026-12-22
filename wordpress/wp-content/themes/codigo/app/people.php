@@ -16,9 +16,15 @@
 namespace App;
 
 /** The page that holds the People grid (default: the page with the slug `practice`). */
+function people_page(): ?\WP_Post
+{
+    return apply_filters('sc/people_page', get_page_by_path('practice')) ?: null;
+}
+
+/** That page's address. */
 function people_page_url(): string
 {
-    $page = apply_filters('sc/people_page', get_page_by_path('practice'));
+    $page = people_page();
 
     return $page ? (string) get_permalink($page) : home_url('/practice/');
 }

@@ -16,6 +16,7 @@ const SETTINGS = [
     'news_featured' => 3,
     'people_hover_delay' => 3,   // seconds (People grid, Team block style "Practice")
     'careers_email' => '',       // "How to apply" links (app/careers.php); a career can have its own
+    'search_empty' => 'Nothing found. Try another word, or fewer words.',   // the other Search settings: app/search.php
     // Related: one box per post type, read with related_settings() (app/related.php), defaults in related_types()
 ];
 

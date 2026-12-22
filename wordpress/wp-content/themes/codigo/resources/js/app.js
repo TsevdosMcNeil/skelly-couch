@@ -4,6 +4,7 @@
  */
 
 import { initMenu } from './components/menu.js';
+import { initSearch } from './components/search.js';
 import { initHeaderSurface } from './components/header-surface.js';
 import { initChapterNav } from './components/chapter-nav.js';
 import { initContents } from './components/contents.js';
@@ -23,7 +24,7 @@ const ready = (fn) => (document.readyState === 'loading' ? document.addEventList
 
 ready(() => {
   document.querySelectorAll('.reveal[data-reveal]').forEach(initReveal);   // first: the homepage intro starts at once
-  initMenu(document);
+  initSearch(document.getElementById('navBar'), initMenu(document));   // after the menu: both listen to its icon
   initHeaderSurface(document.querySelector('[data-site-header]'));
   document.querySelectorAll('[data-chapter-nav]').forEach(initChapterNav);
   document.querySelectorAll('.wp-block-gallery.is-style-carousel').forEach(initCarousel);

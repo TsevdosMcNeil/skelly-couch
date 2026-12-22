@@ -1,19 +1,11 @@
+{{--
+  /?s=…: the page behind the menu bar, which is open on its results here (sections/header, app/search.php).
+  components/search.js: closing the search on this page goes to the homepage.
+--}}
 @extends('layouts.app')
 
 @section('content')
-  @include('partials.page-header')
-
-  @if (! have_posts())
-    <x-alert type="warning">
-      {!! __('Sorry, no results were found.', 'sage') !!}
-    </x-alert>
-
-    {!! get_search_form(false) !!}
-  @endif
-
-  @while(have_posts()) @php(the_post())
-    @include('partials.content-search')
-  @endwhile
-
-  {!! get_the_posts_navigation() !!}
+  <div class="search-page" data-search-page data-surface="dark">
+    <h1 class="sr-only">{{ __('Search', 'sage') }}</h1>
+  </div>
 @endsection
