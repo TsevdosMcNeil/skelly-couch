@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.12.2] - 2026-12-22
+
+### Changed
+- The S+C mark hides while scrolling down and drops in from the top when scrolling up, on every page but the homepage
+  (George's "Menu Visual" video in the Figma). The chapter bar at the top grows from 78 to 126 to hold it, over the
+  page, so nothing moves. Project, site, career and news pages now use the header's mark instead of printing their own.
+- The mark takes its own colour from what is under it (it followed the menu icon's).
+- Chapter menu: the spacing of the Figma (one item every 37, the first centred at 190, the panel 462 tall), items at
+  40%, and the "+" becomes a "−" instead of turning into a "×".
+
+### Fixed
+- Chapter menu: it could open under the next chapter when its own chapter was about to end.
+- Chapter bar on phones: the "+" was under the menu icon.
+- Blue and slate chapters: the menu icon (and the mark) turn black while the bar is plaster (hovered or open).
+
 ## [0.12.1] - 2026-12-22
 
 ### Added

@@ -1,13 +1,13 @@
 {{--
   Project Hero — coloured band (Color panel; default blue) with the S+C mark, project name and subtitle (the text
   colour at 40%), then the full-width hero image (optional: without one the band is the whole hero, as on site pages).
-  The S+C mark scrolls away with the page; the menu icon stays fixed (sections/header).
+  The S+C mark is the header's (sections/header); here it is printed in the editor's preview only.
 --}}
 <header {{ $attributes->class(['project-hero', 'theme-'.$theme]) }} data-surface="{{ $surface }}">
   <div class="project-hero__band">
-    <a class="logo project-hero__mark" href="{{ home_url('/') }}" aria-label="{{ get_bloginfo('name', 'display') }}, home">
-      @include('partials.logo-mark')
-    </a>
+    @if ($block->preview)
+      <span class="project-hero__mark">@include('partials.logo-mark')</span>
+    @endif
     <div class="project-hero__titles lead">
       <h1 class="project-hero__title">{{ $title ?: __('Project name', 'sage') }}</h1>
       @if ($subtitle)

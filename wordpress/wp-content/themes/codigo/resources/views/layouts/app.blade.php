@@ -17,7 +17,7 @@
         {{ __('Skip to content', 'sage') }}
       </a>
 
-      @include('sections.header', ['mark' => ! \App\has_own_mark() && ! is_search()])
+      @include('sections.header', ['mark' => ! is_search()])
 
       <main id="main" class="main">
         @yield('content')

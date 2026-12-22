@@ -3,7 +3,7 @@
  * Figma: News - Single Page, top. As tall as the screen (836 on the 1920 artboard), whatever the image's shape: the
  * featured image fills the left 950, cropped to fit; the title (Headings,
  * 613 wide) and the date + categories (Body; 95 apart, categories 20 apart) sit at the bottom of the right half (970),
- * 20 from the bottom. White S+C mark on the image, 20 from the corner (added by app/blocks.php; it scrolls away).
+ * 20 from the bottom. The header's S+C mark sits on the image, in white.
  * Band colour and text colour: the Group's Color panel (slate + white by default).
  * Phones: the image on top, then the band, together one screen tall.
  *
@@ -14,8 +14,6 @@
   height: 100vh; height: 100svh; margin: 0; padding: 0;
 }
 .wp-block-group.is-post-header > * { margin: 0; }
-
-.is-post-header .post-header__mark { position: absolute; z-index: 1; left: var(--gutter); top: calc(20 * var(--u)); color: var(--color-white); }
 
 /* The image never sets the height: it is laid over its cell and cropped */
 .is-post-header .wp-block-post-featured-image { position: relative; grid-column: 1; grid-row: 1; min-height: 0; overflow: hidden; }
@@ -45,5 +43,4 @@
   .is-post-header .wp-block-post-featured-image { grid-column: 1; grid-row: 1; }
   .is-post-header .post-header__text { grid-column: 1; grid-row: 2; padding: 30px var(--gutter) 20px; }
   .is-post-header .wp-block-post-title { max-width: none; margin-bottom: 12px; }
-  .is-post-header .post-header__mark { top: 12px; }
 }

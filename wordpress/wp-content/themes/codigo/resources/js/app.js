@@ -6,6 +6,7 @@
 import { initMenu } from './components/menu.js';
 import { initSearch } from './components/search.js';
 import { initHeaderSurface } from './components/header-surface.js';
+import { initHeaderMark } from './components/header-mark.js';
 import { initChapterNav } from './components/chapter-nav.js';
 import { initContents } from './components/contents.js';
 import { initCarousel } from './components/carousel.js';
@@ -26,6 +27,7 @@ ready(() => {
   document.querySelectorAll('.reveal[data-reveal]').forEach(initReveal);   // first: the homepage intro starts at once
   initSearch(document.getElementById('navBar'), initMenu(document));   // after the menu: both listen to its icon
   initHeaderSurface(document.querySelector('[data-site-header]'));
+  initHeaderMark(document.querySelector('[data-site-header]'));   // hidden scrolling down, back scrolling up
   document.querySelectorAll('[data-chapter-nav]').forEach(initChapterNav);
   document.querySelectorAll('.wp-block-gallery.is-style-carousel').forEach(initCarousel);
   document.querySelectorAll('.wp-block-query.is-news .wp-block-post-template').forEach((track) => {

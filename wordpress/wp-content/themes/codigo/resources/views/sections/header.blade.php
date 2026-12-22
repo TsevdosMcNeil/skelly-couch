@@ -1,6 +1,9 @@
 {{--
   Fixed header: S+C mark + menu icon, and the menu bar. Used on every page (layouts/app).
-  $mark = false on pages that print the mark in their own hero (it scrolls away with it), e.g. projects.
+  $mark = false leaves the mark out (the search page, whose bar is always open).
+
+  Scrolling down hides the mark; scrolling up drops it in again, and the chapter bar grows to hold it (0.12.2;
+  components/header-mark.js). Not on the homepage (data-mark-fixed), where it stays.
 
   Homepage: the mark is here too, but a Cover with the "Home hero" style sits above the header (data-covers-header),
   prints its own wordmark + menu icon and scrolls away; the blue section under it then reveals the fixed mark.
@@ -16,7 +19,7 @@
 @php($searching = is_search())
 @php($query = $searching ? \App\search_query() : '')
 
-<header class="site-header" data-site-header>
+<header class="site-header" data-site-header @if (is_front_page()) data-mark-fixed @endif>
   @if ($mark)
     <a class="logo" href="{{ home_url('/') }}" aria-label="{{ $siteName }}, home">
       @include('partials.logo-mark')

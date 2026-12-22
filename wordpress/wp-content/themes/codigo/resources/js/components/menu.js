@@ -3,8 +3,8 @@
  *
  * Menu logo animation (pcss/layout/menu.pcss): while the menu is open, and until it has finished closing, <html> gets
  * .nav-layer, which raises the fixed S+C mark above the bar so its + and C can slide into the wordmark. When the mark
- * is hidden under a block that covers the header (data-covers-header, e.g. the homepage hero), <html> also gets
- * .nav-from-top and the mark is wiped in with the bar instead of appearing in one go.
+ * is hidden (scrolled away: components/header-mark.js; or under a block that covers the header: data-covers-header,
+ * e.g. the homepage hero), <html> also gets .nav-from-top and the mark is wiped in with the bar instead of appearing in one go.
  *
  * Every [data-menu-toggle] on the page opens it: the header's menu icon and the one printed on the homepage hero.
  *
@@ -26,9 +26,10 @@ export function initMenu(root = document) {
   let timer;
   navBurger.classList.toggle('is-collapsed', isOpen);
 
-  /** Is the fixed mark currently hidden under a block that covers the header? */
-  const markIsCovered = () => {
+  /** Is the fixed mark currently hidden: scrolled away, or under a block that covers the header? */
+  const markIsHidden = () => {
     if (!mark) return false;
+    if (html.classList.contains('is-mark-up')) return true;
     const m = mark.getBoundingClientRect();
     return [...document.querySelectorAll('[data-covers-header]')].some((el) => {
       const r = el.getBoundingClientRect();
@@ -41,11 +42,16 @@ export function initMenu(root = document) {
     isOpen = open;
     clearTimeout(timer);
     if (open) {
-      html.classList.toggle('nav-from-top', markIsCovered());
+      html.classList.toggle('nav-from-top', markIsHidden());
       html.classList.add('nav-layer');
       void html.offsetWidth;   // apply the start state before the transitions run
     } else {
-      timer = setTimeout(() => html.classList.remove('nav-layer', 'nav-from-top'), CLOSE_TIME);
+      timer = setTimeout(() => {
+        html.classList.add('is-mark-still');   // a scrolled-away mark goes back up unseen, not sliding
+        html.classList.remove('nav-layer', 'nav-from-top');
+        void html.offsetWidth;
+        html.classList.remove('is-mark-still');
+      }, CLOSE_TIME);
     }
     document.body.classList.toggle('nav-open', open);
     navBurger.classList.toggle('is-collapsed', open);

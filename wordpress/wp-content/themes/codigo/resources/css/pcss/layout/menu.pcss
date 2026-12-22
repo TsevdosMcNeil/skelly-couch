@@ -27,12 +27,15 @@
  * On open the + and C of the fixed S+C mark slide into place, so the mark lines up with the menu's wordmark (whose
  * S, + and C are cut out: partials/wordmark, masked); it reverses on close. components/menu.js sets on <html>:
  *   .nav-layer      while the menu is open and closing: the mark sits above the bar, in white
- *   .nav-from-top   the mark was hidden under a block covering the header: it is wiped in with the bar instead
+ *   .nav-from-top   the mark was hidden (scrolled away, or under a block covering the header): it is wiped in with the
+ *                   bar instead
  */
 .logo-mark :is(.mk-plus, .mk-c) { transition: transform .7s cubic-bezier(.701, .159, .232, 1); }
 .nav-open .site-header .mk-plus { transform: translate(3.221px, -6.358px); }   /* logo units */
 .nav-open .site-header .mk-c { transform: translate(-10.541px, 0px); }
 .nav-layer .site-header { z-index: 101; color: var(--color-white) !important; }
+.nav-layer .site-header .logo { color: var(--color-white) !important; }
+.nav-layer.is-mark-up .site-header .logo:not(:focus-visible) { transform: none; }
 .nav-layer .site-header .menu-btn { visibility: hidden; }
 .nav-from-top .site-header .logo { clip-path: inset(0 0 100% 0); transition: clip-path .45s cubic-bezier(.65, 0, .35, 1); }
 .nav-from-top .nav-open .site-header .logo { clip-path: inset(0 0 0 0); }
