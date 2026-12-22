@@ -1,7 +1,8 @@
 /*
  * "Statements" (Figma: Homepage, project panels): full-screen Covers stacked one after another, with a shared
  * opening line ("Skelly + Couch are") pinned at the top while they scroll under it. Each Cover (style "Panel")
- * has its phrase (a Heading), which rides up with the image and pins one line down, and a "Project link" button.
+ * has its phrase (a Heading), which rises and fades in, rides up with the image, pins one line down and fades out when
+ * the next Cover comes (components/statements.js), and a "Project link" button.
  *
  * The first block inside is the opening line (a Paragraph); then any number of Covers. All core blocks: change the
  * images, phrases and links, add or remove panels. Front end: app/blocks.php (core/group), pcss/blocks/statements.pcss.

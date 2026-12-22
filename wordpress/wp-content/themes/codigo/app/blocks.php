@@ -558,6 +558,77 @@ add_action('wp_head', function () {
 
 /*
 |--------------------------------------------------------------------------
+| core/cover "Panel" → "Panel link" (resources/js/editor/panel-link.js, pcss/blocks/statements.pcss)
+|--------------------------------------------------------------------------
+|
+| The photo and the phrase of a panel link to a page, and optionally to one item of an Accordion on it. The phrase holds
+| the real link; a second one over the photo repeats it for the mouse only (hidden from keyboards and screen readers).
+| The Project link inside stays a link of its own (links can't be nested).
+|
+*/
+
+/** The address of a panel's link ('' = none): the page's current address, so it survives a change of slug or domain. */
+function panel_link(array $attrs): string
+{
+    $link = $attrs['panelLink'] ?? [];
+    $id = (int) ($link['id'] ?? 0);
+    $url = $id && get_post_status($id) === 'publish' ? (string) get_permalink($id) : (string) ($link['url'] ?? '');
+    $item = sanitize_title((string) ($link['item'] ?? ''));
+
+    return $url !== '' && $item !== '' ? strtok($url, '#').'#'.$item : $url;
+}
+
+add_filter('render_block_core/cover', function (string $html, array $block) {
+    $attrs = $block['attrs'] ?? [];
+    $url = preg_match('/\bis-style-panel\b/', $attrs['className'] ?? '') ? esc_url(panel_link($attrs)) : '';
+    if ($url === '') {
+        return $html;
+    }
+
+    // The phrase: the first heading (a link typed inside it is left as it is)
+    $html = preg_replace_callback('#(<h([1-6])\b[^>]*>)(.*?)(</h\2>)#s', fn ($m) => stripos($m[3], '<a ') === false
+        ? $m[1].'<a class="panel-link" href="'.$url.'">'.$m[3].'</a>'.$m[4]
+        : $m[0], $html, 1);
+
+    // The photo: last in the panel, under the text box (z-index). Not before the text box: core's CSS needs it right
+    // after the Cover's background
+    $at = strrpos($html, '</div>');
+    if ($at === false) {
+        return $html;
+    }
+    $html = substr_replace($html, '<a class="panel-link__photo" href="'.$url.'" tabindex="-1" aria-hidden="true"></a>', $at, 0);
+
+    $tags = new \WP_HTML_Tag_Processor($html);
+    if ($tags->next_tag()) {
+        $tags->add_class('has-panel-link');
+    }
+
+    return $tags->get_updated_html();
+}, 10, 2);
+
+/*
+|--------------------------------------------------------------------------
+| core/accordion-item: an address for each item (resources/js/components/accordion-link.js)
+|--------------------------------------------------------------------------
+|
+| data-item = its title as in addresses ("United in curiosity" → united-in-curiosity), so /practice/#united-in-curiosity
+| scrolls to the Accordion and opens that item. Not an id: the browser would jump there before the page can scroll.
+|
+*/
+add_filter('render_block_core/accordion-item', function (string $html) {
+    if (! preg_match('#wp-block-accordion-heading__toggle-title[^>]*>(.*?)</span>#s', $html, $title)) {
+        return $html;
+    }
+    $tags = new \WP_HTML_Tag_Processor($html);
+    if ($tags->next_tag(['class_name' => 'wp-block-accordion-item'])) {
+        $tags->set_attribute('data-item', sanitize_title(html_entity_decode(wp_strip_all_tags($title[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    }
+
+    return $tags->get_updated_html();
+}, 10, 1);
+
+/*
+|--------------------------------------------------------------------------
 | core/group "Statements" (resources/js/variations/group.statements.variation.js, pcss/blocks/statements.pcss)
 |--------------------------------------------------------------------------
 |

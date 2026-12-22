@@ -26,6 +26,7 @@
   transition: grid-template-rows var(--acc-t) var(--acc-ease);
 }
 .wp-block-accordion > .wp-block-accordion-item.is-open { grid-template-rows: auto 1fr; }
+.wp-block-accordion-item[tabindex="-1"]:focus { outline: none; }   /* opened by a link: components/accordion-link.js */
 
 /* Title row (beats flow.pcss's `.flow h3` Body / semi-bold rule) */
 .wp-block-accordion > .wp-block-accordion-item > .wp-block-accordion-heading {

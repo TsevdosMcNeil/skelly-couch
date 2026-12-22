@@ -1,12 +1,12 @@
 /*
  * "Statements" (core Group variation, resources/js/variations/group.statements.variation.js) + Cover "Panel".
- * Figma: Homepage project panels. Pure CSS (sticky + stacking), as in the prototype:
+ * Figma: Homepage project panels. Sticky + stacking in CSS; the phrases' fade and rise: components/statements.js.
  * - the opening line ("Skelly + Couch are") is moved by app/blocks.php into .statements__track, which runs from the
  *   top of the group to one screen past its end, so the line stays pinned until the next section covers it;
  * - each panel is one screen tall (overflow: clip, not hidden, so sticky still works; isolation, so a later panel
  *   paints over the previous panel's pinned phrase);
  * - the phrase (first Heading) rides at the top of its panel and pins one line down; its negative margin means it is
- *   never pushed up by the panel's bottom edge: it is covered by the next panel instead;
+ *   never pushed up by the panel's bottom edge: it fades out, and is covered by the next panel;
  * - the first panel arrives together with the opening line, so its phrase starts one line down.
  *
  * Imported WITHOUT a cascade layer: core's Cover CSS is unlayered.
@@ -44,6 +44,25 @@
 .wp-block-cover.is-style-panel:nth-child(1 of .is-style-panel) .wp-block-cover__inner-container > :is(h1, h2, h3, h4):first-of-type {
   top: var(--wp-admin--admin-bar--height, 0px); padding-top: calc(var(--title-top) + var(--line));
 }
+/* The phrase rises one line while it fades in, on its own time (George's explainer video, 4068-7255); it fades out
+   where it is when the next panel comes. .is-animated: only once the script runs */
+.is-statements.is-animated .is-style-panel .wp-block-cover__inner-container > :is(h1, h2, h3, h4):first-of-type {
+  opacity: 0; transform: translateY(var(--line));
+  transition: transform .65s cubic-bezier(.42, 0, .58, 1), opacity .45s linear;
+}
+.is-statements.is-animated .is-style-panel.is-in .wp-block-cover__inner-container > :is(h1, h2, h3, h4):first-of-type { opacity: 1; transform: none; }
+.is-statements.is-animated .is-style-panel.is-out .wp-block-cover__inner-container > :is(h1, h2, h3, h4):first-of-type { opacity: 0; }
+.is-statements.is-still .is-style-panel .wp-block-cover__inner-container > :is(h1, h2, h3, h4):first-of-type { transition: none; }
+
+/* "Panel link" (app/blocks.php): the phrase is the link; .panel-link__photo carries it over the whole photo. The text
+   box lets clicks through to it, except on the phrase and the Project link */
+.panel-link__photo { position: absolute; inset: 0; z-index: 1; }
+.wp-block-cover.is-style-panel.has-panel-link .wp-block-cover__inner-container { pointer-events: none; }
+.has-panel-link .wp-block-cover__inner-container :is(.panel-link, .wp-block-button) { pointer-events: auto; }
+.has-panel-link.is-out .panel-link { pointer-events: none; }
+.wp-block-cover .panel-link { color: inherit; text-decoration: none; }
+.panel-link:focus-visible { outline: max(2px, calc(3 * var(--u))) solid currentColor; outline-offset: .06em; }
+
 /* Project link: fixed to the panel, it scrolls with the image */
 .wp-block-cover.is-style-panel .wp-block-cover__inner-container > .wp-block-buttons {
   position: absolute; z-index: 1; left: calc(var(--col) * 3); top: calc(var(--title-top) + var(--gutter) * .6);

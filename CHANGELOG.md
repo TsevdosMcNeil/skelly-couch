@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.12.3] - 2026-12-22
+
+### Added
+- Statements (homepage panels): **Panel link** in the sidebar of each panel. The photo and the phrase link to any page or
+  address; when the page has an Accordion, one of its items can be chosen. The project link keeps its own link.
+- Links to one Accordion item (`/practice/#united-in-curiosity`): the page scrolls down to the Accordion and opens it.
+
+### Changed
+- Statements: each phrase moves up one line while it fades in, and fades out when the next panel comes (George's
+  explainer video in the Figma: both effects together). It still rides up with its image and pins under the opening
+  line.
+
 ## [0.12.2] - 2026-12-22
 
 ### Changed
