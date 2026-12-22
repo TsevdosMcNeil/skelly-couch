@@ -51,7 +51,7 @@
   <div class="search" data-search>
     <form class="search__form" role="search" method="get" action="{{ home_url('/') }}">
       <label class="sr-only" for="siteSearch">{{ __('Search', 'sage') }}</label>
-      <input class="search__input" id="siteSearch" type="search" name="s" value="{{ $query }}" placeholder="{{ __('Search...', 'sage') }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="200">
+      <input class="search__input" id="siteSearch" type="search" name="s" value="{{ $query }}" placeholder="{{ \App\setting('search_placeholder') }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="200">
       <button class="search__icon search__submit" type="submit">
         <svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="18" cy="12" r="9"/><path d="M11.5 18.5 3.5 26.5"/></svg>
         <span class="sr-only">{{ __('Search', 'sage') }}</span>

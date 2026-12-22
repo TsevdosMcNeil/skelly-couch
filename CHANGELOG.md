@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.12.1] - 2026-12-22
+
+### Added
+- Codigo Theme settings → Search → **Placeholder**: the faded words in the search line ("Search..." by default).
+
+### Changed
+- Codigo Theme settings: the Facts labels boxes, always visible until now, are in two new tabs, **Projects** and
+  **Sites**. Labels already saved are kept.
+
 ## [0.12.0] - 2026-12-22
 
 ### Added

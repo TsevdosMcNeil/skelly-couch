@@ -9,8 +9,8 @@
  *   page (`<key>_label`; empty = the default) and a "Show" tick (`<key>_show`; never saved = shown). A fact is
  *   printed when it is ticked and has a value. Sites: an empty Site shows the site's title, an empty "Buildings in
  *   site" the number of its published projects.
- * - Default labels: Appearance → Codigo Theme settings → "Facts labels" (projects: options `facts_label_<key>`,
- *   app/Fields/FactsLabels.php; sites: `facts_site_label_<key>`, app/Fields/SiteFactsLabels.php), else the English
+ * - Default labels: Appearance → Codigo Theme settings → Projects (options `facts_label_<key>`) and Sites
+ *   (`facts_site_label_<key>`), app/Options/ThemeSettings.php, else the English
  *   names below. The label fields show the default as their placeholder.
  * - Extra rows: the "Extra facts" repeater (label + value), printed after the fixed ones.
  */
@@ -46,7 +46,8 @@ function facts_fixed(string $type = 'project'): array
 function facts_default_label(string $key, string $type = 'project'): string
 {
     $option = ($type === 'site' ? 'facts_site_label_' : 'facts_label_').$key;
-    $label = function_exists('get_field') ? trim((string) get_field($option, 'option')) : '';
+    // Read by name: labels saved before 0.12.1 point to the keys of field groups that no longer exist
+    $label = trim((string) get_option('options_'.$option, ''));
 
     return $label !== '' ? $label : __(facts_fixed($type)[$key] ?? $key, 'sage');
 }

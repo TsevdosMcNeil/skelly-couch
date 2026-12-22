@@ -19,7 +19,7 @@
  * - Every word typed must start a word of the entry (title or text). Title matches first, then the newest.
  *
  * Settings: Appearance → Codigo Theme settings → Search (what can be found, team members, which results show their
- * image, the "no results" text).
+ * image, the search line's placeholder, the "no results" text).
  */
 
 namespace App;

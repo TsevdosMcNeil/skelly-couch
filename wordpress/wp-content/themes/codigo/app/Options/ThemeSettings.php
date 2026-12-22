@@ -87,6 +87,31 @@ class ThemeSettings extends Field
                 'step' => 1,
             ])
 
+            // Projects and Sites: the default labels of their Facts tables (app/facts.php)
+            ->addTab('projects', ['label' => 'Projects'])
+            ->addMessage('Project facts labels', 'The default labels of the Facts table on project pages. A project can change its own in “Project details”. Empty: the usual label.');
+        foreach (\App\FACTS as $key => $label) {
+            $fields->addText('facts_label_'.$key, [
+                'label' => $label,
+                'default_value' => $label,
+                'placeholder' => $label,
+                'wrapper' => ['width' => '20'],
+            ]);
+        }
+
+        $fields
+            ->addTab('sites', ['label' => 'Sites'])
+            ->addMessage('Site facts labels', 'The default labels of the Facts table on site pages. A site can change its own in “Site details”. Empty: the usual label.');
+        foreach (\App\SITE_FACTS as $key => $label) {
+            $fields->addText('facts_site_label_'.$key, [
+                'label' => $label,
+                'default_value' => $label,
+                'placeholder' => $label,
+                'wrapper' => ['width' => '33'],
+            ]);
+        }
+
+        $fields
             // The People grid on the Practice page (Team block, style "Practice"; components/people.js)
             ->addTab('people', ['label' => 'People'])
             ->addNumber('people_hover_delay', [
@@ -108,6 +133,12 @@ class ThemeSettings extends Field
 
             // Search (app/search.php; the search line in the menu bar)
             ->addTab('search', ['label' => 'Search'])
+            ->addText('search_placeholder', [
+                'label' => 'Placeholder',
+                'instructions' => 'The faded words in the search line before anything is typed.',
+                'default_value' => \App\SETTINGS['search_placeholder'],
+                'placeholder' => \App\SETTINGS['search_placeholder'],
+            ])
             ->addCheckbox('search_types', [
                 'label' => 'What can be found',
                 'instructions' => 'Only ticked types appear in the search results. A page made of chapters (Practice, Services) shows the matching chapters. The homepage is never listed.',
