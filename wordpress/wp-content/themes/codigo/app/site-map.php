@@ -112,8 +112,9 @@ add_filter('render_block_core/image', function (string $html, array $block) {
     $picture = $width / $height;
     $window = site_map_ratio($attrs['aspectRatio'] ?? null) ?? $picture;
     $percent = fn (mixed $value, int $default) => is_numeric($value) ? max(0, min(100, (float) $value)) : $default;
-    $layerWidth = max(1, $picture / $window) * 100;
-    $layerHeight = max(1, $window / $picture) * 100;
+    $zoom = is_numeric($map['zoom'] ?? null) ? max(100, min(300, (float) $map['zoom'])) : 100;   // 0.13.2
+    $layerWidth = max(1, $picture / $window) * $zoom;
+    $layerHeight = max(1, $window / $picture) * $zoom;
     $color = hex_color($map['color'] ?? null);
     $panel = hex_color($map['panelColor'] ?? null);
     $number = fn (float $value) => rtrim(rtrim(number_format($value, 4, '.', ''), '0'), '.');

@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.13.2] - 2026-12-23
+
+### Added
+- Map: "Zoom" setting. With a base map taller than the block, it keeps the size of the map and leaves the rest of the
+  picture as room to slide.
+
+### Changed
+- Map: the map also slides up or down when a panel doesn't fit, so the panel always starts at the "+". Only if the
+  picture has no room for that, the panel moves instead, as before.
+
+## [0.13.1] - 2026-12-23
+
+### Changed
+- Map: when a panel closes, its "+" turns back with the panel and then fades out (it disappeared before the turn could
+  be seen).
+
 ## [0.13.0] - 2026-12-23
 
 ### Added

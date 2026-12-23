@@ -67,7 +67,7 @@ function Preview({ box, url, ratio, map, buildings, names, selected, open, onOpe
   const layer = useRef();
   const { w, h: H } = box;
   // the picture covers the block, like object-fit: cover, at the chosen starting position
-  const LW = Math.max(w, H * ratio), LH = LW / ratio;
+  const LW = Math.max(w, H * ratio) * ((map.zoom ?? 100) / 100), LH = LW / ratio;
   const left = ((w - LW) * (map.x ?? 0)) / 100, top = ((H - LH) * (map.y ?? 50)) / 100;
   const k = LW / UNITS;
   const color = map.color || BLUE;
@@ -271,13 +271,14 @@ export function SiteMap({ clientId, attributes, setAttributes, isSelected }) {
     h(ToggleControl, {
       label: 'Use this image as a map', checked: enabled, __nextHasNoMarginBottom: true,
       help: enabled
-        ? 'The picture is the base map, without the highlighted buildings: they are added in “Buildings”. A picture wider than the block leaves the map room to slide when a building opens.'
+        ? 'The picture is the base map, without the highlighted buildings: they are added in “Buildings”. A picture bigger than the block (to the right and below) leaves the map room to slide when a building opens.'
         : 'Adds buildings over the picture; clicking one shows its project.',
       onChange: (on) => setMap({ enabled: on }),
     }),
     enabled && h(Fragment, null,
-      h(RangeControl, { label: 'Starting position: left – right (%)', help: 'When the picture is wider than the block.', min: 0, max: 100, step: 1, value: map.x ?? 0, onChange: (x) => setMap({ x }), ...COMMON }),
-      h(RangeControl, { label: 'Starting position: top – bottom (%)', help: 'When the picture is taller than the block.', min: 0, max: 100, step: 1, value: map.y ?? 50, onChange: (y) => setMap({ y }), ...COMMON }),
+      h(RangeControl, { label: 'Zoom (%)', help: '100 = the picture just covers the block. More = closer, with room to slide up and down too when a building opens.', min: 100, max: 300, step: 1, value: map.zoom ?? 100, onChange: (zoom) => setMap({ zoom }), ...COMMON }),
+      h(RangeControl, { label: 'Starting position: left – right (%)', help: 'When the picture is wider than the block, or zoomed.', min: 0, max: 100, step: 1, value: map.x ?? 0, onChange: (x) => setMap({ x }), ...COMMON }),
+      h(RangeControl, { label: 'Starting position: top – bottom (%)', help: 'When the picture is taller than the block, or zoomed.', min: 0, max: 100, step: 1, value: map.y ?? 50, onChange: (y) => setMap({ y }), ...COMMON }),
       color('color', 'Buildings and “+”', 'Empty = blue.'),
       color('panelColor', 'Panel background', 'Empty = blue. The text turns black or white to stay readable.')));
 

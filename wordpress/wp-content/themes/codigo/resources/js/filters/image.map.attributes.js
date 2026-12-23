@@ -14,7 +14,8 @@ export function callback(settings, blockName) {
     ...settings,
     attributes: {
       ...settings.attributes,
-      // { enabled, x, y: which part of a picture bigger than the block shows at rest (%), color, panelColor (hex),
+      // { enabled, zoom (%, 100 = the picture just covers the block), x, y: which part of a picture bigger than
+      //   the block shows at rest (%), color, panelColor (hex),
       //   ratio: width / height of the picture the shapes were made on (warns when another picture differs) }
       siteMap: { type: 'object', default: {} },
       // One item per building: [{ d: the outline (SVG path; units: 1000 = the picture's width), project: post id,

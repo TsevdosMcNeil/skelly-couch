@@ -1,8 +1,8 @@
 /*
  * Map: an Image block with its site's buildings on top (0.13.0; app/site-map.php, components/site-map.js; Figma: Site
  * Page, "Brighton MAP V2"; siteMap.mov, measured at 2 video px per Figma px). At 1920:
- * - the picture covers the block (--map-w / --map-h / --map-left / --map-top, set in PHP); with a wider picture the map
- *   can slide (--pan) while a panel is open;
+ * - the picture covers the block (--map-w / --map-h / --map-left / --map-top, set in PHP); with a picture bigger
+ *   than the block (wider, taller or zoomed) the map can slide (--pan, --pan-y) while a panel is open;
  * - buildings in SC Blue; while one is hovered or open the others fade to .3 (.3s) and its "+" (45) shows;
  * - the panel is 614 square: photo (half), title (Large Body) 20 in and 20 under the photo, text (Body, 270 wide) and
  *   "+ Find out more" at the bottom, × (40) 22 from the right and the bottom;
@@ -17,7 +17,7 @@
 .site-map__window { position: relative; aspect-ratio: var(--map-ratio); overflow: clip; background: var(--color-off-white); }
 .site-map__layer, .site-map__pluses {
   position: absolute; left: var(--map-left); top: var(--map-top); width: var(--map-w); height: var(--map-h);
-  transform: translateX(var(--pan, 0px)); transition: transform var(--map-move);
+  transform: translate(var(--pan, 0px), var(--pan-y, 0px)); transition: transform var(--map-move);
 }
 .site-map__pluses { pointer-events: none; }
 .wp-block-image .site-map .site-map__layer > .site-map__img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; }
@@ -33,12 +33,14 @@
 }
 .site-map__plus .plus-icon { width: 100%; height: 100%; transition: transform var(--map-move); }
 .site-map__plus.is-current { opacity: 1; pointer-events: auto; }
+/* closing: it turns back with the panel and fades over the second half of the movement (0.13.1) */
+.site-map__plus.is-closing:not(.is-current) { transition: opacity .5s linear .4s; }
 .site-map__plus.is-open .plus-icon { transform: rotate(90deg); }
 .site-map__plus:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 .site-map__panels {
   position: absolute; left: var(--map-left); top: var(--map-top); width: var(--map-w); height: var(--map-h);
-  transform: translateX(var(--pan, 0px)); transition: transform var(--map-move); pointer-events: none;
+  transform: translate(var(--pan, 0px), var(--pan-y, 0px)); transition: transform var(--map-move); pointer-events: none;
 }
 .site-map__panel {
   --panel: calc(614 * var(--u));
