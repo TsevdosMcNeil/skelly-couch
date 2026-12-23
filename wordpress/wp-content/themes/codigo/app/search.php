@@ -25,7 +25,7 @@
 namespace App;
 
 /** Rebuilds the saved index when its format changes. */
-const SEARCH_INDEX_VERSION = 1;
+const SEARCH_INDEX_VERSION = 2;
 
 /*
 |--------------------------------------------------------------------------
@@ -145,6 +145,14 @@ function search_blocks_text(array $blocks, array $patterns = []): string
         foreach ((array) ($attrs['comments'] ?? []) as $comment) {
             if (is_array($comment) && is_string($comment['text'] ?? null)) {
                 $text[] = search_plain($comment['text']);
+            }
+        }
+        // Map: its buildings' own titles and texts (the projects are found on their own pages)
+        foreach (! empty($attrs['siteMap']['enabled']) ? (array) ($attrs['buildings'] ?? []) : [] as $building) {
+            foreach (['title', 'text'] as $field) {
+                if (is_array($building) && empty($building['hidden']) && is_string($building[$field] ?? null)) {
+                    $text[] = search_plain($building[$field]);
+                }
             }
         }
         $text[] = search_plain((string) ($block['innerHTML'] ?? ''));

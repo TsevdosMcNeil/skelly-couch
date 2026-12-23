@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.13.0] - 2026-12-23
+
+### Added
+- **Map** (Site page): an Image block with the site's buildings on top. Hovering a building fades the others and shows a
+  "+"; a click opens a panel with its photo, title, text and "+ Find out more", while the map slides to make room.
+  Phones: the panel opens under the map.
+- Buildings are separate items in the block's sidebar, so new ones can be added later without touching the others. Each
+  one has a shape, drawn on the map by clicking its corners or taken from an SVG file (only the outline is kept; the
+  file isn't uploaded), and a project. Projects of the site that aren't on the map yet are listed there.
+- A building whose project isn't published stays hidden until it is. Buildings without a project page can have their own
+  title, text and photo, and any building can be hidden without deleting it.
+- Any Image can be turned into a Map, and back, with "Use this image as a map".
+- Search: the titles and texts written on a Map's buildings can be found.
+
 ## [0.12.3] - 2026-12-22
 
 ### Added

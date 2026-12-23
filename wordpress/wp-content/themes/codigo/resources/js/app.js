@@ -20,6 +20,7 @@ import { initWorkIndex } from './components/work-index.js';
 import { initTeam } from './components/team.js';
 import { initAwards } from './components/awards.js';
 import { initPeople } from './components/people.js';
+import { initSiteMap } from './components/site-map.js';
 import { initStatements } from './components/statements.js';
 import { initAccordionLink } from './components/accordion-link.js';
 
@@ -48,6 +49,7 @@ ready(() => {
   document.querySelectorAll('[data-contents]').forEach(initContents); // before the aperture: it may add .figure__media
   document.querySelectorAll('[data-aperture]').forEach(initAperture);
   document.querySelectorAll('[data-comments]').forEach(initComments);
+  document.querySelectorAll('[data-site-map]').forEach(initSiteMap);   // Map (Image block): buildings and their panels
   document.querySelectorAll('.is-statements').forEach(initStatements);   // homepage phrases: rise and fade
   initAccordionLink();   // /practice/#<accordion item>: scrolls there and opens it
 });

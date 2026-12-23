@@ -51,6 +51,8 @@ All paths are relative to the theme (`wp-content/themes/codigo/`).
 | 4b | `resources/css/pcss/components/figure.pcss`, `aperture.pcss`, `comment.pcss` | Browser | Styles for the extra markup |
 | — | `resources/css/pcss/blocks/flow.pcss` | Browser + editor | Where Image blocks sit on the page grid (alignment, Columns, captions) |
 
+The Map (0.13.0) is a second extension of the Image block, built the same way: `filters/image.map.*.js`, `variations/image.map.variation.js`, `editor/site-map.js`, `app/site-map.php`, `partials/site-map.blade.php`, `components/site-map.js` and `pcss/blocks/site-map.pcss`.
+
 Naming: every file of one extension shares a prefix (`image.extras.*`, `image-extras.*`), so they're easy to find together.
 
 ### Folders in `resources/js/`: which names are fixed

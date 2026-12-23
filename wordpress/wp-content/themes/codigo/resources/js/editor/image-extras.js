@@ -44,8 +44,8 @@ function findImage(clientId) {
   return doc.querySelector(`[data-block="${clientId}"] img`);
 }
 
-/** Tracks the image element and its size, so the preview can be drawn over it. */
-function useImageBox(clientId, active, deps) {
+/** Tracks the image element and its size, so the preview can be drawn over it (also the Map's, site-map.js). */
+export function useImageBox(clientId, active, deps) {
   const [box, setBox] = useState(null);
 
   useEffect(() => {
@@ -372,6 +372,8 @@ export function ImageExtras({ clientId, attributes, setAttributes, isSelected })
       },
       __next40pxDefaultSize: true,
     }, 'Add comment'));
+
+  if (attributes.siteMap?.enabled) return null;   // a Map has its own panels and layers (site-map.js)
 
   return h(Fragment, null,
     h(InspectorControls, null, aperturePanel, commentsPanel),

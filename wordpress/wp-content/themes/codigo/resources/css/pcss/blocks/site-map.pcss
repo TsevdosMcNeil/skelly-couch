@@ -1,0 +1,81 @@
+/*
+ * Map: an Image block with its site's buildings on top (0.13.0; app/site-map.php, components/site-map.js; Figma: Site
+ * Page, "Brighton MAP V2"; siteMap.mov, measured at 2 video px per Figma px). At 1920:
+ * - the picture covers the block (--map-w / --map-h / --map-left / --map-top, set in PHP); with a wider picture the map
+ *   can slide (--pan) while a panel is open;
+ * - buildings in SC Blue; while one is hovered or open the others fade to .3 (.3s) and its "+" (45) shows;
+ * - the panel is 614 square: photo (half), title (Large Body) 20 in and 20 under the photo, text (Body, 270 wide) and
+ *   "+ Find out more" at the bottom, × (40) 22 from the right and the bottom;
+ * - opening and closing: the panel grows out of the "+" (clip-path), the "+" turns a quarter and the map slides, all
+ *   in .9s cubic-bezier(.7, 0, .2, 1) (fitted to the recording).
+ * Phones: the panel under the map, full width.
+ */
+.site-map {
+  --map-move: .9s cubic-bezier(.7, 0, .2, 1);
+  position: relative; overflow: clip; color: var(--map-color, var(--color-blue));
+}
+.site-map__window { position: relative; aspect-ratio: var(--map-ratio); overflow: clip; background: var(--color-off-white); }
+.site-map__layer, .site-map__pluses {
+  position: absolute; left: var(--map-left); top: var(--map-top); width: var(--map-w); height: var(--map-h);
+  transform: translateX(var(--pan, 0px)); transition: transform var(--map-move);
+}
+.site-map__pluses { pointer-events: none; }
+.wp-block-image .site-map .site-map__layer > .site-map__img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; }
+
+.site-map__shapes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.site-map__building { fill: currentColor; cursor: pointer; transition: fill-opacity .3s var(--ease-hover); }
+.site-map__building.is-static { pointer-events: none; }
+.site-map.is-dimmed .site-map__building:not(.is-current) { fill-opacity: .3; }
+
+.site-map__plus {
+  position: absolute; width: calc(45 * var(--u)); aspect-ratio: 1; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  transform: translate(-50%, -50%); opacity: 0; transition: opacity .3s var(--ease-hover);
+}
+.site-map__plus .plus-icon { width: 100%; height: 100%; transition: transform var(--map-move); }
+.site-map__plus.is-current { opacity: 1; pointer-events: auto; }
+.site-map__plus.is-open .plus-icon { transform: rotate(90deg); }
+.site-map__plus:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+.site-map__panels {
+  position: absolute; left: var(--map-left); top: var(--map-top); width: var(--map-w); height: var(--map-h);
+  transform: translateX(var(--pan, 0px)); transition: transform var(--map-move); pointer-events: none;
+}
+.site-map__panel {
+  --panel: calc(614 * var(--u));
+  position: absolute; width: var(--panel); min-height: var(--panel); display: flex; flex-direction: column;
+  background: var(--map-panel, var(--color-blue)); color: var(--map-text, var(--color-white)); pointer-events: auto;
+  clip-path: var(--closed, inset(0 100% 100% 0)); transition: clip-path var(--map-move);
+}
+.site-map__panel:not(:has(.site-map__photo)) { min-height: calc(var(--panel) / 2); }
+.site-map__panel[hidden] { display: none; }
+.site-map__panel.is-open { z-index: 1; clip-path: inset(0); }
+.site-map__photo { flex: none; height: calc(var(--panel) / 2); }
+.wp-block-image .site-map .site-map__photo > img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.site-map__info { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: calc(20 * var(--u)); }
+.site-map .site-map__title { margin: 0 0 auto; font-size: var(--text-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead); font-weight: 400; }
+.site-map .site-map__text { margin: calc(30 * var(--u)) 0 0; max-width: calc(270 * var(--u)); font-size: var(--text-body); line-height: var(--lh-body); }
+.site-map .site-map__more { margin-top: calc(19 * var(--u)); text-decoration: none; }
+.site-map__close {
+  position: absolute; right: calc(22 * var(--u)); bottom: calc(22 * var(--u)); width: calc(40 * var(--u)); height: calc(40 * var(--u));
+  padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+}
+.site-map__close::before, .site-map__close::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 110%; height: 26%; background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.site-map__close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+
+.site-map.is-instant :is(.site-map__layer, .site-map__pluses, .site-map__panels, .site-map__panel) { transition: none; }
+
+@media (max-width: 820px) {
+  .site-map__plus { width: 24px; }
+  /* thin buildings are easier to tap with a margin around them */
+  .site-map__building:not(.is-static) { stroke: transparent; stroke-width: 10px; vector-effect: non-scaling-stroke; pointer-events: all; }
+  .site-map__panels { position: static; width: auto; height: auto; transform: none; display: grid; }
+  .site-map__panel { --closed: inset(0 0 100% 0) !important; position: relative; left: 0 !important; top: 0 !important; grid-area: 1 / 1; width: auto; min-height: 0 !important; }   /* (over the places set by the script) */
+  .site-map__photo { height: auto; aspect-ratio: 2; }
+  .site-map__info { min-height: 200px; padding: 16px; }
+  .site-map .site-map__text { margin-top: 24px; max-width: none; padding-right: 48px; }
+  .site-map .site-map__more { margin-top: 16px; }
+  .site-map__close { right: 16px; bottom: 16px; width: 28px; height: 28px; }
+}
