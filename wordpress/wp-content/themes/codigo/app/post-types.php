@@ -155,11 +155,13 @@ function award_projects(int $award_id): array
 
 /**
  * Flush rewrite rules once when the post types (or their slugs) change.
+ * 3 (0.14.3): also drops the /homepage-prototype/ route and its leftover option (app/prototype.php was removed).
  */
-const POST_TYPES_VERSION = '2';
+const POST_TYPES_VERSION = '3';
 
 add_action('init', function () {
     if (get_option('sc_post_types') !== POST_TYPES_VERSION) {
+        delete_option('sc_prototype_routes');
         flush_rewrite_rules(false);
         update_option('sc_post_types', POST_TYPES_VERSION);
     }

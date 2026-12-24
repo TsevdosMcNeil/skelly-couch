@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.14.3] - 2026-12-24
+
+### Removed
+- The homepage prototype (/homepage-prototype/): its page, its route and its view. The real homepage replaces it; the
+  prototype stays in git history. The address now shows "page not found" (rewrite rules are refreshed once by
+  themselves). Its images in wp-content/uploads/prototype/ aren't in git: delete that folder by hand on each site.
+
 ## [0.14.2] - 2026-12-24
 
 ### Fixed

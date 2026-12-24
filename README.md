@@ -14,9 +14,6 @@ Based in [sage](https://github.com/roots/sage?tab=readme-ov-file)
 
 [https://beta.skelly-couch.tm-studio.co.uk/](beta.skelly-couch.tm-studio.co.uk)
 
- - User: tm-studio
- - Password: skellycouch
-
 
 ## Local version
 
