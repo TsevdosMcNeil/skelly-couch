@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.14.0] - 2026-12-24
+
+### Fixed
+- News page, "News featured": the rows line up as in Figma. Every row has its edge at 950: odd rows image 0–950 and
+  text from 970; even rows text from 158 (18 from the top) and image 950–1920 (it started at 970, 20 out of line with
+  the image above, and the text at 180). The slate is now behind the rows, so a faded row (40%) fades over slate as
+  in Figma instead of turning light grey.
+- Page numbers (News grid): no more `?cst` in the address. WordPress adds an empty `cst` argument to page-number
+  links of Query Loops with their own query; it is taken out of the links, so page 1 goes back to /news/ (keeping
+  any filter, e.g. /news/?category=awards).
+
 ## [0.13.2] - 2026-12-23
 
 ### Added

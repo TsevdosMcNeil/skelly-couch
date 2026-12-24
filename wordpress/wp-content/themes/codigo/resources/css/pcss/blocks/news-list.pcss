@@ -26,13 +26,16 @@
 /* While the next page loads */
 .is-news-loading :is([data-news-region], [data-news-filter]) { opacity: .5; transition: opacity .2s; }
 
-/* ---------- News featured: rows 634 tall, image 950 wide, alternating sides ---------- */
+/* ---------- News featured: rows 634 tall, alternating sides (Figma "News Hero Section") ----------
+   All rows share one edge at 950: odd rows = image 0–950, text from 970 (20 top); even rows = text from 158 (18 top),
+   image 950–1920 (970 wide). The slate is behind the rows (Figma: a slate rectangle under them), so a row at 40%
+   fades its image and text over slate, not over the page. */
 .wp-block-query.is-news-featured { margin: 0; background: var(--color-off-white); }
 .wp-block-query.is-news-featured[hidden] { display: none; }
-.is-news-featured .wp-block-post-template { margin: 0; padding: 0; list-style: none; }
+.is-news-featured .wp-block-post-template { margin: 0; padding: 0; list-style: none; background: var(--color-slate); }
 .is-news-featured .wp-block-post {
-  position: relative; display: grid; grid-template-columns: calc(950 * var(--u)) 1fr; column-gap: var(--gutter);
-  height: calc(634 * var(--u)); margin: 0; background: var(--color-slate); color: var(--color-white);
+  position: relative; display: grid; grid-template-columns: calc(950 * var(--u)) 1fr; column-gap: 0;
+  height: calc(634 * var(--u)); margin: 0; color: var(--color-white);
   opacity: .4; transition: opacity .4s ease;
 }
 /* At full strength: the hovered row, or the first one while none is hovered */
@@ -43,12 +46,11 @@
 .is-news-featured .wp-block-post-featured-image { position: relative; grid-row: 1; grid-column: 1; overflow: hidden; }
 .is-news-featured .wp-block-post-featured-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
 .is-news-featured .wp-block-post:hover .wp-block-post-featured-image img { transform: scale(1.03); }
-.is-news-featured .news-featured__text { grid-row: 1; grid-column: 2; padding: calc(20 * var(--u)) var(--margin) 0 0; }
+.is-news-featured .news-featured__text { grid-row: 1; grid-column: 2; padding: calc(20 * var(--u)) var(--margin) 0 var(--gutter); }
 
-/* Even rows: text on the left (from the page margin), image on the right */
-.is-news-featured .wp-block-post:nth-child(even) { grid-template-columns: 1fr calc(950 * var(--u)); }
+/* Even rows: text on the left (from 158), image on the right from the same 950 edge */
 .is-news-featured .wp-block-post:nth-child(even) .wp-block-post-featured-image { grid-column: 2; }
-.is-news-featured .wp-block-post:nth-child(even) .news-featured__text { grid-column: 1; padding: calc(20 * var(--u)) 0 0 var(--margin); }
+.is-news-featured .wp-block-post:nth-child(even) .news-featured__text { grid-column: 1; padding: calc(18 * var(--u)) var(--gutter) 0 calc(158 * var(--u)); }
 
 .is-news-featured .wp-block-post-title {
   max-width: calc(613 * var(--u)); margin: 0 0 calc(40 * var(--u)); font-weight: 400;

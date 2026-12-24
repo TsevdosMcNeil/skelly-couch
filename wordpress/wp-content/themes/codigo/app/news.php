@@ -267,3 +267,29 @@ add_filter('render_block_core/group', function (string $html, array $block) {
 
     return str_contains($html, 'wp-block-query-pagination') ? $html : '';
 }, 10, 2);
+
+/*
+|--------------------------------------------------------------------------
+| Page numbers without "?cst"
+|--------------------------------------------------------------------------
+| For a Query Loop with its own query, core adds an empty `cst` argument to every page-number link when you are not
+| on page 1, so the link to page 1 isn't empty (core.trac.wordpress.org/ticket/53868). It does nothing, but shows in
+| the address (/news/?cst). Taking it out leaves page 1's link as the page's address with its other arguments
+| (e.g. ?category=awards), which is what that link needs. Applies to every Query Pagination's numbers (on the site:
+| the News grid).
+*/
+add_filter('render_block_core/query-pagination-numbers', function (string $html) {
+    if (! str_contains($html, 'cst')) {
+        return $html;
+    }
+
+    $tags = new \WP_HTML_Tag_Processor($html);
+    while ($tags->next_tag('a')) {
+        $href = $tags->get_attribute('href');
+        if (is_string($href) && str_contains($href, 'cst')) {
+            $tags->set_attribute('href', remove_query_arg('cst', $href));
+        }
+    }
+
+    return $tags->get_updated_html();
+});
