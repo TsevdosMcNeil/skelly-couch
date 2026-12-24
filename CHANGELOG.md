@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.14.1] - 2026-12-24
+
+### Fixed
+- News grid: from page 2, "1" did nothing. WordPress writes page links relative to the page ("?cst"); with `cst`
+  taken out (0.14.0) page 1's link was empty, so it pointed at the page being viewed. It now links to the page's own
+  address (/news/), and keeps a filter when there is one (/news/?category=awards).
+
 ## [0.14.0] - 2026-12-24
 
 ### Fixed
