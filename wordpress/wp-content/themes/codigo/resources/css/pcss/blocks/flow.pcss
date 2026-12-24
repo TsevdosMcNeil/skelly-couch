@@ -4,6 +4,9 @@
  * Text blocks (Paragraph, Heading, List, Buttons, plain Table) sit in the right half of the grid, 460 wide at 1920.
  * An Image, Embed (YouTube, Vimeo…) or Video on its own: no alignment = right half (770) · Wide = between the page
  * margins (1560) · Full = edge to edge · Align center = centred, 1243 wide (Figma: Project Page Type B, staircase).
+ * Wide and Full are offered in the editor's Align menu because theme.json has settings.layout (contentSize and
+ * wideSize, both 100% so WordPress's own layout CSS changes nothing); without it the menu has only left / center /
+ * right, also inside Sections and Chapters, whose inner blocks follow the theme's layout.
  * Columns and Grids sit between the page margins with the 20px gutter; whatever is inside fills its column.
  *
  * The inner blocks are children of .flow > .acf-innerblocks-container (ACF adds it on the front end and in the

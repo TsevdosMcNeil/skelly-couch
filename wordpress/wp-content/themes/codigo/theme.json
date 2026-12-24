@@ -3,6 +3,10 @@
   "$schema": "https://schemas.wp.org/trunk/theme.json",
   "version": 3,
   "settings": {
+    "layout": {
+      "contentSize": "100%",
+      "wideSize": "100%"
+    },
     "background": {
       "backgroundImage": true
     },

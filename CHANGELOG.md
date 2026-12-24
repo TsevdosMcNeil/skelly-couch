@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.14.2] - 2026-12-24
+
+### Fixed
+- Editor: the Align menu offers "Wide width" and "Full width" again (for Images, Embeds, Videos and every block that
+  has them, also inside Sections and Chapters). It only listed left / center / right, so an image couldn't be set to
+  Full width (Rhodes House (Simplified): the courtyard photo under "+ Impact" was stuck on Wide, between the page
+  margins). The page's look doesn't change; WordPress shows "Max 100% wide" under "Wide width" in that menu.
+
 ## [0.14.1] - 2026-12-24
 
 ### Fixed
