@@ -13,6 +13,9 @@ itself: no token, no licence of its own.
 - `src/awards.php` the awards of those projects.
 - `src/team.php` fills the linked team members: role, About, photo, and their projects with their role on each.
 - `src/roles.php` S+C OpenAsset → Roles: which roles show on the website.
+- `src/drafts.php` S+C OpenAsset → New: creates the drafts of new projects and people, or links them by name.
+- `src/layout.php` puts OpenAsset's texts and photos in a new project's layout, by the names of its blocks.
+- `src/log.php` S+C OpenAsset → Log: what was changed, and when.
 - `src/photos.php` S+C OpenAsset → Photos: replaces photos used in pages by their newer version.
 - `src/report.php` S+C OpenAsset → Report, or `wp sc-openasset report`. It only reads.
 - `src/menu.php` our menu, and the warnings when the official plugin isn't active or connected.

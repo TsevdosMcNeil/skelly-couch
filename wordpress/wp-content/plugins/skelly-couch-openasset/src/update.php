@@ -213,7 +213,8 @@ function update_all(bool $write): array
 
 // After every sync (the OpenAsset plugin schedules this a few seconds after it ends)
 add_action('openasset_clear_sync_context', function (): void {
-    update_all(true);
+    $new = get_option(AUTOMATIC) ? create_drafts(creatable(true)) : [];
+    log_run(created_lines($new), update_all(true));
 }, 20);
 
 add_action('admin_post_sc_openasset_update', function (): void {
@@ -221,7 +222,9 @@ add_action('admin_post_sc_openasset_update', function (): void {
         wp_die('You can’t do this.', 403);
     }
     check_admin_referer('sc-openasset-update');
-    $lines = array_merge(...array_values(update_all(true)));
+    $done = update_all(true);
+    log_run($done);
+    $lines = array_merge(...array_values($done));
     $count = fn (string $do) => count(array_filter($lines, fn ($line) => $line['do'] === $do));
     wp_safe_redirect(admin_url('admin.php?page=sc-openasset&changed='.$count('change').'&waiting='.$count('wait')));
     exit;
@@ -230,7 +233,11 @@ add_action('admin_post_sc_openasset_update', function (): void {
 if (defined('WP_CLI') && WP_CLI) {
     \WP_CLI::add_command('sc-openasset update', function (array $args, array $options): void {
         $dry = isset($options['dry-run']);
-        foreach (update_all(! $dry) as $project => $lines) {
+        $done = update_all(! $dry);
+        if (! $dry) {
+            log_run($done);
+        }
+        foreach ($done as $project => $lines) {
             \WP_CLI::line("\n".plain(get_the_title($project))." (#{$project})");
             foreach ($lines ?: [['do' => '', 'text' => 'Up to date']] as $line) {
                 \WP_CLI::line(str_pad('  '.$line['do'], 10).$line['text']);

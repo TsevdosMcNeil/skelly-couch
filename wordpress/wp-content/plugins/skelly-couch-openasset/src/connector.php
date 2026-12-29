@@ -50,7 +50,7 @@ function records(string $type): array
         $data = get_post_meta($id, 'openasset_data', true);
         $records[(string) get_post_meta($id, 'openasset_id', true)] = [
             'post' => $id,
-            'name' => plain(get_the_title($id)),
+            'name' => text((string) get_post_field('post_title', $id)),
             'code' => is_array($data) ? (string) ($data['code'] ?? '') : '',
         ];
     }

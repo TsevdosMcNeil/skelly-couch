@@ -42,6 +42,7 @@ function record_value(string $type, int $record, array $names): ?string
 function text(string $html): string
 {
     $text = preg_replace('#<br\s*/?>|</(p|li|div)>#i', "\n", $html);
+    $text = preg_replace('/<(?![a-z\/!])/i', '&lt;', (string) $text);   // "<30% energy" isn't a tag
     $text = html_entity_decode(wp_strip_all_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     $lines = array_map(fn ($line) => trim((string) preg_replace('/[\h\x{00A0}]+/u', ' ', $line)), preg_split('/\R/u', $text) ?: []);
 

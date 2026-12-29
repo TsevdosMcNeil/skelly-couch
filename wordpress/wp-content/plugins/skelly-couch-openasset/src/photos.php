@@ -201,6 +201,7 @@ function other_shape(int $a, int $b): bool
 
 // After the update that follows a sync: the photos the sync wanted to delete and nobody uses any more
 add_action('openasset_clear_sync_context', function (): void {
+    $deleted = [];
     foreach (kept_photos() as $photo => $info) {
         $since = (int) get_post_meta($photo, UNUSED, true);
         if ($info['used']) {
@@ -208,8 +209,14 @@ add_action('openasset_clear_sync_context', function (): void {
         } elseif (! $since) {
             update_post_meta($photo, UNUSED, time());
         } elseif ($since < time() - UNUSED_DAYS * DAY_IN_SECONDS) {
-            wp_delete_attachment($photo, true);
+            $file = wp_basename((string) get_attached_file($photo));
+            if (wp_delete_attachment($photo, true)) {
+                $deleted[] = ['do' => 'change', 'text' => "Old photo deleted, nobody used it: {$file}"];
+            }
         }
+    }
+    if ($deleted) {
+        log_run([0 => $deleted]);
     }
 }, 30);
 
@@ -303,14 +310,21 @@ add_action('admin_post_sc_openasset_replace', function (): void {
 
     $chosen = absint($_POST['photo'] ?? 0);
     $done = 0;
-    $left = [];
+    $left = $replaced = [];
     foreach (kept_photos() as $photo => $info) {
         if (! $info['newer'] || ! $info['used'] || ($chosen && $chosen !== $photo)) {
             continue;
         }
         $problems = replace_photo($photo, $info['newer']);
+        $file = fn (int $photo) => wp_basename((string) get_attached_file($photo));
+        foreach (array_diff($info['used'], photo_usage($photo)) as $post) {
+            $replaced[$post][] = ['do' => 'change', 'text' => "Photo replaced: {$file($photo)} → {$file($info['newer'])}"];
+        }
         $left = [...$left, ...$problems];
         $done += $problems ? 0 : 1;
+    }
+    if ($replaced) {
+        log_run($replaced);
     }
     set_transient('sc_openasset_replaced_'.get_current_user_id(), ['done' => $done, 'left' => array_values(array_unique($left))], 300);
     wp_safe_redirect(admin_url('admin.php?page=sc-openasset-photos'));

@@ -203,12 +203,12 @@ function link_lines(string $type, callable $line): array
         $title = plain(get_the_title($post));
         $same = array_filter($new, fn ($record) => simple($record['name']) === simple($title));
         $lines[] = $same
-            ? $line("“{$title}” isn’t linked, and OpenAsset has one with the same name: link it in its editor", true, $post->ID)
+            ? $line("“{$title}” isn’t linked, and OpenAsset has one with the same name: link it in S+C OpenAsset → New", true, $post->ID)
             : $line("“{$title}” isn’t linked", false, $post->ID);
         $new = array_diff_key($new, $same);
     }
     foreach ($new as $record) {
-        $lines[] = $line('New in OpenAsset: '.trim("{$record['code']} {$record['name']}"));
+        $lines[] = $line('New in OpenAsset: '.trim("{$record['code']} {$record['name']}").' (S+C OpenAsset → New)');
     }
 
     return $lines;

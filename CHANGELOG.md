@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.15.5] - 2026-12-29
+
+### Added
+- S+C OpenAsset → New: projects and people in OpenAsset without a page. "Create draft" makes it, linked and filled; a new
+  project gets the "Project layout" with OpenAsset's texts, quotes and photos in place. Pages with the same name are
+  linked instead. Drafts can also be created after each sync (off at first).
+- S+C OpenAsset → Log: what was changed on the website with OpenAsset's data, and when.
+
 ## [0.15.4] - 2026-12-29
 
 ### Added
