@@ -3,7 +3,7 @@ A clean slate Wordpress application for Skelly & Couch.
 Based in [sage](https://github.com/roots/sage?tab=readme-ov-file)
 
 
-[![version](https://img.shields.io/badge/version-0.15.0-yellow.svg)](https://semver.org)
+[![version](https://img.shields.io/badge/version-0.15.2-yellow.svg)](https://semver.org)
 
 
 ## Live version
@@ -141,6 +141,16 @@ If you're using **Apache**, add this to your virtual host configuration or `.hta
 **NOTE:** You can find more information about deploying a SAGE theme here
 
 [Deployment](https://roots.io/sage/docs/deployment/)
+
+---
+
+
+## Open Asset
+
+* [Official plugin: OpenAsset](https://wordpress.org/plugins/openasset/)
+
+* [Custom plugin: Skelly + Couch – OpenAsset](wordpress/wp-content/plugins/skelly-couch-openasset/README.md) It makes use of the data that the OpenAsset plugin downloads regarding the projects and team for this site. The official plugin is required to connect to the OpenAsset API.
+
 
 
 ---

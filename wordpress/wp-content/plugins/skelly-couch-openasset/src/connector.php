@@ -12,6 +12,28 @@ function connector_active(): bool
     return defined('OPENASSET_VERSION');
 }
 
+/** Is it installed, active or not? */
+function connector_installed(): bool
+{
+    return file_exists(WP_PLUGIN_DIR.'/openasset/openasset.php');
+}
+
+// Without it nothing arrives: said where projects, team and plugins are managed, to those who can activate plugins
+add_action('admin_notices', function (): void {
+    $screen = get_current_screen();
+    $here = ['dashboard', 'plugins', 'edit-project', 'edit-member', 'tools_page_sc-openasset', 'tools_page_sc-openasset-sectors'];
+    if (connector_active() || ! $screen || ! in_array($screen->id, $here, true) || ! current_user_can('activate_plugins')) {
+        return;
+    }
+    printf(
+        '<div class="notice notice-warning"><p><strong>Skelly + Couch – OpenAsset:</strong> the official OpenAsset plugin %s, so projects and team members aren’t being updated from OpenAsset. %s</p></div>',
+        connector_installed() ? 'isn’t active' : 'isn’t installed',
+        $screen->id === 'plugins'
+            ? (connector_installed() ? 'Activate “OpenAsset” in this list.' : 'Install and activate “OpenAsset”.')
+            : '<a href="'.esc_url(admin_url('plugins.php')).'">Go to Plugins</a>',
+    );
+});
+
 /** Its settings: a value from "General Settings" or "Data Options". */
 function connector_setting(string $group, string $key): mixed
 {

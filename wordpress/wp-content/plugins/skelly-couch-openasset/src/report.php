@@ -1,14 +1,15 @@
 <?php
 
 /**
- * The report: what the sync will find and what needs a person. It only reads.
+ * The report: what the sync found, what the next update will change and what needs a person. It only reads; its "Update
+ * now" button runs the update (update.php).
  * Tools → OpenAsset report, or `wp sc-openasset report`.
  */
 
 namespace SkellyCouch\OpenAsset;
 
 /**
- * The OpenAsset fields the website will use: what it is for => the field's name in OpenAsset (or names, the first found).
+ * The OpenAsset fields the website uses: what it is for => the field's name in OpenAsset (or names, the first found).
  * They are looked up by name, because the ids differ in each OpenAsset account.
  */
 const FIELDS = [
@@ -39,11 +40,10 @@ function openasset_field(string $type, array $names): ?array
 {
     $data = get_option('openasset_data');
     $fields = is_array($data) ? ($data['fields'][$type === 'member' ? 'employee' : 'project'] ?? []) : [];
-    $simple = fn (string $name) => preg_replace('/[^a-z0-9]+/', '', strtolower($name));
 
     foreach ($names as $name) {
         foreach ((array) $fields as $field) {
-            if (is_array($field) && $simple((string) ($field['name'] ?? '')) === $simple($name)) {
+            if (is_array($field) && simple((string) ($field['name'] ?? '')) === simple($name)) {
                 return $field;
             }
         }
@@ -71,6 +71,8 @@ function report(): array
     foreach (['project' => 'Projects', 'member' => 'Team'] as $type => $title) {
         $sections[] = ['title' => $title, 'lines' => link_lines($type, $line)];
     }
+
+    $sections[] = ['title' => 'Next update', 'lines' => update_lines($line)];
 
     foreach (['project' => 'Project fields', 'member' => 'Team fields'] as $type => $title) {
         if (! records($type)) {
@@ -126,6 +128,19 @@ function settings_lines(): array
     return $lines;
 }
 
+function update_lines(callable $line): array
+{
+    $lines = [];
+    foreach (update_all(false) as $project => $changes) {
+        $title = plain(get_the_title($project));
+        foreach ($changes as $change) {
+            $lines[] = $line("{$title} – {$change['text']}", $change['do'] === 'check', $project);
+        }
+    }
+
+    return $lines ?: [$line(linked_projects() ? 'Nothing to change: the linked projects are up to date' : 'No linked projects')];
+}
+
 function kept_lines(callable $line): array
 {
     $lines = [];
@@ -170,11 +185,10 @@ function link_lines(string $type, callable $line): array
         }
     }
 
-    $simple = fn (string $name) => preg_replace('/[^a-z0-9]+/', '', strtolower(remove_accents($name)));
     $new = array_diff_key($records, $linked);
     foreach ($free as $post) {
         $title = plain(get_the_title($post));
-        $same = array_filter($new, fn ($record) => $simple($record['name']) === $simple($title));
+        $same = array_filter($new, fn ($record) => simple($record['name']) === simple($title));
         $lines[] = $same
             ? $line("“{$title}” isn’t linked, and OpenAsset has one with the same name: link it in its editor", true, $post->ID)
             : $line("“{$title}” isn’t linked", false, $post->ID);
@@ -193,7 +207,18 @@ add_action('admin_menu', function (): void {
 
 function report_page(): void
 {
-    echo '<div class="wrap"><h1>OpenAsset report</h1><p>This page only reads: it changes nothing here or in OpenAsset.</p>';
+    echo '<div class="wrap"><h1>OpenAsset report</h1>';
+    if (isset($_GET['changed'])) {
+        $waiting = absint($_GET['waiting'] ?? 0);
+        printf('<div class="notice notice-success is-dismissible"><p>%d changes made.%s</p></div>', absint($_GET['changed']), $waiting ? " {$waiting} projects are open in the editor and will be updated next time." : '');
+    }
+    echo '<p>Opening this page changes nothing. The projects are updated after every sync; “Update now” does it with what OpenAsset sent last. Nothing is ever changed in OpenAsset.</p>';
+    if (linked_projects() && connector_active()) {
+        echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="sc_openasset_update">';
+        wp_nonce_field('sc-openasset-update');
+        submit_button('Update now', 'primary', 'submit', false);
+        echo '</form>';
+    }
     foreach (report() as $section) {
         echo '<h2>'.esc_html($section['title']).'</h2><ul style="list-style:disc;padding-left:20px">';
         foreach ($section['lines'] as $line) {

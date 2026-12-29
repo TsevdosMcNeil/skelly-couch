@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.15.2] - 2026-12-29
+
+### Added
+- OpenAsset: linked projects are filled after every sync with their Subtitle, Architect, Client, Completion Date, Value,
+  Area, Location, Sectors, Collaborator and Awards. A field changed by an editor is left alone.
+- Tools → OpenAsset sectors: which sector of the website each OpenAsset keyword is.
+- OpenAsset report: what the next update will change, and "Update now". Also `wp sc-openasset update [--dry-run]`.
+- A warning in the CMS when our plugin is active and the official OpenAsset plugin isn't.
+
 ## [0.15.1] - 2026-12-29
 
 ### Added

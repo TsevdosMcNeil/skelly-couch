@@ -56,6 +56,9 @@ function link_box(\WP_Post $post): void
         printf('<option value="%s"%s%s>%s</option>', esc_attr($id), selected($id, $current, false), $other ? ' disabled' : '', esc_html($label));
     }
     echo '</select>';
+    if ($post->post_type === 'project') {
+        echo '<p class="description">The next update fills Subtitle, Project details, Sectors and Awards from OpenAsset. The first time it replaces what is there; after that, what you change here stays.</p>';
+    }
 }
 
 add_action('save_post', function (int $id, \WP_Post $post): void {
@@ -70,6 +73,9 @@ add_action('save_post', function (int $id, \WP_Post $post): void {
     }
 
     $record = preg_replace('/\D/', '', (string) wp_unslash($_POST['sc_openasset_id']));
+    if ($record !== (string) get_post_meta($id, LINK, true)) {
+        delete_post_meta($id, LAST);   // another record: its values are all new
+    }
     if ($record === '') {
         delete_post_meta($id, LINK);
     } elseif (! linked_post($post->post_type, $record, $id)) {
