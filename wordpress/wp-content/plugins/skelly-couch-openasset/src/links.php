@@ -57,7 +57,7 @@ function link_box(\WP_Post $post): void
     }
     echo '</select>';
     if ($post->post_type === 'project') {
-        echo '<p class="description">The next update fills Subtitle, Project details, Sectors and Awards from OpenAsset. The first time it replaces what is there; after that, what you change here stays.</p>';
+        echo '<p class="description">The next update fills Subtitle, Project details, Featured image, Sectors and Awards from OpenAsset. The first time it replaces what is there; after that, what you change here stays.</p>';
     }
 }
 

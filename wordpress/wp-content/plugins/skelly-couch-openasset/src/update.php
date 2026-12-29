@@ -1,13 +1,14 @@
 <?php
 
 /**
- * Fills the linked projects with OpenAsset's data: details, sectors and collaborator (awards: awards.php).
+ * Fills the linked projects with OpenAsset's data: details, featured image, sectors and collaborator (awards:
+ * awards.php).
  *
  * OpenAsset's data goes first; then editors may change it here. So the last value received is remembered: a field follows
  * OpenAsset while it still holds that value, and one changed or emptied by an editor is left alone. Typing OpenAsset's
  * value again makes it follow again. The first update after linking a project replaces what was there.
  *
- * It runs after every sync, from Tools → OpenAsset report ("Update now") and with `wp sc-openasset update [--dry-run]`.
+ * It runs after every sync, from S+C OpenAsset → Report ("Update now") and with `wp sc-openasset update [--dry-run]`.
  */
 
 namespace SkellyCouch\OpenAsset;
@@ -80,6 +81,21 @@ function update_project(int $project, bool $write): array
         $last[$key] = $do === 'kept' ? $last[$key] : $incoming;
     }
 
+    // Featured image = the project's hero image in OpenAsset. None received = nothing happens (a download can fail)
+    $incoming = (int) get_post_meta($record['post'], '_thumbnail_id', true);
+    if ($incoming && is_openasset_photo($incoming)) {
+        $current = (int) get_post_meta($project, '_thumbnail_id', true);
+        // An older copy of the same OpenAsset photo follows too
+        $follows = $current && get_post_meta($current, 'openasset_file_id', true) === get_post_meta($incoming, 'openasset_file_id', true);
+        $do = $current !== $incoming && $follows ? 'change' : decide($current, $incoming, $last['photo'] ?? null);
+        $file = fn (int $photo) => $photo ? wp_basename((string) get_attached_file($photo)) : '';
+        $lines = [...$lines, ...change_line($do, 'Featured image', $file($current), $file($incoming))];
+        if ($write && $do === 'change') {
+            update_post_meta($project, '_thumbnail_id', (string) $incoming);
+        }
+        $last['photo'] = $do === 'kept' ? $last['photo'] : $incoming;
+    }
+
     $sectors = record_sectors($record['post']);
     if ($sectors) {
         $current = project_terms($project, 'sector');
@@ -95,7 +111,7 @@ function update_project(int $project, bool $write): array
             $last['sector'] = $sectors['terms'];
         }
         foreach ($sectors['undecided'] as $name) {
-            $lines[] = ['do' => 'check', 'text' => "Sector “{$name}”: choose its sector in Tools → OpenAsset sectors"];
+            $lines[] = ['do' => 'check', 'text' => "Sector “{$name}”: choose its sector in S+C OpenAsset → Sectors"];
         }
     }
 
@@ -192,7 +208,7 @@ add_action('admin_post_sc_openasset_update', function (): void {
     check_admin_referer('sc-openasset-update');
     $lines = array_merge(...array_values(update_all(true)));
     $count = fn (string $do) => count(array_filter($lines, fn ($line) => $line['do'] === $do));
-    wp_safe_redirect(admin_url('tools.php?page=sc-openasset&changed='.$count('change').'&waiting='.$count('wait')));
+    wp_safe_redirect(admin_url('admin.php?page=sc-openasset&changed='.$count('change').'&waiting='.$count('wait')));
     exit;
 });
 

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Which sector of the website each OpenAsset "Sector" keyword is. Tools → OpenAsset sectors.
+ * Which sector of the website each OpenAsset "Sector" keyword is. S+C OpenAsset → Sectors.
  *
  * OpenAsset has over 200 keywords there and mixes sectors, building codes ("D71 Education Facilities") and listings. The
  * table starts with the rules below; what is chosen on the page wins, and is kept by the keyword's id, so renaming it in
@@ -145,10 +145,6 @@ function sector_name(int $id): string
     return ($term->parent ? sector_name($term->parent).' › ' : '').html_entity_decode($term->name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 }
 
-add_action('admin_menu', function (): void {
-    add_management_page('OpenAsset sectors', 'OpenAsset sectors', 'manage_categories', 'sc-openasset-sectors', __NAMESPACE__.'\\sectors_page');
-});
-
 function sectors_page(): void
 {
     $keywords = sector_keywords();
@@ -209,6 +205,6 @@ add_action('admin_post_sc_openasset_sectors', function (): void {
         $table[(string) absint($id)] = ctype_digit($choice) ? (int) $choice : ($choice === 'ignore' ? 'ignore' : '');
     }
     update_option(SECTOR_TABLE, $table, false);
-    wp_safe_redirect(admin_url('tools.php?page=sc-openasset-sectors&saved=1'));
+    wp_safe_redirect(admin_url('admin.php?page=sc-openasset-sectors&saved=1'));
     exit;
 });

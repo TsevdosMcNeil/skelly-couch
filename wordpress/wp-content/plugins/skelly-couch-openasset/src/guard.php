@@ -52,7 +52,7 @@ function deleted_by_a_person(int $photo): bool
 
 /**
  * The photos kept against a sync. With `used` empty, nobody uses them any more: the sync won't come back for them, so
- * they can be deleted by hand.
+ * photos.php deletes them after a while.
  *
  * @return array<int, array{since: int, used: int[], newer: int}>  by photo; `newer` = the photo that replaces it (0 = none)
  */

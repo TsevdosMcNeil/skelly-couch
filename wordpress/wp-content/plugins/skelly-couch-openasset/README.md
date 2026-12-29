@@ -8,10 +8,12 @@ itself: no token, no licence of its own.
 - `src/guard.php` stops a sync from deleting a photo in use.
 - `src/links.php` the "OpenAsset" box in the project and team editors.
 - `src/values.php` reads OpenAsset's fields and writes them as the website shows them (£23m, 5,300 m² GIA).
-- `src/sectors.php` Tools → OpenAsset sectors: which sector each OpenAsset keyword is.
+- `src/sectors.php` S+C OpenAsset → Sectors: which sector each OpenAsset keyword is.
 - `src/update.php` fills the linked projects after every sync, or with `wp sc-openasset update [--dry-run]`.
 - `src/awards.php` the awards of those projects.
-- `src/report.php` Tools → OpenAsset report, or `wp sc-openasset report`. It only reads.
+- `src/photos.php` S+C OpenAsset → Photos: replaces photos used in pages by their newer version.
+- `src/report.php` S+C OpenAsset → Report, or `wp sc-openasset report`. It only reads.
+- `src/menu.php` our menu, and the warnings when the official plugin isn't active or connected.
 
 A field follows OpenAsset until an editor changes it here; typing OpenAsset's value again makes it follow again.
 

@@ -3,7 +3,7 @@
 /**
  * The report: what the sync found, what the next update will change and what needs a person. It only reads; its "Update
  * now" button runs the update (update.php).
- * Tools → OpenAsset report, or `wp sc-openasset report`.
+ * S+C OpenAsset → Report, or `wp sc-openasset report`.
  */
 
 namespace SkellyCouch\OpenAsset;
@@ -106,6 +106,11 @@ function settings_lines(): array
         ? ["Last sync: {$last->sync_started} UTC, {$last->status}, {$last->errors_count} errors", $last->status !== 'completed']
         : ['No sync yet'];
 
+    if (! connector_ready()) {
+        $lines[] = ['Its setup isn’t finished: it needs the OpenAsset licence', true];
+
+        return $lines;
+    }
     if (connector_setting('general-settings', 'project-show') !== 'yes') {
         $lines[] = ['Projects aren’t being synced', true];
 
@@ -146,7 +151,7 @@ function kept_lines(callable $line): array
     $lines = [];
     foreach (kept_photos() as $photo => $info) {
         if (! $info['used']) {
-            $lines[] = $line(sprintf('%s (#%d) isn’t used any more: it can be deleted from the Media Library', wp_basename((string) get_attached_file($photo)), $photo), false, $photo);
+            $lines[] = $line(sprintf('%s (#%d) isn’t used any more: it will be deleted '.UNUSED_DAYS.' days after the first sync that finds it unused', wp_basename((string) get_attached_file($photo)), $photo), false, $photo);
 
             continue;
         }
@@ -156,7 +161,7 @@ function kept_lines(callable $line): array
             wp_basename((string) get_attached_file($photo)),
             $photo,
             implode(', ', $where),
-            $info['newer'] ? "OpenAsset has a newer version (#{$info['newer']})" : 'OpenAsset didn’t send it in the last sync (withdrawn, or the sync failed)',
+            $info['newer'] ? "OpenAsset has a newer version (#{$info['newer']}): S+C OpenAsset → Photos" : 'OpenAsset didn’t send it in the last sync (withdrawn, or the sync failed)',
         ), true, $photo);
     }
 
@@ -200,10 +205,6 @@ function link_lines(string $type, callable $line): array
 
     return $lines;
 }
-
-add_action('admin_menu', function (): void {
-    add_management_page('OpenAsset report', 'OpenAsset report', 'edit_others_posts', 'sc-openasset', __NAMESPACE__.'\\report_page');
-});
 
 function report_page(): void
 {

@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.15.3] - 2026-12-29
+
+### Added
+- OpenAsset: the featured image of linked projects follows OpenAsset's hero image, unless an editor changes it.
+- S+C OpenAsset → Photos: photos used in pages that have a newer version in OpenAsset, with Replace and Replace all; and
+  those OpenAsset no longer sends.
+- A warning in the CMS when the official OpenAsset plugin is active but its setup isn't finished.
+
+### Changed
+- Our OpenAsset pages (Report, Photos, Sectors) are in their own menu, S+C OpenAsset (were in Tools).
+- Photos kept from a sync that nobody uses are deleted after 30 days.
+
 ## [0.15.2] - 2026-12-29
 
 ### Added

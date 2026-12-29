@@ -97,8 +97,9 @@ function block_uses_photo(array $block, int $photo): bool
 
 /**
  * A block's settings, at any depth. Core blocks keep photos under a name ending in "id" or "ids"; ACF blocks keep them in
- * `data` under the field's name, so there any field counts. Posts and photos share one numbering in WordPress: another
- * post's id is never mistaken for this photo.
+ * `data` under the field's name, so there any field counts, unless ACF says it isn't a photo (a year can be the same
+ * number). Posts and photos share one numbering in WordPress: another post's id is never mistaken for this photo, but a
+ * query's, a category's or a user's can be.
  */
 function settings_use_photo(array $settings, int $photo, bool $anyField): bool
 {
@@ -108,10 +109,19 @@ function settings_use_photo(array $settings, int $photo, bool $anyField): bool
             if (($list && in_array($photo, array_map('intval', array_filter($value, 'is_numeric')), true)) || settings_use_photo($value, $photo, $anyField)) {
                 return true;
             }
-        } elseif (is_numeric($value) && (int) $value === $photo && ($anyField || preg_match('/id$/i', (string) $key))) {
+        } elseif (is_numeric($value) && (int) $value === $photo && ($anyField ? may_be_photo($settings, (string) $key) : preg_match('/(?<!query|term|category|tag|author|user)id$/i', (string) $key))) {
             return true;
         }
     }
 
     return false;
+}
+
+/** An ACF block's field: a photo, or one ACF doesn't know? */
+function may_be_photo(array $data, string $key): bool
+{
+    $reference = $data["_{$key}"] ?? null;
+    $field = is_string($reference) && function_exists('acf_get_field') ? acf_get_field($reference) : null;
+
+    return ! $field || in_array($field['type'] ?? '', ['image', 'file', 'gallery'], true);
 }
