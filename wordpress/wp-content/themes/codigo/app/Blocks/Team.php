@@ -11,6 +11,7 @@ use Log1x\AcfComposer\Builder;
  * (menu order). Name at 338, role at 970, Large Body, rows 10 apart; the first row is active (black), the others
  * faded; the hovered or focused row becomes active and stays, and a drawn "+" fades in before its role while the
  * role slides right 36 (components/team.js, pcss/blocks/team.pcss).
+ * (0.15.4) The role is the person's on this project (one or more, `App\project_team()`), else their job title.
  * Each row links to the member in the Practice page's People grid (`App\people_url()`:
  * /practice/?member=<slug>#people, which opens that member). The heading links to /practice/#people by default.
  * Its own coloured band like Awards (Color panel: background default plaster, text default black on light / white
@@ -94,32 +95,8 @@ class Team extends Block
                 'url' => is_array($link) && ! empty($link['url']) ? $link['url'] : \App\people_url(),
                 'target' => is_array($link) ? ($link['target'] ?? '') : '',
             ],
-            'members' => $post_id ? $this->members($post_id) : [],
+            'members' => $post_id ? \App\project_team($post_id) : [],
         ];
-    }
-
-    /**
-     * The members whose "Key projects" include this project: name, role and their link on the Practice page.
-     */
-    private function members(int $project): array
-    {
-        $members = get_posts([
-            'post_type' => 'member',
-            'post_status' => 'publish',
-            'numberposts' => -1,
-            // "Key projects" is an ACF relationship: a serialized list of ids as strings
-            'meta_query' => [['key' => 'key_projects', 'value' => '"'.$project.'"', 'compare' => 'LIKE']],
-            'orderby' => ['menu_order' => 'ASC', 'title' => 'ASC'],
-            // Our order exactly (the ordering plugin only sets menu_order, which is used here)
-            'suppress_filters' => true,
-        ]);
-
-        return array_map(fn ($member) => [
-            // get_the_title() returns HTML (& → &#038;); decode it, Blade escapes it again
-            'name' => html_entity_decode(get_the_title($member), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-            'role' => (string) get_post_meta($member->ID, 'role', true),
-            'url' => \App\people_url($member->post_name),
-        ], $members);
     }
 
     public function fields(): array

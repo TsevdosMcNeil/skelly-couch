@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.15.4] - 2026-12-29
+
+### Added
+- OpenAsset: linked team members are filled after every sync with their role, About text, photo and projects, with their
+  role on each project.
+- S+C OpenAsset → Roles: which roles show on the website. All of them at first.
+
+### Changed
+- Team members' "Key projects" is a row per project: project, role or roles on it, and "Show in the person's panel". The
+  projects already chosen are kept.
+- The Team block shows each person's role on the project, or their job title when they have none.
+
 ## [0.15.3] - 2026-12-29
 
 ### Added

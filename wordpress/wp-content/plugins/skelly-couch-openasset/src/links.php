@@ -56,9 +56,10 @@ function link_box(\WP_Post $post): void
         printf('<option value="%s"%s%s>%s</option>', esc_attr($id), selected($id, $current, false), $other ? ' disabled' : '', esc_html($label));
     }
     echo '</select>';
-    if ($post->post_type === 'project') {
-        echo '<p class="description">The next update fills Subtitle, Project details, Featured image, Sectors and Awards from OpenAsset. The first time it replaces what is there; after that, what you change here stays.</p>';
-    }
+    printf(
+        '<p class="description">The next update fills %s from OpenAsset. The first time it replaces what is there; after that, what you change here stays.</p>',
+        $post->post_type === 'member' ? 'Role, About, photo and Key projects' : 'Subtitle, Project details, Featured image, Sectors and Awards',
+    );
 }
 
 add_action('save_post', function (int $id, \WP_Post $post): void {

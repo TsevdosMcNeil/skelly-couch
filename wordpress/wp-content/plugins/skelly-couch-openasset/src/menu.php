@@ -11,6 +11,7 @@ add_action('admin_menu', function (): void {
     add_submenu_page('sc-openasset', 'OpenAsset report', 'Report', 'edit_others_posts', 'sc-openasset', __NAMESPACE__.'\\report_page');
     add_submenu_page('sc-openasset', 'OpenAsset photos', 'Photos', 'edit_others_posts', 'sc-openasset-photos', __NAMESPACE__.'\\photos_page');
     add_submenu_page('sc-openasset', 'OpenAsset sectors', 'Sectors', 'manage_categories', 'sc-openasset-sectors', __NAMESPACE__.'\\sectors_page');
+    add_submenu_page('sc-openasset', 'OpenAsset roles', 'Roles', 'edit_others_posts', 'sc-openasset-roles', __NAMESPACE__.'\\roles_page');
 });
 
 // Shown where projects, team and plugins are managed

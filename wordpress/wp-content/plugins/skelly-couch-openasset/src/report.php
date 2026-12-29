@@ -126,6 +126,14 @@ function settings_lines(): array
     if ((string) connector_setting('general-settings', 'image-size-sync') !== '3000') {
         $lines[] = ['Photos of 2000 px: choose 3000, the hero is as wide as the screen', true];
     }
+    if (connector_setting('general-settings', 'employee-show') !== 'yes') {
+        $lines[] = ['People aren’t being synced', true];
+    }
+    if (connector_setting('general-settings', 'role-show') !== 'yes') {
+        $lines[] = ['Roles aren’t being synced: projects get no team from OpenAsset', true];
+    } elseif ((int) connector_setting('data-options', 'number-of-roles') < 20) {
+        $lines[] = ['“Maximum Roles” is under 20: choose 20, or people may be missing from projects', true];
+    }
     if (defined('OPENASSET_ENCRYPTION_KEY') && OPENASSET_ENCRYPTION_KEY === 'OPENASSET-Encryption-2024') {
         $lines[] = ['The token is encrypted with the plugin’s public key: define OPENASSET_ENCRYPTION_KEY on this server', true];
     }
@@ -143,7 +151,7 @@ function update_lines(callable $line): array
         }
     }
 
-    return $lines ?: [$line(linked_projects() ? 'Nothing to change: the linked projects are up to date' : 'No linked projects')];
+    return $lines ?: [$line(linked_posts('project') || linked_posts('member') ? 'Nothing to change: what is linked is up to date' : 'Nothing is linked')];
 }
 
 function kept_lines(callable $line): array
@@ -211,10 +219,10 @@ function report_page(): void
     echo '<div class="wrap"><h1>OpenAsset report</h1>';
     if (isset($_GET['changed'])) {
         $waiting = absint($_GET['waiting'] ?? 0);
-        printf('<div class="notice notice-success is-dismissible"><p>%d changes made.%s</p></div>', absint($_GET['changed']), $waiting ? " {$waiting} projects are open in the editor and will be updated next time." : '');
+        printf('<div class="notice notice-success is-dismissible"><p>%d changes made.%s</p></div>', absint($_GET['changed']), $waiting ? " {$waiting} open in the editor will be updated next time." : '');
     }
-    echo '<p>Opening this page changes nothing. The projects are updated after every sync; “Update now” does it with what OpenAsset sent last. Nothing is ever changed in OpenAsset.</p>';
-    if (linked_projects() && connector_active()) {
+    echo '<p>Opening this page changes nothing. Linked projects and team members are updated after every sync; “Update now” does it with what OpenAsset sent last. Nothing is ever changed in OpenAsset.</p>';
+    if (connector_active() && (linked_posts('project') || linked_posts('member'))) {
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="sc_openasset_update">';
         wp_nonce_field('sc-openasset-update');
         submit_button('Update now', 'primary', 'submit', false);

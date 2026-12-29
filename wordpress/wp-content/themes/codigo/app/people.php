@@ -11,6 +11,7 @@
  *   (0.10.6) Members have no pages of their own (post type not public, no rewrite rules, no query var: app/post-types.php);
  *   the old /people/<slug>/ rules are removed once (option `sc_people_rewrite`).
  * - `people_members()`: every published member for the grid, in the order dragged in the Team list.
+ * - `member_projects($id)` (0.15.4): a member's projects with their roles; `project_team($id)`: a project's people.
  */
 
 namespace App;
@@ -55,14 +56,67 @@ add_action('init', function (): void {
 }, 99);
 
 /**
- * Every published member for the People grid: slug, name, role, photo (featured image, square crop by CSS), About
- * (the editor content, rendered), key projects (name + link, published ones) and "Leave a gap before" (`gap_before`).
+ * A member's "Key projects" (app/Fields/MemberProjects.php): project, roles on it, and whether it shows in their panel.
+ * Members not saved since 0.15.4 have the old list of projects: no roles, all in the panel.
  *
- * @return array<int, array{id: int, slug: string, name: string, role: string, photo: int, about: string, projects: array<int, array{name: string, url: string}>, gap: bool}>
+ * @return array<int, array{project: int, roles: string[], panel: bool}>
  */
-function people_members(): array
+function member_projects(int $member): array
 {
-    $members = get_posts([
+    if (! metadata_exists('post', $member, 'project_roles')) {
+        $old = array_filter(array_map('intval', (array) get_post_meta($member, 'key_projects', true)));
+
+        return array_values(array_map(fn ($id) => ['project' => $id, 'roles' => [], 'panel' => true], $old));
+    }
+
+    $rows = [];
+    for ($i = 0, $count = (int) get_post_meta($member, 'project_roles', true); $i < $count; $i++) {
+        $value = fn (string $field) => get_post_meta($member, "project_roles_{$i}_{$field}", true);
+        if ((int) $value('project')) {
+            $rows[] = [
+                'project' => (int) $value('project'),
+                'roles' => array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $value('roles')) ?: []))),
+                'panel' => (bool) $value('panel'),
+            ];
+        }
+    }
+
+    return $rows;
+}
+
+/**
+ * The published members who worked on a project, in the Team list's dragged order: name, role on the project (their job
+ * title when they have none) and their link on the Practice page.
+ *
+ * @return array<int, array{name: string, role: string, url: string}>
+ */
+function project_team(int $project): array
+{
+    $team = [];
+    foreach (people_posts() as $member) {
+        foreach (member_projects($member->ID) as $row) {
+            if ($row['project'] !== $project) {
+                continue;
+            }
+            // Which roles show is chosen in S+C OpenAsset → Roles (our OpenAsset plugin)
+            $roles = (array) apply_filters('sc/project_roles', $row['roles'], $project, $member->ID);
+            $team[] = [
+                // get_the_title() returns HTML (& → &#038;); decode it, Blade escapes it again
+                'name' => html_entity_decode(get_the_title($member), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'role' => implode(', ', $roles) ?: (string) get_post_meta($member->ID, 'role', true),
+                'url' => people_url($member->post_name),
+            ];
+            break;
+        }
+    }
+
+    return $team;
+}
+
+/** @return \WP_Post[] the published members, in the order dragged in the Team list */
+function people_posts(): array
+{
+    return get_posts([
         'post_type' => 'member',
         'post_status' => 'publish',
         'numberposts' => -1,
@@ -70,14 +124,36 @@ function people_members(): array
         // the order dragged in the Team list exactly (the ordering plugin only sets menu_order)
         'suppress_filters' => true,
     ]);
+}
 
+// The editor shows the old list of projects as rows until the member is saved
+add_filter('acf/load_value/key=field_member_projects_project_roles', function ($value, $post_id) {
+    if (! is_numeric($post_id) || metadata_exists('post', (int) $post_id, 'project_roles')) {
+        return $value;
+    }
+
+    return array_map(fn ($row) => [
+        'field_member_projects_project_roles_project' => $row['project'],
+        'field_member_projects_project_roles_roles' => '',
+        'field_member_projects_project_roles_panel' => 1,
+    ], member_projects((int) $post_id)) ?: $value;
+}, 10, 2);
+
+/**
+ * Every published member for the People grid: slug, name, role, photo (featured image, square crop by CSS), About
+ * (the editor content, rendered), key projects (name + link; published and ticked for the panel) and "Leave a gap before" (`gap_before`).
+ *
+ * @return array<int, array{id: int, slug: string, name: string, role: string, photo: int, about: string, projects: array<int, array{name: string, url: string}>, gap: bool}>
+ */
+function people_members(): array
+{
     return array_map(function (\WP_Post $member): array {
         $projects = [];
-        foreach ((array) get_post_meta($member->ID, 'key_projects', true) as $id) {
-            if ($id && get_post_status((int) $id) === 'publish') {
+        foreach (member_projects($member->ID) as ['project' => $id, 'panel' => $panel]) {
+            if ($panel && get_post_status($id) === 'publish') {
                 $projects[] = [
-                    'name' => html_entity_decode(get_the_title((int) $id), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-                    'url' => (string) get_permalink((int) $id),
+                    'name' => html_entity_decode(get_the_title($id), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    'url' => (string) get_permalink($id),
                 ];
             }
         }
@@ -94,7 +170,7 @@ function people_members(): array
             'projects' => $projects,
             'gap' => (bool) get_post_meta($member->ID, 'gap_before', true),
         ];
-    }, $members);
+    }, people_posts());
 }
 
 /*

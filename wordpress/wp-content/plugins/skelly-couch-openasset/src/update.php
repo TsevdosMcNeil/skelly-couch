@@ -2,7 +2,7 @@
 
 /**
  * Fills the linked projects with OpenAsset's data: details, featured image, sectors and collaborator (awards:
- * awards.php).
+ * awards.php; team members: team.php).
  *
  * OpenAsset's data goes first; then editors may change it here. So the last value received is remembered: a field follows
  * OpenAsset while it still holds that value, and one changed or emptied by an editor is left alone. Typing OpenAsset's
@@ -13,7 +13,7 @@
 
 namespace SkellyCouch\OpenAsset;
 
-/** On a project or award: the last values received */
+/** On a project, award or team member: the last values received */
 const LAST = '_sc_openasset_values';
 
 /** Post meta => [its name in FIELDS, its ACF field key, how to write it] */
@@ -81,20 +81,7 @@ function update_project(int $project, bool $write): array
         $last[$key] = $do === 'kept' ? $last[$key] : $incoming;
     }
 
-    // Featured image = the project's hero image in OpenAsset. None received = nothing happens (a download can fail)
-    $incoming = (int) get_post_meta($record['post'], '_thumbnail_id', true);
-    if ($incoming && is_openasset_photo($incoming)) {
-        $current = (int) get_post_meta($project, '_thumbnail_id', true);
-        // An older copy of the same OpenAsset photo follows too
-        $follows = $current && get_post_meta($current, 'openasset_file_id', true) === get_post_meta($incoming, 'openasset_file_id', true);
-        $do = $current !== $incoming && $follows ? 'change' : decide($current, $incoming, $last['photo'] ?? null);
-        $file = fn (int $photo) => $photo ? wp_basename((string) get_attached_file($photo)) : '';
-        $lines = [...$lines, ...change_line($do, 'Featured image', $file($current), $file($incoming))];
-        if ($write && $do === 'change') {
-            update_post_meta($project, '_thumbnail_id', (string) $incoming);
-        }
-        $last['photo'] = $do === 'kept' ? $last['photo'] : $incoming;
-    }
+    $lines = [...$lines, ...update_photo($project, $record['post'], 'Featured image', $last, $write)];
 
     $sectors = record_sectors($record['post']);
     if ($sectors) {
@@ -139,6 +126,30 @@ function update_project(int $project, bool $write): array
     return [...$lines, ...$awardLines];
 }
 
+/**
+ * The featured image = the record's main photo in OpenAsset. None received = nothing happens (a download can fail).
+ *
+ * @return array<int, array{do: string, text: string}>
+ */
+function update_photo(int $post, int $record, string $label, array &$last, bool $write): array
+{
+    $incoming = (int) get_post_meta($record, '_thumbnail_id', true);
+    if (! $incoming || ! is_openasset_photo($incoming)) {
+        return [];
+    }
+    $current = (int) get_post_meta($post, '_thumbnail_id', true);
+    // An older copy of the same OpenAsset photo follows too
+    $follows = $current && get_post_meta($current, 'openasset_file_id', true) === get_post_meta($incoming, 'openasset_file_id', true);
+    $do = $current !== $incoming && $follows ? 'change' : decide($current, $incoming, $last['photo'] ?? null);
+    if ($write && $do === 'change') {
+        update_post_meta($post, '_thumbnail_id', (string) $incoming);
+    }
+    $last['photo'] = $do === 'kept' ? $last['photo'] : $incoming;
+    $file = fn (int $photo) => $photo ? wp_basename((string) get_attached_file($photo)) : '';
+
+    return change_line($do, $label, $file($current), $file($incoming));
+}
+
 /** @return array<int, array{do: string, text: string}> */
 function change_line(string $do, string $label, string $current, string $incoming): array
 {
@@ -176,21 +187,25 @@ function is_being_edited(int $post): bool
     return $since > time() - 150;
 }
 
-/** @return int[] the projects linked to a record that OpenAsset sends now */
-function linked_projects(): array
+/** @return int[] the projects (or team members) linked to a record that OpenAsset sends now */
+function linked_posts(string $type): array
 {
-    $records = records('project');
-    $ids = get_posts(['post_type' => 'project', 'post_status' => ['publish', 'private', 'draft', 'pending', 'future'], 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => LINK, 'orderby' => 'title', 'order' => 'ASC', 'suppress_filters' => true]);
+    $records = records($type);
+    $ids = get_posts(['post_type' => $type, 'post_status' => ['publish', 'private', 'draft', 'pending', 'future'], 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => LINK, 'orderby' => 'title', 'order' => 'ASC', 'suppress_filters' => true]);
 
     return array_values(array_filter($ids, fn ($id) => isset($records[(string) get_post_meta($id, LINK, true)])));
 }
 
-/** @return array<int, array<int, array{do: string, text: string}>> by project */
+/** @return array<int, array<int, array{do: string, text: string}>> by project or team member */
 function update_all(bool $write): array
 {
     $done = [];
-    foreach (linked_projects() as $project) {
+    foreach (linked_posts('project') as $project) {
         $done[$project] = update_project($project, $write);
+    }
+    $teams = openasset_teams();
+    foreach (linked_posts('member') as $member) {
+        $done[$member] = update_member($member, $teams, $write);
     }
 
     return $done;
@@ -223,7 +238,7 @@ if (defined('WP_CLI') && WP_CLI) {
         }
         \WP_CLI::success($dry ? 'Nothing was changed.' : 'Done.');
     }, [
-        'shortdesc' => 'Fills the linked projects with what OpenAsset has sent. Doesn’t connect to OpenAsset.',
+        'shortdesc' => 'Fills the linked projects and team members with what OpenAsset has sent. Doesn’t connect to OpenAsset.',
         'synopsis' => [['type' => 'flag', 'name' => 'dry-run', 'optional' => true, 'description' => 'Only say what would change.']],
     ]);
 }
