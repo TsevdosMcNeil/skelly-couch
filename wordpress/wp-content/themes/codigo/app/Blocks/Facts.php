@@ -25,7 +25,7 @@ class Facts extends Block
 
     public $keywords = ['facts', 'details', 'architect', 'client', 'value', 'area', 'table'];
 
-    public $post_types = ['project', 'site'];
+    public $post_types = ['project', 'site', 'wp_block'];   // wp_block: patterns (0.15.0)
 
     public $blockVersion = 3;
 

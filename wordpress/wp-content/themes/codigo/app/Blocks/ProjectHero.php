@@ -29,7 +29,7 @@ class ProjectHero extends Block
 
     public $keywords = ['hero', 'header', 'project'];
 
-    public $post_types = ['project', 'site', 'career'];
+    public $post_types = ['project', 'site', 'career', 'wp_block'];   // wp_block: patterns (0.15.0)
 
     /** "Project" (name and subtitle at 970) and (0.11.0) "Title left" (careers) */
     public $styles = [

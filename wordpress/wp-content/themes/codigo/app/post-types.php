@@ -26,7 +26,8 @@ add_action('init', function () {
         'menu_position' => 20,
         'supports' => ['title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'custom-fields'],
         'show_in_rest' => true,          // block editor
-        // A new project starts with: hero, blue introduction (facts + lead), contents, first chapter
+        // A new project starts with: hero, blue introduction (facts + lead), contents, first chapter; or with the
+        // pattern chosen in Codigo Theme settings → Projects (0.15.0, app/new-project.php)
         'template' => [
             ['acf/project-hero'],
             ['acf/section', ['backgroundColor' => 'blue']],

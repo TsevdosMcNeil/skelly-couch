@@ -40,7 +40,7 @@ class Team extends Block
 
     public $keywords = ['team', 'people', 'members', 'engineers', 'staff'];
 
-    public $post_types = ['project', 'page'];
+    public $post_types = ['project', 'page', 'wp_block'];   // wp_block: patterns (0.15.0)
 
     public $blockVersion = 3;
 
@@ -67,8 +67,8 @@ class Team extends Block
     {
         $post_id = (int) ($this->post_id ?: \App\editing_post_id());
 
-        // Practice layout: chosen, or anywhere that isn't a project (a page has no team of its own)
-        if ($this->getStyle() === 'practice' || ($post_id && get_post_type($post_id) !== 'project')) {
+        // Practice layout: chosen, or anywhere that isn't a project or a pattern (a page has no team of its own)
+        if ($this->getStyle() === 'practice' || ($post_id && ! in_array(get_post_type($post_id), ['project', 'wp_block'], true))) {
             $theme = \App\block_theme($this->block, '');
 
             return [

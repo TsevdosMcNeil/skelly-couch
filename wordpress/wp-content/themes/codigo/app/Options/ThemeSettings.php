@@ -89,6 +89,16 @@ class ThemeSettings extends Field
 
             // Projects and Sites: the default labels of their Facts tables (app/facts.php)
             ->addTab('projects', ['label' => 'Projects'])
+            // What a new project starts with (app/new-project.php)
+            ->addPostObject('project_layout', [
+                'label' => 'Layout of new projects',
+                'instructions' => 'A pattern (Appearance → Patterns). Every new project starts with its own copy of these blocks; projects that already exist don’t change. Empty: a short list of blocks (hero, facts, contents, chapter).',
+                'post_type' => ['wp_block'],
+                'post_status' => ['publish'],
+                'return_format' => 'id',
+                'allow_null' => 1,
+                'ui' => 1,
+            ])
             ->addMessage('Project facts labels', 'The default labels of the Facts table on project pages. A project can change its own in “Project details”. Empty: the usual label.');
         foreach (\App\FACTS as $key => $label) {
             $fields->addText('facts_label_'.$key, [

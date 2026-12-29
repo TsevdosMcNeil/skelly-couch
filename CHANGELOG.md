@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.15.0] - 2026-12-29
+
+### Added
+- New projects can start with a complete layout. Codigo Theme settings → Projects → "Layout of new projects" picks a
+  pattern (Appearance → Patterns); every new project gets its own copy of it. Without one, new projects start as before.
+  Projects that already exist don't change.
+- A new project made with a layout shows its featured image as the hero.
+- Project Hero, Facts, Awards and Team can be used in patterns.
+
+### Changed
+- Paragraphs and Headings with a prompt that nobody has filled in yet, and the Quotes and Stats made of them, print
+  nothing on the page.
+
 ## [0.14.3] - 2026-12-24
 
 ### Removed
