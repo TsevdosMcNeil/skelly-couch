@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.15.1] - 2026-12-29
+
+### Added
+- Plugin "Skelly + Couch – OpenAsset" (wp-content/plugins/skelly-couch-openasset), to use what the official OpenAsset
+  plugin downloads. This first version fills in no content:
+  - a sync can't delete a photo from OpenAsset that is used anywhere on the website;
+  - the official plugin's own projects and people have no public pages, and its styles and scripts aren't loaded;
+  - an "OpenAsset" box in the project and team editors links each one to its OpenAsset record;
+  - Tools → OpenAsset report (also `wp sc-openasset report`) lists what is linked, what is new, the photos kept and the
+    settings to check. It changes nothing.
+
 ## [0.15.0] - 2026-12-29
 
 ### Added

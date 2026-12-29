@@ -183,6 +183,9 @@ wordpress/wp-config.php
 #!wp-content/plugins/wpml-string-translation/
 
 
+# Our plugin (the official OpenAsset plugin is installed on each server, not tracked)
+!wordpress/wp-content/plugins/skelly-couch-openasset/
+
 # Theme
 !wordpress/wp-content/themes/codigo/
 
