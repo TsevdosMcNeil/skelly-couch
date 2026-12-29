@@ -15,7 +15,7 @@ path = /data/webs/skelly-couch
 
 ; Health check. Empty site_url = WORDPRESS_HOME from the server's .env
 ; site_url = https://beta.skelly-couch.tm-studio.co.uk
-health_paths = /, /homepage-prototype/, /work/rhodes-house/
+health_paths = /, /work/, /work/rhodes-house/
 ; Basic auth for the health check. Better: export DEPLOY_SITE_PASSWORD=... in your shell
 ; site_user = tm-studio
 ; site_password = '...'

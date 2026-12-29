@@ -33,7 +33,7 @@ python3 deploy.py --help              # all options
 2. **Remote checks:** SSH, sudo, Docker, the server's `.env` (same theme), how the stack was
    started (it reuses the same compose files, so nothing gets recreated by mistake), WP-CLI.
 3. **Deploy copy** in `.deploy/build`, built from the **committed** files:
-   - `npm run build` in the local node container;
+   - `npm run build` in the local node container (not with `--skip-build`);
    - `composer install --no-dev` in the local composer container.
 4. **Upload** to `~/deploy-cache/<project>-<env>` on the server. The site isn't touched yet.
 5. **Preview** of the changes to the live folder, and a confirmation.
@@ -53,6 +53,20 @@ python3 deploy.py --help              # all options
 9. **Health check** of `health_paths` (with basic auth if `site_user` is set). It warns if a
    page loads assets from the Vite dev server or still mentions the local URL.
 
+### Leaving out a step
+
+- `--skip-build`: deploys the code **without compiling the assets**. It uploads the last build, the one in
+  `public/build`.
+  - Use it when only PHP changed (e.g. our OpenAsset plugin).
+  - Don't use it after changes to CSS, JavaScript, Blade views or `theme.json`: the server would get the old
+    styles, and the script doesn't warn about it.
+- `--skip-code`: deploys **no code at all**, only the content (with `--push-uploads` and / or `--push-db`, below).
+
+```bash
+python3 deploy.py --env staging --skip-build
+python3 deploy.py --env staging --skip-code --push-uploads
+```
+
 ### Content (optional)
 
 Content lives in the database and in `wp-content/uploads`, not in git.
@@ -64,7 +78,7 @@ Content lives in the database and in `wp-content/uploads`, not in git.
     protocol-relative forms).
   - Asks you to type the environment name. To production it never runs with `--yes`.
   - Users are replaced too: log in with your local accounts afterwards.
-- `--skip-code`: only the content, no code deploy.
+- Add `--skip-code` to send only the content, without deploying the code.
 
 ```bash
 python3 deploy.py --env staging --push-uploads --push-db
@@ -119,6 +133,7 @@ Set these once in each terminal (local and server), and change `ENV` for product
 SERVER=DigitalOceanTMServer               # ssh alias
 DIR=/data/webs/skelly-couch               # project folder on the server
 THEME=wordpress/wp-content/themes/codigo
+PLUGIN=wordpress/wp-content/plugins/skelly-couch-openasset   # our plugin
 ENV=staging
 ```
 
@@ -143,7 +158,7 @@ Only committed files, only what the server runs (`git archive` exports `HEAD`):
 
 ```bash
 rm -rf .deploy/manual && mkdir -p .deploy/manual
-git archive HEAD docker-compose.yml docker-compose.remote.yml docker wp-config.php uploads.ini $THEME \
+git archive HEAD docker-compose.yml docker-compose.remote.yml docker wp-config.php uploads.ini $THEME $PLUGIN \
   | tar -x -C .deploy/manual
 
 # Remove sources, docs and dev files
@@ -177,21 +192,22 @@ ssh $SERVER
 # set the variables again (see above)
 cd $DIR
 mkdir -p ~/deploy-backups
-sudo tar -czf - docker-compose.yml docker-compose.remote.yml docker wp-config.php uploads.ini $THEME \
+sudo tar -czf - docker-compose.yml docker-compose.remote.yml docker wp-config.php uploads.ini $THEME $(ls -d $PLUGIN 2>/dev/null) \
   > ~/deploy-backups/skelly-couch-$ENV-$(date +%Y%m%d-%H%M%S).tar.gz
 ```
 
 ### 6. Preview, then copy into the live folder (Server)
 
-The filters limit `rsync` to the deployed paths. Everything else (WordPress core, plugins,
-uploads, `.env`, logs, `.htpasswd-pma`) is excluded, so it's never written or deleted:
+The filters limit `rsync` to the deployed paths. Everything else (WordPress core, other
+plugins, uploads, `.env`, logs, `.htpasswd-pma`) is excluded, so it's never written or deleted:
 
 ```bash
 FILTERS=(
   --exclude .env --exclude '.env.*' --exclude .htaccess --exclude .user.ini --exclude .well-known/ --exclude .DS_Store
   --include /wordpress/ --include /wordpress/wp-content/ --include /wordpress/wp-content/themes/
   --include /docker-compose.yml --include /docker-compose.remote.yml --include /wp-config.php --include /uploads.ini
-  --include '/docker/***' --include "/$THEME/***"
+  --include /wordpress/wp-content/plugins/
+  --include '/docker/***' --include "/$THEME/***" --include "/$PLUGIN/***"
   --exclude '*'
 )
 

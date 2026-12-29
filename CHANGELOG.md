@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ---
 
+## [0.15.6] - 2026-12-29
+
+### Changed
+- Deploy: the example health check no longer asks for /homepage-prototype/ (removed in 0.14.3).
+- Deploy guide: `--skip-build` (deploy without compiling the assets) next to `--skip-code`, and the manual steps include
+  our OpenAsset plugin.
+
 ## [0.15.5] - 2026-12-29
 
 ### Added
